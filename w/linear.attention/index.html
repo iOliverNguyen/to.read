@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A memory that doesn&#39;t grow: linear attention | Oliver Nguyen</title>
+  <meta name="description" content="Drop the softmax and attention becomes a running sum: one small grid of numbers instead of a KV cache that grows with every token. Play the memory game to watch the plain sum smear, the delta rule …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/linear.attention/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="A memory that doesn&#39;t grow: linear attention">
+  <meta property="og:description" content="Drop the softmax and attention becomes a running sum: one small grid of numbers instead of a KV cache that grows with every token. Play the memory game to watch the plain sum smear, the delta rule …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/linear.attention/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_4aa03ac292b5cc48.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A memory that doesn&#39;t grow: linear attention">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-19T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-19T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_4aa03ac292b5cc48.png">
+  <meta name="twitter:title" content="A memory that doesn&#39;t grow: linear attention">
+  <meta name="twitter:description" content="Drop the softmax and attention becomes a running sum: one small grid of numbers instead of a KV cache that grows with every token. Play the memory game to watch the plain sum smear, the delta rule …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-19T00:00:00Z","datePublished":"2026-12-19T00:00:00Z","description":"Drop the softmax and attention becomes a running sum: one small grid of numbers instead of a KV cache that grows with every token. Play the memory game to watch the plain sum smear, the delta rule …","headline":"A memory that doesn't grow: linear attention","image":"https://olivernguyen.io/to.read/og/base-white_hu_4aa03ac292b5cc48.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/linear.attention/","url":"https://olivernguyen.io/to.read/w/linear.attention/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="la.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        A memory that doesn&#39;t grow: linear attention 🧽
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-19" itemprop="datePublished">2026-12-19</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a new model "replaces most of its attention with linear attention", and wondered what could possibly be left? Attention is the part that lets every token look back at every earlier one. Take it away and you'd expect a model that can't remember a thing. Yet Qwen3-Next and Kimi Linear do it in three layers out of four, and read a million tokens on a fraction of the memory.</p>
+<p class="hook">In <a href="../long.context/">Why long context costs so much</a> we watched the KV cache grow one row per token until it was bigger than Llama 3.1 8B itself. This piece is about the other way out. Instead of a list that grows, keep one small grid of numbers and write every token into it. Let's build that grid, watch it smear, fix it twice, and then see how real models mix it with ordinary attention.</p>
+
+<p class="small">Every figure is live. Under each one, the drawers show <strong>∑ Math</strong> (the formulas, with the figure's numbers in them) and <strong>🐍 Python</strong> (NumPy, running in your browser, and it can send results back to the figure). If attention is new to you, start with <a href="../attention/">Attention, one token at a time</a>; here we only need the outline: each token makes a <em>query</em>, a <em>key</em> and a <em>value</em>, and its output is a mix of earlier values, weighted by how well its query matches their keys.</p>
+
+<hr>
+
+<h2 id="a-list-that-grows-or-a-sponge-that-doesnt">A list that grows, or a sponge that doesn't</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 250" role="img" aria-label="Left: the KV cache, a list that gains one row of keys and values for every token. Right: a fixed grid of numbers that every token is written into, and that a query reads from.">
+  <defs><marker id="la-ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-size="12" fill="#22272a">
+    <text x="20" y="22" font-weight="600">attention: keep a list</text>
+    <text x="20" y="38" fill="#6b6b6b" font-size="11">one row of k and v per token, forever</text>
+    <g fill="#567c77" opacity="0.35">
+      <rect x="20" y="52" width="70" height="13"/><rect x="94" y="52" width="70" height="13"/>
+      <rect x="20" y="68" width="70" height="13"/><rect x="94" y="68" width="70" height="13"/>
+      <rect x="20" y="84" width="70" height="13"/><rect x="94" y="84" width="70" height="13"/>
+      <rect x="20" y="100" width="70" height="13"/><rect x="94" y="100" width="70" height="13"/>
+      <rect x="20" y="116" width="70" height="13"/><rect x="94" y="116" width="70" height="13"/>
+      <rect x="20" y="132" width="70" height="13"/><rect x="94" y="132" width="70" height="13"/>
+    </g>
+    <rect x="20" y="148" width="70" height="13" fill="#cc2a41" opacity="0.3"/><rect x="94" y="148" width="70" height="13" fill="#cc2a41" opacity="0.3"/>
+    <rect x="20" y="148" width="144" height="13" fill="none" stroke="#cc2a41" stroke-width="1.5"/>
+    <text x="55" y="178" text-anchor="middle" fill="#6b6b6b" font-size="11">keys</text>
+    <text x="129" y="178" text-anchor="middle" fill="#6b6b6b" font-size="11">values</text>
+    <text x="172" y="158" fill="#cc2a41" font-size="11">← new token</text>
+    <text x="20" y="206" fill="#6b6b6b" font-size="11">at 128K tokens: 16 GiB</text>
+    <text x="20" y="221" fill="#6b6b6b" font-size="11">for Llama 3.1 8B</text>
+
+    <text x="350" y="22" font-weight="600">linear attention: keep a grid 🧽</text>
+    <text x="350" y="38" fill="#6b6b6b" font-size="11">every token is written into the same numbers</text>
+    <g>
+      <rect x="430" y="60" width="16" height="16" fill="#cc2a41" opacity="0.55"/><rect x="448" y="60" width="16" height="16" fill="#cc2a41" opacity="0.12"/><rect x="466" y="60" width="16" height="16" fill="#567c77" opacity="0.3"/><rect x="484" y="60" width="16" height="16" fill="#cc2a41" opacity="0.2"/><rect x="502" y="60" width="16" height="16" fill="#cc2a41" opacity="0.4"/>
+      <rect x="430" y="78" width="16" height="16" fill="#567c77" opacity="0.2"/><rect x="448" y="78" width="16" height="16" fill="#cc2a41" opacity="0.5"/><rect x="466" y="78" width="16" height="16" fill="#cc2a41" opacity="0.15"/><rect x="484" y="78" width="16" height="16" fill="#567c77" opacity="0.35"/><rect x="502" y="78" width="16" height="16" fill="#cc2a41" opacity="0.1"/>
+      <rect x="430" y="96" width="16" height="16" fill="#cc2a41" opacity="0.25"/><rect x="448" y="96" width="16" height="16" fill="#567c77" opacity="0.15"/><rect x="466" y="96" width="16" height="16" fill="#cc2a41" opacity="0.6"/><rect x="484" y="96" width="16" height="16" fill="#cc2a41" opacity="0.3"/><rect x="502" y="96" width="16" height="16" fill="#567c77" opacity="0.2"/>
+      <rect x="430" y="114" width="16" height="16" fill="#cc2a41" opacity="0.1"/><rect x="448" y="114" width="16" height="16" fill="#cc2a41" opacity="0.35"/><rect x="466" y="114" width="16" height="16" fill="#567c77" opacity="0.25"/><rect x="484" y="114" width="16" height="16" fill="#cc2a41" opacity="0.55"/><rect x="502" y="114" width="16" height="16" fill="#cc2a41" opacity="0.15"/>
+      <rect x="430" y="132" width="16" height="16" fill="#567c77" opacity="0.3"/><rect x="448" y="132" width="16" height="16" fill="#cc2a41" opacity="0.2"/><rect x="466" y="132" width="16" height="16" fill="#cc2a41" opacity="0.1"/><rect x="484" y="132" width="16" height="16" fill="#cc2a41" opacity="0.25"/><rect x="502" y="132" width="16" height="16" fill="#cc2a41" opacity="0.5"/>
+      <rect x="429" y="59" width="90" height="90" fill="none" stroke="#22272a" stroke-width="1.5"/>
+    </g>
+    <text x="474" y="168" text-anchor="middle" fill="#6b6b6b" font-size="11">S: d_k × d_v numbers</text>
+    <path d="M356,90 L422,100" stroke="#22272a" stroke-width="1.5" fill="none" marker-end="url(#la-ah)"/>
+    <text x="352" y="76" font-size="11">write kᵀv</text>
+    <path d="M356,132 L422,114" stroke="#22272a" stroke-width="1.5" fill="none" marker-end="url(#la-ah)"/>
+    <text x="352" y="150" font-size="11">read with q</text>
+    <path d="M530,104 L588,104" stroke="#22272a" stroke-width="1.5" fill="none" marker-end="url(#la-ah)"/>
+    <text x="594" y="108" font-size="12">y</text>
+    <text x="350" y="206" fill="#6b6b6b" font-size="11">the same size at token 10</text>
+    <text x="350" y="221" fill="#6b6b6b" font-size="11">and at token 1,000,000</text>
+  </g>
+</svg>
+</figure>
+
+<p>Ordinary attention keeps a <strong>list</strong>: the key and value of every token so far, so that each new query can be compared with all of them. That list is the KV cache, and it grows by one row per token. Linear attention keeps a <strong>grid</strong> instead: one square of numbers per head, and every token is <em>written into</em> it, like water into a sponge. A query reads the grid and gets its answer. The grid never grows. The question is what you lose by squeezing everything into it, and how to lose as little as possible.</p>
+
+<h2 id="take-away-the-softmax-attention-becomes-a-running-sum">Take away the softmax: attention becomes a running sum</h2>
+
+<p>Here's the outline of one attention head, in the row convention of <a href="../tiny.gpt/">Train a tiny GPT</a>. Token <em>i</em> makes a query \(q_i = x_i W_Q\), and every token <em>j</em> up to it has a key \(k_j = x_j W_K\) and a value \(v_j = x_j W_V\). The scores \(q_i \cdot k_j\) go through a softmax to become weights that add up to 100%, and the output is the weighted mix of values, \(y_i = \sum_{j \le i} a_{ij} v_j\).</p>
+
+<p>The softmax is what forces the list. Each weight is \(e^{s_{ij}}\) divided by a total over <em>all</em> of that query's scores, and the exponent sits on each score separately. There's no way to add up the keys and values ahead of time: every new query must see every key again. Now drop the softmax, and weigh each value by the plain dot product \(q_i \cdot k_j\) instead (after a small function \(\phi\) that keeps the numbers positive, so the weights stay positive). Then the sum can be regrouped:</p>
+
+<div class="eq">\[ y_i \;=\; \sum_{j \le i} (q_i \cdot k_j)\, v_j \;=\; q_i \Big( \sum_{j \le i} k_j^{\top} v_j \Big) \;=\; q_i\, S_i \]</div>
+
+<p>The bracket doesn't depend on the query at all. It is a grid \(S_i\) of \(d_k \times d_v\) numbers, and each new token just adds one more piece to it: \(S_i = S_{i-1} + k_i^{\top} v_i\). That's a <strong>running sum</strong>, and it's the whole trick of Katharopoulos and colleagues' 2020 paper, <em>Transformers are RNNs</em>: without the softmax, attention is a recurrent network whose memory is a matrix.</p>
+
+<figure class="demo wide" id="sum">
+  <div class="demo-label">Demo 1 · The same answer, two ways</div>
+  <div class="btns" id="s-mode"><span class="lbl">weights</span><button class="chip" data-m="soft">softmax</button><button class="chip on" data-m="lin">no softmax (linear)</button></div>
+  <div class="la-toks" id="s-toks" role="group" aria-label="Pick the token that is reading"></div>
+  <div class="grid-plane">
+    <canvas id="s-cv" tabindex="0" aria-label="Attention weights of the frog name: a row is the token looking back, a column the token it looks at. Arrow keys move the reading token."></canvas>
+    <div class="la-side">
+      <div id="s-mem"></div>
+      <div class="la-stats" id="s-stats"></div>
+    </div>
+  </div>
+  <div class="tablewrap" id="s-out"></div>
+  <figcaption>Click a token (or use the arrow keys on the grid) to make it the one reading. On the left is the usual grid of weights; on the right, the running sum \(S_i\) and the extra running sum \(z_i\) that divides at the end. Compare the two outputs below: computed from the whole row of weights, and from \(S_i\) alone. Then switch to <b>softmax</b>, the real attention, and the running sum has nothing to offer. The model is a toy: one head, 8 numbers per token, 4 per query, key and value, random but fixed weights.</figcaption>
+  <details class="panel" data-math="sum">
+    <summary>∑ Math</summary>
+    <p>With \(\phi(x) = \text{elu}(x) + 1\) on every number of the queries and keys (it's \(x + 1\) for positive \(x\) and \(e^{x}\) below zero, so always positive), each weight is a dot product divided by the row's total. Both the top and the bottom regroup into running sums:</p>
+    <div class="texlive" id="s-tex"></div>
+    <p>The grid way does \(i + 1\) dot products for token \(i\), and needs every key and value. The running-sum way does one update and one read, whatever \(i\) is:</p>
+    <div class="texlive" id="s-tex2"></div>
+  </details>
+  <details class="panel py" data-py="sum">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: tokens (the frog name), X (8 numbers per token), W_Q, W_K, W_V (8 x 4), i (the reading token, counted from 0)
+import numpy as np
+
+X, W_Q, W_K, W_V = (np.array(a) for a in (X, W_Q, W_K, W_V))
+q, k, v = X @ W_Q, X @ W_K, X @ W_V          # rows, like the tiny GPT
+phi = lambda x: np.where(x > 0, x + 1, np.exp(x))   # elu(x) + 1: always positive
+fq, fk = phi(q), phi(k)
+
+# the grid way: one weight per earlier token, then the mix
+w = fk[:i + 1] @ fq[i]                      # q_i . k_j for j <= i
+y_grid = (w / w.sum()) @ v[:i + 1]
+
+# the running-sum way: S and z grow by one piece per token, never by one row
+S, z = np.zeros((4, 4)), np.zeros(4)
+for j in range(i + 1):
+    S += np.outer(fk[j], v[j])              # k_j^T v_j: a 4 x 4 piece
+    z += fk[j]
+y_run = (fq[i] @ S) / (fq[i] @ z)
+
+print(f"token {i} ({tokens[i]!r}): largest difference {np.abs(y_grid - y_run).max():.1e}")
+print(f"kept: {2 * 4 * (i + 1)} numbers in the list, {S.size + z.size} in the running sums")
+show("S", S); show("y, two ways", np.array([y_grid, y_run]), rows=["grid", "running sum"])
+export = {"i": len(tokens) - 1}             # jump to the last token
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The two outputs agree to the last digit (the largest difference is a rounding error, around \(10^{-16}\)). Like FlashAttention in <a href="../long.context/">Why long context costs so much</a>, this is the same sum computed in a different order, but this time the order changes what you must keep. The list keeps \(2 \times 4 = 8\) more numbers for every token; the running sums keep 20, forever. In a real head with 128 numbers per key and value, the list grows by 256 numbers per token while the grid holds \(128 \times 128 = 16{,}384\): the grid is smaller from token 64 on, and at a million tokens it's 16,000 times smaller.</p>
+
+<p>Look at the weights, though. With the softmax, the last token puts 94% of its weight on just four tokens. Without it, the weights are flat: every token gets a fair share, because a better match only earns a proportionally bigger weight, not an exponentially bigger one. Softmax was a <em>spotlight</em>; this is a floodlight. And there's a deeper question: what exactly is in that grid, and can you get a specific thing back out of it? Let's play with one.</p>
+
+<h2 id="keys-pick-the-rows-values-the-column-the-memory-game">Keys pick the rows, values the column: the memory game</h2>
+
+<p>Forget the frog name for a moment and use the grid as a memory on purpose. A <strong>note</strong> is a key and a value: an emoji from the frog-namer's prompts and a letter, say 🐸 → t. Each emoji has a key of 8 numbers. Each letter is a value of 26 numbers, all 0 except a single 1 in its own place. Writing the note adds \(k^{\top} v\) to the grid: the key's 8 numbers, painted into the letter's column. Reading with an emoji's key multiplies each row by that key's number and adds them up, \(k\,S\): the column painted with that pattern lights up, and its letter is the answer.</p>
+
+<p>If every key were at exact right angles to every other, each read would see only its own notes. Ours are <em>nearly</em> at right angles (every pair is within 26° of one), like the keys of a real model, which are never perfectly tidy. That's the game: write notes, then ask, and see what comes back.</p>
+
+<figure class="demo wide" id="game">
+  <div class="demo-label">Demo 2 · The memory game</div>
+  <div class="la-notes" id="g-notes" aria-live="polite"></div>
+  <div class="btns"><span class="lbl">write</span><span id="g-keys"></span><span><span class="lbl">→</span><input class="la-let" id="g-let" maxlength="1" value="w" aria-label="the letter to write" autocomplete="off" spellcheck="false"><button class="primary" id="g-write">✎ write</button></span></div>
+  <div class="btns"><button id="g-rand">🎲 random note</button><button id="g-8">+ 8 random</button><button id="g-dot">· end the name</button><button id="g-undo">⌫ undo</button><button id="g-reset">↺ reset</button></div>
+  <div class="btns" id="g-rules"><span class="lbl">show</span></div>
+  <label class="sl" id="g-asl"><span>gate α</span><input type="range" id="g-alpha" min="0.5" max="1" step="0.01" value="0.9" aria-label="the gate: how much of the memory survives each write"><output>0.90</output></label>
+  <canvas id="g-cv" aria-label="The memory: 8 rows (the key's numbers) by 26 columns (the letters). Red is positive, teal negative."></canvas>
+  <div class="btns" id="g-ask"><span class="lbl">ask</span></div>
+  <canvas id="g-out" aria-label="What the memory answers for the asked emoji: one bar per letter"></canvas>
+  <div class="la-verdict" id="g-verdict"></div>
+  <div class="tablewrap" id="g-score"></div>
+  <figcaption>The game starts with 12 notes already written, and 🐸 has had three letters: t, then g, then f. It shows the <b>plain sum</b>: ask 🐸 and look at the bars. Then click <b>delta rule</b>, <b>gate</b> and <b>gate + delta</b>. The table scores all of them on the same notes: for each emoji written since the name began, does the brightest letter match the latest note? (A letter must reach 0.2, a fifth of a fresh note, to count as an answer, and a tie counts as no answer.) The last row is ordinary attention for comparison: it keeps every note and looks back with a sharp softmax plus a small bonus for newer notes.</figcaption>
+  <details class="panel" data-math="game">
+    <summary>∑ Math</summary>
+    <p>The memory \(S\) is 8 × 26. Keys \(k\) are rows of 8 numbers with length 1, values \(v\) are rows of 26 (one-hot). For the note being shown:</p>
+    <div class="texlive" id="g-tex"></div>
+    <p>Reading is the same for every rule, a row times the grid. The answer is the largest of the 26 numbers:</p>
+    <div class="texlive" id="g-tex2"></div>
+  </details>
+  <details class="panel py" data-py="game">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: keys (8 emoji x 8 numbers), emoji, letters, notes ([emoji, letter] counted from 0; [-1, -1] ends a name),
+#           alpha (the gate), js_recall (the page's scores)
+import numpy as np
+
+K = np.array(keys)
+def run(rule):
+    S = np.zeros((8, 26))                        # 8 key numbers x 26 letters, the whole memory
+    for e, c in notes:
+        if e < 0:                                # "." ends a name: a gated memory closes its gate
+            if "gate" in rule: S[:] = 0
+            continue
+        k, v = K[e], np.eye(26)[c]
+        if "gate" in rule: S *= alpha            # forget a little of everything
+        guess = k @ S                            # what the memory says for this key now
+        S += np.outer(k, v - guess if "delta" in rule else v)   # write the note (or only the surprise)
+    return S
+
+def answer(y):                                   # the brightest letter, unless it's weak or tied
+    a = int(y.argmax())
+    ok = y[a] >= 0.2 and not any(y[j] > 0.99 * y[a] for j in range(26) if j != a)
+    return a if ok else -1
+
+latest = {}
+for e, c in notes:
+    latest = {} if e < 0 else {**latest, e: c}
+for rule in ["plain", "gate", "delta", "gate + delta"]:
+    S = run(rule)
+    got = {e: answer(K[e] @ S) for e in latest}
+    hits = sum(got[e] == c for e, c in latest.items())
+    print(f"{rule:13s} recalls {hits} of {len(latest)}   (page: {js_recall[rule]})   "
+          + " ".join(emoji[e] + (letters[a] if a >= 0 else "?") for e, a in got.items()))
+show("delta rule's memory", run("delta"), rows=emoji, cols=list(letters))
+export = {"alpha": 0.8}                          # try another gate, then look at the table above
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The plain sum recalls 5 of the 8 emoji. Ask it about 🐸 and three letters light up exactly as bright as each other: t, g and f, all at 1.00. It can't tell which came last, because a sum has no way to <em>replace</em> anything. Every note it was ever given is still in there at full strength. 🐍 and 🐦 had two letters each and tie the same way. Look at the grid, too: faint cells in columns that have nothing to do with the emoji you asked about. Every read picks up a little of every other note, because the keys are only <em>nearly</em> at right angles. Write more notes (press <b>+ 8 random</b> a few times) and those faint cells add up: the memory <strong>smears</strong>.</p>
+
+<p>The other three rules recall all 8. They each fix the smear in a different way, and those two ways are the whole story of modern linear attention.</p>
+
+<h2 id="write-only-the-surprise-the-delta-rule">Write only the surprise: the delta rule</h2>
+
+<p>The fix is to read before you write. Before adding 🐸 → f, ask the memory what it already says for 🐸. It says g, at 0.87: it was told t, then g, and the second note replaced the first. The note says f. So don't add f on top: write only the <strong>difference</strong> between what the note says and what the memory says. Take away the old letter, add the new one. That's the <strong>delta rule</strong>, an old rule for learning that Schlag, Irie and Schmidhuber brought into linear attention in 2021, after showing the plain sum's limit: with keys of \(d\) numbers there are at most \(d\) directions at right angles, so storing more than \(d\) notes must cause errors.</p>
+
+<figure class="demo wide" id="one">
+  <div class="demo-label">Demo 3 · One write, up close</div>
+  <div class="btns"><span class="lbl">write</span><span id="o-keys"></span><span><span class="lbl">→</span><input class="la-let" id="o-let" maxlength="1" value="w" aria-label="the letter to write" autocomplete="off" spellcheck="false"><button class="primary" id="o-write">✎ write it</button><button id="o-reset">↺ reset</button></span></div>
+  <div class="la-two" id="o-two">
+    <div><div class="la-h">plain sum</div><canvas id="o-cv0" aria-label="The plain sum: what the memory said, the note, what is written, and what it says after"></canvas></div>
+    <div><div class="la-h">delta rule</div><canvas id="o-cv1" aria-label="The delta rule: what the memory said, the note, what is written, and what it says after"></canvas></div>
+  </div>
+  <div class="la-verdict" id="o-verdict"></div>
+  <figcaption>Both memories start from the game's 12 notes. Pick an emoji and a letter, and the four rows show, for each rule: what the memory says for that emoji now, the note, the 26 numbers that get written along its key, and what the memory says after. Press <b>✎ write it</b> to keep the note and write another on top. Try 🐸 → w, then 🐸 → w again.</figcaption>
+  <details class="panel" data-math="one">
+    <summary>∑ Math</summary>
+    <p>The guess is a read, \(\hat v = k S\). The delta rule writes the error \(v - \hat v\) along the key, scaled by a writing strength \(\beta\) (1 here, so the note is written in full):</p>
+    <div class="texlive" id="o-tex"></div>
+    <p>Reading the same key right after gives back exactly the note, because the key has length 1:</p>
+    <div class="texlive" id="o-tex2"></div>
+  </details>
+  <details class="panel py" data-py="one">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: keys, emoji, letters, notes (the 12 notes, plus yours), e and c (the note being written, counted from 0)
+import numpy as np
+
+K = np.array(keys)
+S_plain, S_delta = np.zeros((8, 26)), np.zeros((8, 26))
+for ee, cc in notes:                     # everything written so far
+    k, v = K[ee], np.eye(26)[cc]
+    S_plain += np.outer(k, v)
+    S_delta += np.outer(k, v - k @ S_delta)
+
+k, v = K[e], np.eye(26)[c]
+guess = k @ S_delta                      # the delta rule reads first
+error = v - guess                        # ... and writes only the surprise
+S_delta += np.outer(k, error)
+S_plain += np.outer(k, v)                # the plain sum writes the note on top
+
+top = lambda y: ", ".join(f"{letters[j]} {y[j]:.2f}" for j in np.argsort(-y)[:3])
+print(f"note {emoji[e]} -> {letters[c]}")
+print("delta rule guessed:", top(guess))
+print("plain sum after:   ", top(k @ S_plain))
+print("delta rule after:  ", top(k @ S_delta))
+show("delta write (error)", error, cols=list(letters))
+export = {"e": e, "c": (c + 1) % 26}     # the next letter, for the same emoji
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The plain sum just stacks: after 🐸 → w it says f, g, t and w, all at 1.00. The delta rule's write is a bar up at w and a teal bar down at f: <em>take away f, add w</em>. Afterwards it says w, at exactly 1. Write the same note twice and the delta rule's second write is all zeros: <strong>nothing surprising, nothing written</strong>. The plain sum writes it again anyway, and now w outshines everything, for no better reason than repetition.</p>
+
+<p>The delta rule turns the memory into something closer to a dictionary, where writing a key again replaces its value. In 2024, Yang and colleagues worked out how to train it fast on GPUs, chunk by chunk, and called the layer <strong>DeltaNet</strong>.</p>
+
+<h2 id="forgetting-on-purpose-the-gate">Forgetting on purpose: the gate</h2>
+
+<p>The other fix is cruder and older: before each write, multiply the whole memory by a number \(\alpha\) a little below 1. Old notes fade a bit every step, so a smear can't build up forever. That's a <strong>gate</strong> (or a decay), and Mamba2 and other recurrent models of the last few years are built on it. In the game, press <b>gate</b>: with \(\alpha = 0.9\), the 🐕 → b note, written 4 notes ago, now reads at 0.66. Ask 🐸: f reads 0.90, while the older g and t have faded to 0.53 and 0.31, so f wins. Drag <b>gate α</b> down and the old notes drop below the answer line first.</p>
+
+<p>Forgetting has a price, and the game makes you pay it: <strong>a gate forgets the notes you wanted too</strong>. Its advantage is that it can wipe what the delta rule can't reach. The delta rule only edits the keys it is given: notes about emoji that never come up again stay in the grid forever. Press <b>· end the name</b> and write two or three notes: the scores now count only the new name. The plain sum and the delta rule still answer the old emoji with their old letters (the table's last column). The gated memories have let them go: after 🐸 → w, 🐍 → n and 🌸 → p, gate + delta answers none of the 5 old emoji, and the plain gate answers one, by crosstalk. In a real model the gate isn't a fixed number. It's computed from each token, so the model can learn to keep the memory for a while, and to close the gate when a new document, a new name or a new topic begins.</p>
+
+<p><strong>Gated DeltaNet</strong> (Yang, Kautz and Hatamizadeh, 2024) does both, which is the <b>gate + delta</b> button: fade the whole memory by \(\alpha_t\), then write the surprise with strength \(\beta_t\), both computed from the token. Qwen3-Next uses it. Kimi Linear's <strong>KDA</strong> (Kimi Delta Attention) changes one thing: instead of one \(\alpha\) per head, it has one per row of the memory, so some rows can forget in a few tokens while others hold on for thousands.</p>
+
+<figure class="demo" id="gates">
+  <div class="demo-label">Demo 4 · One gate per head, or one per row</div>
+  <div class="btns" id="q-mode"><button class="chip on" data-m="gdn">Gated DeltaNet · one α</button><button class="chip" data-m="kda">KDA · one α per row</button><button id="q-reset">↺ reset</button></div>
+  <canvas id="q-cv" tabindex="0" aria-label="Each row of the memory: drag its bar to set its gate. On the right, how much of a note is left in that row after n more tokens. Arrow keys: up and down pick a row, left and right change its gate."></canvas>
+  <div class="la-stats" id="q-stats"></div>
+  <figcaption>Drag a row's bar left or right to set its gate (or use the arrow keys). The strip on the right shows how much of a note written now is left in that row after 0 to 64 more tokens, and the number is its half-life: after that many tokens, half is gone. With <b>Gated DeltaNet</b>, every row shares one gate, so dragging any bar moves them all. Switch to <b>KDA</b> and each row has its own. Here you set the gates by hand; a real model computes them from every token.</figcaption>
+  <details class="panel" data-math="gates">
+    <summary>∑ Math</summary>
+    <p>Both write the surprise along the key, after fading the memory. Gated DeltaNet fades it by one number per head, KDA by a diagonal matrix, one number per row (key number):</p>
+    <div class="texlive" id="q-tex"></div>
+    <p>A note in row \(r\) shrinks by \(\alpha_r\) every token, so its half-life is:</p>
+    <div class="texlive" id="q-tex2"></div>
+  </details>
+  <details class="panel py" data-py="gates">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: alphas (the 8 rows' gates), mode ("gdn" or "kda")
+import numpy as np
+
+a = np.array(alphas)
+n = np.arange(65)
+left = a[:, None] ** n[None, :]           # what's left in each row after n tokens
+half = np.log(0.5) / np.log(np.minimum(a, 0.999999))
+for r in range(8):                        # counted from 0, shown from 1
+    print(f"row {r + 1}: alpha {a[r]:.3f}, half-life {half[r]:7.1f} tokens, after 64 tokens {left[r, 64]:.1%} left")
+
+# KDA: spread the gates so the rows' half-lives double from 1 token to 128
+export = {"mode": "kda", "alphas": list(0.5 ** (1 / 2.0 ** np.arange(8)))}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>One shared gate means one timescale per head: a head with \(\alpha = 0.9\) has a half-life of about 6.6 tokens in every row. Per-row gates give a head several timescales at once. The Kimi Linear paper describes it as each feature dimension keeping "an independent forgetting rate", in contrast with Gated DeltaNet's "coarse head-wise forget gate". In a trained model the key decides which rows a note lands in, so it decides, note by note, how long it will last.</p>
+
+<h2 id="how-full-is-too-full-the-limit-of-a-fixed-memory">How full is too full: the limit of a fixed memory</h2>
+
+<p>So the delta rule recalls everything, and the plain sum is the only one in trouble? In the game, yes, but the game is kind: 8 emoji, 8 numbers per key. Let's measure what happens as notes pile up, and then make the game unkind.</p>
+
+<figure class="demo wide" id="fill">
+  <div class="demo-label">Demo 5 · Recall as the notes pile up</div>
+  <div class="btns" id="f-nk"><span class="lbl">keys</span><button class="chip on" data-k="8">8 · the emoji</button><button class="chip" data-k="34">34 · more than the grid has room for</button></div>
+  <label class="sl"><span>gate α</span><input type="range" id="f-alpha" min="0.5" max="1" step="0.01" value="0.9" aria-label="the gate for the gated memories"><output>0.90</output></label>
+  <canvas id="f-cv" aria-label="Recall against the number of notes written, for each memory, averaged over 200 random streams of notes"></canvas>
+  <div class="legend" id="f-legend"></div>
+  <div class="la-stats" id="f-stats"></div>
+  <figcaption>Each curve is measured, here in your browser: 200 random streams of 48 notes (a random key, a random letter), and after every note, the share of keys whose latest letter the memory recalls. Switch to <b>34 keys</b>: still 8 numbers per key, so they can't all be nearly at right angles. Drag <b>gate α</b> and the two gated curves are measured again.</figcaption>
+  <details class="panel" data-math="fill">
+    <summary>∑ Math</summary>
+    <p>For a stream of notes, after \(t\) notes, with \(\mathcal K_t\) the keys written so far and \(c_e\) the latest letter of key \(e\):</p>
+    <div class="texlive" id="f-tex"></div>
+    <p>An 8 × 26 grid holds 208 numbers, whatever \(t\) is. The list holds \(t \times (8 + 26)\).</p>
+  </details>
+  <details class="panel py" data-py="fill">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: keys (one row per key: 8 or 34), streams (the page's 200 streams of 48 [key, letter] notes), alpha,
+#           js_final (the page's recall after the 48th note)
+import numpy as np
+
+K = np.array(keys)
+def recall_after(stream, rule):
+    S, latest = np.zeros((8, 26)), {}
+    for e, c in stream:
+        k = K[e]
+        if "gate" in rule: S *= alpha
+        S += np.outer(k, np.eye(26)[c] - (k @ S if "delta" in rule else 0))
+        latest[e] = c
+    hits = 0
+    for e, c in latest.items():
+        y = K[e] @ S; a = int(y.argmax())
+        hits += a == c and y[a] >= 0.2 and not (np.delete(y, a) > 0.99 * y[a]).any()
+    return hits / len(latest)
+
+for rule in ["plain", "gate", "delta", "gate + delta"]:
+    r = np.mean([recall_after(s, rule) for s in streams])
+    print(f"{rule:13s} after 48 notes: {r:.1%}   (page: {js_final[rule]:.1%})")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With the 8 emoji, after 48 notes the plain sum recalls 27%. The delta rule recalls 99.6%: 8 keys fit in 8 numbers, and it keeps them tidy. The gates land in between (79% and 81% at \(\alpha = 0.9\)): in this game every note matters until it's replaced, so forgetting only costs.</p>
+
+<p>Now switch to <b>34 keys</b>. Every fixed memory falls apart: after 48 notes the delta rule is down to 32%, and even the plain sum, at 41%, does better (fewer of its keys have been written twice). The grid has 208 numbers, and no rule can squeeze 34 clean notes into it. The list, which simply keeps every note, still recalls 91%. That's the honest summary of linear attention: <strong>a fixed memory is a summary, and a summary can't hold every detail</strong>. A real head has 128 numbers per key rather than 8, but a book has far more than 128 facts in it.</p>
+
+<p>And some tasks need the detail: copy this phone number, find the line where the bug is, answer from page 312. Those are exactly the jobs ordinary attention does well and a fixed memory does badly. So real models don't choose.</p>
+
+<h2 id="one-full-layer-in-four-hybrids">One full layer in four: hybrids</h2>
+
+<p>Qwen3-Next and Kimi Linear stack their layers in a pattern: three layers of linear attention with a delta rule, then one layer of ordinary full attention, and repeat. Qwen's announcement says mixing Gated DeltaNet with standard attention "at a 3:1 ratio (75% layers use Gated DeltaNet, 25% keep standard attention)" beat either kind alone; Kimi's paper reports that "a uniform 3:1 ratio" gave "the best quality–throughput trade-off". The linear layers carry the bulk of the work in fixed memory. The full layers keep a real KV cache, so the model can still look anything up exactly.</p>
+
+<p>A KV cache in only a quarter of the layers is a quarter of the cache. Let's put it on the meter from <a href="../long.context/">Why long context costs so much</a>, with each model's numbers from its <code>config.json</code>.</p>
+
+<figure class="demo wide" id="meter">
+  <div class="demo-label">Demo 6 · The cache meter, hybrid</div>
+  <div class="btns" id="m-models"></div>
+  <div class="la-meter" id="m-bars"></div>
+  <label class="sl"><span>tokens</span><input type="range" id="m-tok" min="10" max="20" step="0.01" aria-label="context length, log scale"><output></output></label>
+  <div class="btns"><span class="lbl">jump to</span><button class="chip" data-t="1024">1K</button><button class="chip" data-t="32768">32K</button><button class="chip" data-t="131072">128K</button><button class="chip" data-t="262144">256K</button><button class="chip" data-t="1048576">1M</button><button id="m-reset">↺ reset</button></div>
+  <p class="small" id="m-detail"></p>
+  <div class="tablewrap" id="m-table"></div>
+  <figcaption>Drag <b>tokens</b> and watch the three bars: the cache if every layer kept one (grey), the hybrid's real cache (red), and the linear layers' fixed memory (teal), which doesn't move. Then switch models. Sizes are in binary units (1 GiB = 1,024³ bytes) at 2 bytes per number, like the meter in the long-context article. Llama 3.1 8B, all full attention, is there for comparison.</figcaption>
+  <details class="panel" data-math="meter">
+    <summary>∑ Math</summary>
+    <p>Only the full-attention layers keep a cache. The linear layers keep one grid per head, the same size at every length:</p>
+    <div class="texlive" id="m-tex"></div>
+    <div class="texlive" id="m-tex2"></div>
+  </details>
+  <details class="panel py" data-py="meter">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: models (numbers from each config.json), tokens (the meter's length)
+GiB, MiB = 1024 ** 3, 1024 ** 2
+for m in models:
+    per_token = m["full"] * m["kv"] * 2              # only the full-attention layers, 2 bytes a number
+    if_all_full = m["layers"] * m["kv"] * 2          # the same model with a cache in every layer
+    fixed = (m["state"] + m["conv"]) * 2             # the linear layers' grids (and short convolutions)
+    n = min(tokens, m["ctx"])
+    print(f'{m["label"]:20s} {per_token:7,} bytes/token (vs {if_all_full:7,} if all full: '
+          f'{1 - per_token / if_all_full:.0%} less)')
+    print(f'{"":20s} at {n:,} tokens: cache {per_token * n / GiB:6.2f} GiB, fixed memory {fixed / MiB:5.1f} MiB')
+
+export = {"tokens": 1_048_576}                       # the meter jumps to a million tokens
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Qwen3-Next keeps a cache in 12 of its 48 layers, 24 KiB per token instead of 96 KiB: exactly 75% less, 6 GiB at its full 262,144 tokens where an all-attention version would need 24 GiB. Its 36 Gated DeltaNet layers hold one 128 × 128 grid for each of 32 heads, about 38 MiB in all, at token 10 and at token 262,144. Kimi Linear has 27 layers, 7 of them full attention, and those use a compressed cache (DeepSeek's multi-head latent attention, 576 numbers per token per layer). At a million tokens its cache is under 8 GiB, 74% less than with MLA in every layer. The paper's own figure is "up to 75%", along with "up to 6 times decoding throughput for a 1M context": decoding reads the whole cache for every new token, so a smaller cache is also a faster one.</p>
+
+<p>Compare that with Llama 3.1 8B, which needs 16 GiB at 128K for a model a tenth of the size. The fixed memory is never the problem: at long context it's a rounding error next to the cache.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>The real layers add a few pieces that the game leaves out, all aimed at making the memory easier to use:</p>
+<ul>
+  <li><strong>Keys of length 1.</strong> Gated DeltaNet scales its queries and keys to length 1 ("L2 normalization applied to q, k for training stability"), as our game does, so a write with \(\beta = 1\) replaces a note exactly.</li>
+  <li><strong>A short convolution</strong> (4 tokens wide in both models' configs) mixes each token with its neighbours before the keys are made, which helps with patterns a few letters long.</li>
+  <li><strong>Many heads, each with its own grid.</strong> Qwen3-Next's Gated DeltaNet layers have 32 value heads of 128 sharing 16 query-key heads; Kimi Linear's KDA layers have 32 heads of 128.</li>
+  <li><strong>Training in chunks.</strong> Running the memory one token at a time is fast for writing a reply, but slow for training on whole documents. DeltaNet's trick is to process a chunk of tokens at once with matrix multiplications, and carry the memory only between chunks.</li>
+  <li><strong>The full layers change too.</strong> Qwen3-Next's attention layers have an output gate (see <a href="../attention.sinks/">Where attention goes to rest</a>), and Kimi Linear's MLA layers use no position encoding at all: the KDA layers already know the order, because they read the tokens in order.</li>
+</ul>
+<p>The papers write the memory the other way round, \(d_v \times d_k\) with \(S\,q\) (Gated DeltaNet), or as we do, \(d_k \times d_v\) (Kimi Linear). It's the same grid, transposed.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Katharopoulos, Vyas, Pappas and Fleuret, <a href="https://arxiv.org/abs/2006.16236">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</a> (ICML 2020): \(\phi(x) = \text{elu}(x) + 1\), the running sums \(S_i\) and \(Z_i\), and "up to 4000x faster on autoregressive prediction of very long sequences".</li>
+    <li>Schlag, Irie and Schmidhuber, <a href="https://arxiv.org/abs/2102.11174">Linear Transformers Are Secretly Fast Weight Programmers</a> (2021): the capacity limit ("there cannot be more than \(d_{\text{dot}}\) orthogonal vectors. That is, storing more than \(d_{\text{dot}}\) associations will result in a retrieval error") and the delta-rule update.</li>
+    <li>Yang, Wang, Zhang, Shen and Kim, <a href="https://arxiv.org/abs/2406.06484">Parallelizing Linear Transformers with the Delta Rule over Sequence Length</a> (NeurIPS 2024): DeltaNet, \(S_t = S_{t-1}(I - \beta_t k_t k_t^{\top}) + \beta_t v_t k_t^{\top}\), trained chunk by chunk.</li>
+    <li>Yang, Kautz and Hatamizadeh, <a href="https://arxiv.org/abs/2412.06464">Gated Delta Networks: Improving Mamba2 with Delta Rule</a> (ICLR 2025): \(S_t = S_{t-1}(\alpha_t(I - \beta_t k_t k_t^{\top})) + \beta_t v_t k_t^{\top}\), with \(\alpha_t, \beta_t \in (0, 1)\) computed from the token, and "L2 normalization applied to q, k for training stability".</li>
+    <li>Kimi Team, <a href="https://arxiv.org/abs/2510.26692">Kimi Linear: An Expressive, Efficient Attention Architecture</a> (2025): KDA's channel-wise gate, \(S_t = (I - \beta_t k_t k_t^{\top})\,\text{Diag}(\alpha_t)\,S_{t-1} + \beta_t k_t v_t^{\top}\) with \(S_t\) of \(d_k \times d_v\); "a uniform 3:1 ratio"; "reducing KV cache usage by up to 75% and achieving up to 6 times decoding throughput for a 1M context"; NoPE in the MLA layers; 48B parameters, 3B active. Config: <a href="https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Instruct/blob/main/config.json">Kimi-Linear-48B-A3B-Instruct config.json</a> (27 layers; full attention at layers 4, 8, 12, 16, 20, 24 and 27; KDA with 32 heads of 128; MLA <code>kv_lora_rank</code> 512 and <code>qk_rope_head_dim</code> 64; context 1,048,576).</li>
+    <li>Qwen team, <em>Qwen3-Next: Towards Ultimate Training &amp; Inference Efficiency</em> (blog, 2025; read via <a href="https://www.alibabacloud.com/blog/602580">Alibaba Cloud's copy</a>): "a 3:1 ratio (75% layers use Gated DeltaNet, 25% keep standard attention)", the output gate, 80B parameters with 3B active. <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct">Model card</a> and <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/blob/main/config.json">config.json</a>: 48 layers, "12 * (3 * (Gated DeltaNet -&gt; MoE) -&gt; 1 * (Gated Attention -&gt; MoE))", attention with 16 query heads and 2 KV heads of 256, Gated DeltaNet with 16 query-key heads and 32 value heads of 128, convolution 4 wide, 262,144 tokens.</li>
+    <li>Llama 3.1 8B (32 layers, 8 KV heads of 128): the numbers from <a href="../long.context/">Why long context costs so much</a>.</li>
+  </ul>
+  <p>Computed here, not quoted: bytes per token and cache sizes, from the configs at 2 bytes per number. For Kimi Linear's MLA layers I count 512 + 64 = 576 numbers per token, what MLA keeps in DeepSeek's design; with no position encoding the 64 may not be kept, which would make the cache 11% smaller still. Fixed memory counts one 128 × 128 grid per linear head plus the convolutions' last 3 inputs, at 2 bytes per number (implementations often keep the grids at 4 bytes: double it). Everything in the memory game and the recall curves is measured in this page.</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>linear attention</td><td>weights \(\phi(q_i) \cdot \phi(k_j)\) instead of a softmax, so \(y_i = q_i S_i\) with \(S_i = \sum_{j \le i} k_j^{\top} v_j\)</td></tr>
+  <tr><td>the memory \(S\)</td><td>\(d_k \times d_v\) numbers per head, the same size at every length</td></tr>
+  <tr><td>write / read</td><td>add \(k^{\top} v\) (the key along the value's column) / multiply \(q\,S\)</td></tr>
+  <tr><td>plain sum</td><td>\(S \leftarrow S + k^{\top} v\): never replaces, so notes about one key pile up and smear</td></tr>
+  <tr><td>delta rule (DeltaNet)</td><td>\(S \leftarrow S + \beta\, k^{\top}(v - kS)\): write only the surprise; a key written again is replaced</td></tr>
+  <tr><td>gate</td><td>\(S \leftarrow \alpha S + \dots\): everything fades a little each token; half-life \(\log 0.5 / \log \alpha\)</td></tr>
+  <tr><td>Gated DeltaNet</td><td>one \(\alpha_t\) per head, then the delta rule (Qwen3-Next)</td></tr>
+  <tr><td>KDA</td><td>one \(\alpha\) per row, \(\text{Diag}(\alpha_t)\), then the delta rule (Kimi Linear)</td></tr>
+  <tr><td>capacity</td><td>keys of \(d_k\) numbers: at most \(d_k\) at right angles, so about \(d_k\) clean notes</td></tr>
+  <tr><td>hybrid 3 : 1</td><td>three linear layers, one full-attention layer: a quarter of the KV cache</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Attention keeps a list of every token, and the list grows. Take away the softmax, and the same sum can be added up as you go, into one small grid that never grows. That grid is a memory you write with keys and read with queries. Written as a plain sum, it smears: old notes never leave, and every read picks up a little of everything. The delta rule writes only the surprise, so a key written again is replaced. A gate lets the memory forget on purpose, and real models compute both from every token. Even then, a fixed memory is a summary, so the best models keep one layer of ordinary attention in four, and get most of the cache back.</p>
+
+<p><strong>Go back to the memory game and try to beat the delta rule.</strong> How few notes does it take? (Hint: three notes are enough, if you give different emoji the same letter. The 🐕 and 🌳 keys are the closest pair.) Then read <a href="../long.context/">Why long context costs so much</a> again with the hybrid meter in mind.</p>
+
+<p>If you want to go further: the Gated DeltaNet paper's section on chunked training shows how a recurrence becomes matrix multiplications; the Kimi Linear paper compares KDA with full attention on long-context tasks; and Mamba2 is the same idea, a gated running sum, arrived at from the other side. Happy remembering! 🧽🐸✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. The memory game and the recall curves are computed in your browser; the toy keys are fixed numbers, not a trained model's. Real-model numbers come from the published configs and papers listed in the sources.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/sparse.attention/"><small>← previous</small>Reading only what matters: sparse attention</a><a class="next" href="/to.read/w/attention.residuals/"><small>next →</small>Looking back across layers: attention residuals</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#a-list-that-grows-or-a-sponge-that-doesnt">A list that grows, or a sponge that doesn&#39;t</a></li><li><a href="#take-away-the-softmax-attention-becomes-a-running-sum">Take away the softmax: attention becomes a running sum</a></li><li><a href="#keys-pick-the-rows-values-the-column-the-memory-game">Keys pick the rows, values the column: the memory game</a></li><li><a href="#write-only-the-surprise-the-delta-rule">Write only the surprise: the delta rule</a></li><li><a href="#forgetting-on-purpose-the-gate">Forgetting on purpose: the gate</a></li><li><a href="#how-full-is-too-full-the-limit-of-a-fixed-memory">How full is too full: the limit of a fixed memory</a></li><li><a href="#one-full-layer-in-four-hybrids">One full layer in four: hybrids</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">A memory that doesn&#39;t grow: linear attention</a></div>
+      <nav class="toc-nav"><ul><li><a href="#a-list-that-grows-or-a-sponge-that-doesnt">A list that grows, or a sponge that doesn&#39;t</a></li><li><a href="#take-away-the-softmax-attention-becomes-a-running-sum">Take away the softmax: attention becomes a running sum</a></li><li><a href="#keys-pick-the-rows-values-the-column-the-memory-game">Keys pick the rows, values the column: the memory game</a></li><li><a href="#write-only-the-surprise-the-delta-rule">Write only the surprise: the delta rule</a></li><li><a href="#forgetting-on-purpose-the-gate">Forgetting on purpose: the gate</a></li><li><a href="#how-full-is-too-full-the-limit-of-a-fixed-memory">How full is too full: the limit of a fixed memory</a></li><li><a href="#one-full-layer-in-four-hybrids">One full layer in four: hybrids</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flinear.attention%2F&amp;text=A&#43;memory&#43;that&#43;doesn%27t&#43;grow%3A&#43;linear&#43;attention" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flinear.attention%2F&amp;t=A&#43;memory&#43;that&#43;doesn%27t&#43;grow%3A&#43;linear&#43;attention" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flinear.attention%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=A&#43;memory&#43;that&#43;doesn%27t&#43;grow%3A&#43;linear&#43;attention&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flinear.attention%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/linear.attention/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

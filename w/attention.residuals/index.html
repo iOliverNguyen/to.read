@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looking back across layers: attention residuals | Oliver Nguyen</title>
+  <meta name="description" content="The residual stream adds every layer&#39;s output with weight 1, so deep layers become a whisper in a growing crowd. Attention Residuals give each layer a query and let it pick which earlier layers to …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/attention.residuals/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Looking back across layers: attention residuals">
+  <meta property="og:description" content="The residual stream adds every layer&#39;s output with weight 1, so deep layers become a whisper in a growing crowd. Attention Residuals give each layer a query and let it pick which earlier layers to …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/attention.residuals/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_4d30d3630dad1d44.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Looking back across layers: attention residuals">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-21T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-21T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_4d30d3630dad1d44.png">
+  <meta name="twitter:title" content="Looking back across layers: attention residuals">
+  <meta name="twitter:description" content="The residual stream adds every layer&#39;s output with weight 1, so deep layers become a whisper in a growing crowd. Attention Residuals give each layer a query and let it pick which earlier layers to …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-21T00:00:00Z","datePublished":"2026-12-21T00:00:00Z","description":"The residual stream adds every layer\u0026#39;s output with weight 1, so deep layers become a whisper in a growing crowd. Attention Residuals give each layer a query and let it pick which earlier layers to …","headline":"Looking back across layers: attention residuals","image":"https://olivernguyen.io/to.read/og/base-white_hu_4d30d3630dad1d44.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/attention.residuals/","url":"https://olivernguyen.io/to.read/w/attention.residuals/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="../tiny.gpt/data.js"></script>
+<script defer src="model.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Looking back across layers: attention residuals 🪜
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-21" itemprop="datePublished">2026-12-21</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever wondered why a model with 60 layers isn't simply 60 times smarter than one with a single layer? Every layer reads the same running total, works something out, and adds its answer to the pile. By layer 40 the pile is huge, and one more answer is a whisper in a crowd. Researchers have <a href="https://arxiv.org/abs/2403.17887">measured it</a>: take some of the big open models, remove up to half of their layers, fine-tune a little, and on question-answering tests they barely notice.</p>
+<p class="hook">In <a href="../linear.attention/">the last article</a> we traded attention for a running sum over tokens, to save memory. This piece goes the other way, and turns by 90 degrees: the <strong>residual stream</strong> is a running sum over <em>layers</em>, and Kimi's <strong>Attention Residuals</strong> (2026) replace it with attention. Each layer gets a query and looks back across depth, picking which earlier layers to read. We'll measure the problem on a real 16-layer model trained on tiny.gpt's names, then you'll grab a layer's query and steer it yourself. ✨</p>
+
+<p class="small">How to read this page: under each demo there are drawers. <strong>∑ Math</strong> has the exact formulas with live numbers, and <strong>🐍 Python</strong> has NumPy code you can edit and run right here, on the same weights the demo uses. The main text makes sense with every drawer closed. We build on the block from <a href="../tiny.gpt/#thinking-about-what-it-saw-the-block">Train a tiny GPT</a> and on queries and keys from <a href="../attention/">Attention, one token at a time</a>.</p>
+
+<hr>
+
+<h2 id="add-it-all-or-pick-what-to-read">Add it all, or pick what to read</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 560 330" role="img" aria-label="Two ways for layer 5 to build its input from the embedding and the outputs of layers 1 to 4. Top, the plain residual: all five are added with weight 1. Bottom, attention residuals: layer 5's query scores each one and a softmax gives weights that add up to 100%, here 20%, 5%, 50%, 5% and 20%.">
+  <defs>
+    <marker id="ovk" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="ovr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="14" fill="#22272a">
+    <!-- plain residual -->
+    <text x="16" y="24" font-weight="600">plain residual: add them all</text>
+    <g text-anchor="middle">
+      <rect x="20" y="40" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="48" y="61">emb</text>
+      <rect x="96" y="40" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="124" y="61">f₁</text>
+      <rect x="172" y="40" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="200" y="61">f₂</text>
+      <rect x="248" y="40" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="276" y="61">f₃</text>
+      <rect x="324" y="40" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="352" y="61">f₄</text>
+    </g>
+    <g stroke="#22272a" stroke-width="2.4" fill="none">
+      <path d="M48,72 V112 H404"/><path d="M124,72 V112"/><path d="M200,72 V112"/><path d="M276,72 V112"/><path d="M352,72 V112"/>
+    </g>
+    <line x1="404" y1="112" x2="413.5" y2="112" stroke="#22272a" stroke-width="2.4" marker-end="url(#ovk)"/>
+    <g font-size="12" fill="#6b6b6b"><text x="54" y="96">×1</text><text x="130" y="96">×1</text><text x="206" y="96">×1</text><text x="282" y="96">×1</text><text x="358" y="96">×1</text></g>
+    <rect x="426" y="96" width="120" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="486" y="117" text-anchor="middle">layer 5</text>
+    <text x="486" y="148" text-anchor="middle" font-size="12" fill="#6b6b6b">reads the sum</text>
+
+    <!-- attention residuals -->
+    <text x="16" y="190" font-weight="600">attention residuals: a softmax picks</text>
+    <g text-anchor="middle">
+      <rect x="20" y="206" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="48" y="227">emb</text>
+      <rect x="96" y="206" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="124" y="227">f₁</text>
+      <rect x="172" y="206" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="200" y="227">f₂</text>
+      <rect x="248" y="206" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="276" y="227">f₃</text>
+      <rect x="324" y="206" width="56" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="352" y="227">f₄</text>
+    </g>
+    <g stroke="#cc2a41" fill="none">
+      <path d="M48,238 V278" stroke-width="3.2" stroke-opacity="0.55"/><path d="M124,238 V278" stroke-width="1.2" stroke-opacity="0.35"/>
+      <path d="M200,238 V278" stroke-width="6.5" stroke-opacity="0.9"/><path d="M276,238 V278" stroke-width="1.2" stroke-opacity="0.35"/>
+      <path d="M352,238 V278" stroke-width="3.2" stroke-opacity="0.55"/>
+      <path d="M48,278 H404" stroke-width="2.4"/>
+    </g>
+    <line x1="404" y1="278" x2="413.5" y2="278" stroke="#cc2a41" stroke-width="2.4" marker-end="url(#ovr)"/>
+    <g font-size="12" fill="#cc2a41"><text x="56" y="262">20%</text><text x="130" y="262">5%</text><text x="210" y="262">50%</text><text x="282" y="262">5%</text><text x="360" y="262">20%</text></g>
+    <rect x="426" y="262" width="120" height="32" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="486" y="283" text-anchor="middle">layer 5</text>
+    <!-- the query -->
+    <rect x="446" y="194" width="80" height="28" rx="14" fill="#cc2a41"/><text x="486" y="213" text-anchor="middle" fill="#fff" font-size="13">query w₅</text>
+    <line x1="486" y1="222" x2="486" y2="253" stroke="#cc2a41" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#ovr)"/>
+    <text x="486" y="314" text-anchor="middle" font-size="12" fill="#6b6b6b">reads a weighted mix</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole change. In a normal transformer, layer 5 reads the embedding plus everything layers 1 to 4 wrote, each with weight 1. With attention residuals, layer 5 has its own <strong>query</strong>, scores each earlier output against it, and a softmax turns the scores into weights that add up to 100%. Same parts, same layers; only the way they're glued together changes. It costs one vector of numbers per layer.</p>
+
+<h2 id="sixteen-layers-on-one-stream-the-model">Sixteen layers on one stream: the model</h2>
+
+<p>To see why the glue matters we need a model deep enough to dilute. tiny.gpt's frog-namer has only 2 blocks, so we trained a new one on the same 8,998 names: <strong>8 blocks instead of 2, and 32 numbers per token instead of 64</strong>. That's 104,998 weights, about the same budget as the frog-namer's 106,662, spent on depth. Each block is the one from <a href="../tiny.gpt/#thinking-about-what-it-saw-the-block">tiny.gpt</a>: layer norm, attention with 4 heads, layer norm, an MLP.</p>
+
+<p>From here on we count the way the Attention Residuals paper does: <strong>attention and MLP are separate layers</strong>, because each one reads the stream and writes back to it. So our model has <strong>16 layers</strong>: odd ones are attention, even ones MLPs, and layer 16 is the MLP of block 8. Then the output, a last layer norm and the guess for the next letter.</p>
+
+<p>We trained it three ways, changing only the glue: a <strong>plain residual</strong>, <strong>AttnRes</strong> (every layer attends over all earlier outputs), and <strong>Block AttnRes</strong> (we'll get to it). Each run is 2,000 steps of 32 names, tiny.gpt's recipe, from the same seed. The weights you'll poke at below come from those runs.</p>
+
+<h2 id="everyone-adds-nobody-subtracts-the-stream-as-a-stack">Everyone adds, nobody subtracts: the stream as a stack</h2>
+
+<p>Pick a letter and follow it up through the 16 layers. Each bar below is what one layer reads, cut into the pieces that built it: the embedding at the bottom, then what each earlier layer added, the newest piece in <span class="red">red</span>. A piece's height is how much of the arrow points its way, so the pieces add up to the arrow's size exactly. (A piece that points against the rest goes below the line, in teal.)</p>
+
+<figure class="demo wide" id="stack">
+  <div class="demo-label">Demo 1 · Who wrote the stream</div>
+  <div id="stack-pick"></div>
+  <div class="btns"><span class="lbl">model</span><span id="stack-models"></span></div>
+  <canvas id="stack-cv" tabindex="0" aria-label="A bar for each layer: the size of what that layer reads, split into the pieces each earlier layer added. Arrow keys move between bars and pieces."></canvas>
+  <div class="readout small" id="stack-out" aria-live="polite"><span class="loadmsg">Loading the trained models…</span></div>
+  <div class="btns"><button type="button" id="stack-reset">↺ reset</button></div>
+  <figcaption>Hover or tap a piece to see who wrote it. Tap another letter of the name, or type a name of your own. Switch the <strong>model</strong> to compare the plain residual with AttnRes.</figcaption>
+  <details class="panel" data-math="stack">
+    <summary>∑ Math</summary>
+    <p>With a plain residual, layer \(l\) reads the embedding \(v_0\) plus what every earlier layer wrote, \(v_i = f_i\):</p>
+    $$h_l = v_0 + v_1 + \dots + v_{l-1} = \sum_{i=0}^{l-1} v_i, \qquad v_i = f_i\big(\text{LN}(h_i)\big)$$
+    <p>A piece's height is the part of \(v_i\) that points along \(h_l\). Dot each piece with \(h_l\) and the pieces add up to \(h_l \cdot h_l = |h_l|^2\), so dividing by \(|h_l|\) gives heights that stack to the size \(|h_l|\) exactly:</p>
+    $$\text{piece}_i = \frac{v_i \cdot h_l}{|h_l|}, \qquad \sum_{i \lt l} \text{piece}_i = \frac{h_l \cdot h_l}{|h_l|} = |h_l|$$
+    <p>For AttnRes, \(h_l = \sum_i \alpha_{i\to l}\, v_i\) and each piece is \(\alpha_{i\to l}\, v_i \cdot h_l / |h_l|\). Right now:</p>
+    <div class="texlive" id="stack-tex"></div>
+  </details>
+  <details class="panel py" data-py="stack">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (the plain model's weights, by name), cfg (d, L, H), vocab (38 tokens),
+#           name, type_idx, pos (the token to follow, counted from 0), js_size (the page's sizes)
+d, L, H = cfg["d"], cfg["L"], cfg["H"]
+W = {k: np.array(v) for k, v in W.items()}
+stoi = {s: i for i, s in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name]   # the emoji, then the letters
+n = len(ids)
+causal = np.tril(np.ones((n, n), dtype=bool))    # look back, never ahead
+
+def layer_norm(x, g, b):
+    mu = x.mean(-1, keepdims=True)
+    var = ((x - mu) ** 2).mean(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * g + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def attn_layer(x, p):                            # reads x, returns what it writes
+    q, k, v = np.split(layer_norm(x, W[p + "ln_1.g"], W[p + "ln_1.b"]) @ W[p + "attn.W"] + W[p + "attn.b"], 3, axis=-1)
+    d_k, y = d // H, np.zeros((n, d))
+    for hd in range(H):
+        s = slice(hd * d_k, (hd + 1) * d_k)
+        att = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(d_k), -np.inf))
+        y[:, s] = att @ v[:, s]
+    return y @ W[p + "proj.W"] + W[p + "proj.b"]
+
+def mlp_layer(x, p):
+    u = layer_norm(x, W[p + "ln_2.g"], W[p + "ln_2.b"]) @ W[p + "fc.W"] + W[p + "fc.b"]
+    return gelu(u) @ W[p + "fc2.W"] + W[p + "fc2.b"]
+
+x = W["wte"][ids] + W["wpe"][:n]                 # the stream starts as the embedding
+pieces = [x.copy()]                              # v_0, then what each layer adds
+sizes = []
+for l in range(2 * L):                           # 16 layers: attention, MLP, attention, ...
+    sizes.append(np.linalg.norm(x[pos]))
+    p = f"h.{l // 2}."
+    f = attn_layer(x, p) if l % 2 == 0 else mlp_layer(x, p)
+    pieces.append(f)
+    x = x + f                                    # the plain residual: add, weight 1
+sizes.append(np.linalg.norm(x[pos]))
+
+for l, s in enumerate(sizes):
+    print(f"{'layer ' + str(l + 1) if l < 2 * L else 'output  '}  reads size {s:6.2f}")
+if js_size:
+    print("largest difference from the page:", np.abs(np.array(sizes) - np.array(js_size)).max())
+# the newest piece's share of what the output reads
+share = (pieces[-1][pos] @ x[pos]) / (x[pos] @ x[pos])
+print(f"layer 16 wrote {share:.1%} of what the output reads")
+
+export = {"pos": pos}                            # try another token: change pos and run
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: in the plain model, one piece swallows the rest. Layer 2, block 1's MLP, writes a vector of size 5.05 (averaged over the held-out names), and from then on the stream is mostly that. At the output it is <strong>47%</strong> of what the model reads, while layer 16, the newest, is <strong>0.6%</strong>. Every later layer adds its piece on top of a pile it didn't build and can't take apart: it reads the sum, never the pieces. Switch to <strong>AttnRes</strong> and the bars change shape: no piece dominates, and the total stays small.</p>
+
+<p>Why would a layer put up with being drowned out? Let's measure how loud each one is.</p>
+
+<h2 id="shouting-to-be-heard-prenorm-dilution">Shouting to be heard: PreNorm dilution</h2>
+
+<p>Here is the problem in numbers. Every layer starts with a layer norm (that's what "pre-norm" means), so whatever the stream's size, the layer sees a standard-sized input and writes an output whose size depends on its own weights. But the stream it writes into keeps growing. A layer deep in the stack has to shout to be heard: the Attention Residuals paper calls this <strong>PreNorm dilution</strong>, and it's one reason big models can lose many of their deep layers and barely notice. Below, for every layer: the size of what it reads, and how far its output moves it.</p>
+
+<figure class="demo wide" id="dilution">
+  <div class="demo-label">Demo 2 · Dilution, layer by layer</div>
+  <canvas id="dil-size" tabindex="0" aria-label="Bars for each layer: the size of what it reads, plain residual against AttnRes. Arrow keys move between layers."></canvas>
+  <canvas id="dil-ratio" tabindex="0" aria-label="Bars for each layer: what it writes divided by what it reads, plain residual against AttnRes."></canvas>
+  <div class="legend"><span><span class="sw" style="background:rgba(34,39,42,0.55)"></span>plain residual</span><span><span class="sw" style="background:#cc2a41"></span><span id="dil-leg2">AttnRes</span></span></div>
+  <div class="btns" id="dil-steps"></div>
+  <div class="btns" id="dil-models"></div>
+  <div class="readout small" id="dil-out" aria-live="polite"><span class="loadmsg">Loading the trained models…</span></div>
+  <div class="btns"><button type="button" id="dil-reset">↺ reset</button></div>
+  <figcaption>Hover a layer for its numbers. Pick a training step to watch the problem appear as the model learns; pick the model to compare against.</figcaption>
+  <details class="panel" data-math="dilution">
+    <summary>∑ Math</summary>
+    <p>Layer norm (PreNorm: it sits <em>before</em> each layer) hands every layer an input of the same size, about \(\sqrt{d} = \sqrt{32} \approx 5.7\) before its gain, whatever the stream's size. So a layer's output \(f_l\) has a size set by its weights, not by the stream. But the stream it adds to keeps growing:</p>
+    $$h_{l+1} = h_l + f_l\big(\text{LN}(h_l)\big), \qquad |h_{l+1}| \le |h_l| + |f_l|$$
+    <p>If every layer wrote a piece of about the same size \(c\), pointing in unrelated directions, the stream after \(l\) layers would have size about \(c\sqrt{l}\), and one layer would move it by about \(1/\sqrt{l}\) of its size; pointing the same way, \(c\,l\) and \(1/l\). Either way the ratio \(|f_l| / |h_l|\) falls with depth, unless deeper layers learn to write bigger outputs. Averaged over the held-out names, right now:</p>
+    <div class="texlive" id="dil-tex"></div>
+    <p>With AttnRes the weights \(\alpha_{i\to l}\) add up to 1, so \(h_l\) is an average of the sources and its size can't grow past the largest of them: \(|h_l| \le \max_i |v_i|\).</p>
+  </details>
+  <details class="panel py" data-py="dilution">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (the plain model's weights), cfg (d, L, H), vocab, names and types
+#           (200 held-out names), js_size (the page's average size of what each layer reads)
+d, L, H = cfg["d"], cfg["L"], cfg["H"]
+W = {k: np.array(v) for k, v in W.items()}
+stoi = {s: i for i, s in enumerate(vocab)}
+
+def layer_norm(x, g, b):
+    mu = x.mean(-1, keepdims=True)
+    var = ((x - mu) ** 2).mean(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * g + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def layer(x, l):                                 # layer l (from 0): attention if even, MLP if odd
+    p, n = f"h.{l // 2}.", len(x)
+    if l % 2:
+        u = layer_norm(x, W[p + "ln_2.g"], W[p + "ln_2.b"]) @ W[p + "fc.W"] + W[p + "fc.b"]
+        return gelu(u) @ W[p + "fc2.W"] + W[p + "fc2.b"]
+    q, k, v = np.split(layer_norm(x, W[p + "ln_1.g"], W[p + "ln_1.b"]) @ W[p + "attn.W"] + W[p + "attn.b"], 3, axis=-1)
+    causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+    d_k, y = d // H, np.zeros((n, d))
+    for hd in range(H):
+        s = slice(hd * d_k, (hd + 1) * d_k)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(d_k), -np.inf)) @ v[:, s]
+    return y @ W[p + "proj.W"] + W[p + "proj.b"]
+
+reads, writes = [[] for _ in range(2 * L + 1)], [[] for _ in range(2 * L)]
+for name, t in zip(names, types):
+    ids = [1 + t] + [stoi[c] for c in name]
+    x = W["wte"][ids] + W["wpe"][:len(ids)]
+    for l in range(2 * L):
+        f = layer(x, l)
+        reads[l] += list(np.linalg.norm(x, axis=1))
+        writes[l] += list(np.linalg.norm(f, axis=1) / np.linalg.norm(x, axis=1))
+        x = x + f
+    reads[2 * L] += list(np.linalg.norm(x, axis=1))
+
+size = [np.mean(r) for r in reads]
+ratio = [np.mean(w) for w in writes]
+for l in range(2 * L):
+    print(f"layer {l + 1:2d}  reads {size[l]:6.2f}  moves it by {ratio[l]:.2f}  {'#' * int(40 * ratio[l] / max(ratio))}")
+print("largest difference from the page's sizes:", np.abs(np.array(size) - np.array(js_size)).max())
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: in the plain model, what layer 1 reads has size 0.81 and what layer 16 reads has size 7.47. From layer 3 on, each layer writes something of size 0.5 to 2.1 and moves the stream by only <strong>7% to 32%</strong> of its size; layer 16 manages 14%. Press <strong>0</strong>: at the start of training there's no dilution at all (sizes 0.16 to 0.28), it appears as the model learns (by step 250 layer 16 already reads 4.26). With AttnRes, every layer reads a mix of size 0.8 to 1.2, from the first layer to the last, and its output is <strong>1.3 to 4.7 times</strong> that size: each layer gets something like a fresh start. That's the average at work: weights that add up to 1 can't make the mix bigger than the biggest thing in it.</p>
+<p>The paper shows the same picture in a far bigger model (its Figure 5): the baseline's output sizes grow with depth, and AttnRes keeps them bounded. Our toy shows the mechanism, at a scale where you can see all of it.</p>
+
+<p>So the trouble isn't any one layer: it's the sum. Let's stop adding, and let each layer choose what to read.</p>
+
+<h2 id="looking-back-across-layers-attention-over-depth">Looking back across layers: attention over depth</h2>
+
+<p>Attention solved the same problem once before, along the sequence. An RNN squeezed everything it had read into one running state; attention let each token look back at every earlier token and choose. The plain residual is that running state, turned on its side: one sum that every layer must read whole. So give each layer what a token gets in attention.</p>
+
+<ul>
+  <li><strong>The values</strong> are the earlier outputs themselves: \(v_0\), the embedding, and \(v_i = f_i\), what layer \(i\) wrote.</li>
+  <li><strong>The keys</strong> are the same outputs, rescaled to a standard size with RMSNorm, so a layer that writes big numbers can't win just by being loud.</li>
+  <li><strong>The query</strong> is one vector of 32 numbers per layer, \(w_l\), learned like any other weight. It doesn't depend on the letter; the keys do. So the weights change from letter to letter, because the earlier outputs do.</li>
+</ul>
+
+<p>Score each key against the query, softmax over depth, mix the values: layer \(l\)'s input is \(h_l = \sum_i \alpha_{i\to l} v_i\). The paper starts every query at zero. A zero query scores every key 0, so the softmax gives every earlier output the same weight: training starts from a plain <em>average</em> of the earlier layers, and each layer learns from there what to pick. The output gets a query of its own too.</p>
+
+<p>Now be the layer. Below, the plane shows layer 15's keys, one arrow per earlier output, and its query in red. Spotlight beams run from the query to every key, as wide as its weight, and the strip above lights up the layers it reads.</p>
+
+<figure class="demo wide" id="spot">
+  <div class="demo-label">Demo 3 · Be the layer: drag its query across depth</div>
+  <div id="spot-pick"></div>
+  <div class="btns" id="spot-mode"><button type="button" class="chip on" data-m="attn">AttnRes</button><button type="button" class="chip" data-m="plain">plain residual (every weight 1)</button></div>
+  <div class="lstrip" id="spot-strip" role="group" aria-label="The strip of layers: the embedding, layers 1 to 16 and the output. Earlier ones are lit by their weight; pick a layer to make it the reader."></div>
+  <div class="grid-plane">
+    <canvas id="spot-cv" tabindex="0" aria-label="The plane: the reading layer's keys as arrows, its query as a red arrow. Drag the query, or move it with the arrow keys."></canvas>
+    <div>
+      <div class="readout small" id="spot-out" aria-live="polite"><span class="loadmsg">Loading the trained models…</span></div>
+      <div class="btns"><button type="button" id="spot-learned">↺ learned query</button><button type="button" id="spot-zero">• zero query</button><button type="button" id="spot-reset">↺ reset</button></div>
+      <p class="small" id="spot-note">The plane is a flat slice of the query's 32 numbers: the direction of the learned query, and the direction in which this layer's keys differ the most. Any query you drag lies in that slice, so its scores, weights and everything after are exact, not a projection.</p>
+    </div>
+  </div>
+  <figcaption>Drag the red query. Tap a layer in the strip to make it the reader, or another letter of the name. <strong>• zero query</strong> gives the average the paper starts training from; <strong>plain residual</strong> shows the plain model, where every weight is 1.</figcaption>
+  <details class="panel" data-math="spot">
+    <summary>∑ Math</summary>
+    <p>For layer \(l\), with the sources \(v_0 = h_1\) (the embedding) and \(v_i = f_i(h_i)\) for \(1 \le i \le l-1\), the paper (eqs. 2 to 4) defines:</p>
+    $$q_l = w_l, \qquad k_i = v_i, \qquad \phi(q, k) = \exp\!\big(q^\top \text{RMSNorm}(k)\big), \qquad \alpha_{i\to l} = \frac{\phi(q_l, k_i)}{\sum_{j=0}^{l-1} \phi(q_l, k_j)}$$
+    $$h_l = \sum_{i=0}^{l-1} \alpha_{i\to l}\, v_i, \qquad \text{RMSNorm}(k) = g \odot \frac{k}{\sqrt{\tfrac{1}{d}\sum_e k_e^2 + \epsilon}}$$
+    <p>So the score is \(s_{i\to l} = w_l \cdot \text{RMSNorm}(k_i)\), with no \(\sqrt{d}\) to divide by, and \(\alpha\) is a softmax of the scores over depth. Each layer has its own \(w_l\) and its own RMSNorm gain \(g\) (32 + 32 numbers); \(w_l\) starts at 0. In the plane, the query is \(a\,u_1 + b\,u_2\), so \(s_i = a\,(k_i \cdot u_1) + b\,(k_i \cdot u_2)\) exactly. Right now (the three largest weights):</p>
+    <div class="texlive" id="spot-tex"></div>
+  </details>
+  <details class="panel py" data-py="spot">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (the AttnRes model's weights), cfg (d, L, H), vocab, name, type_idx, pos,
+#           layer (the reading layer, counted from 0; 2L is the output), query (its query now),
+#           js_alpha (the page's weights for that layer and token)
+d, L, H = cfg["d"], cfg["L"], cfg["H"]
+W = {k: np.array(v) for k, v in W.items()}
+stoi = {s: i for i, s in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name]
+n = len(ids)
+causal = np.tril(np.ones((n, n), dtype=bool))    # look back, never ahead
+
+def layer_norm(x, g, b):
+    mu = x.mean(-1, keepdims=True)
+    var = ((x - mu) ** 2).mean(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * g + b
+
+def rms_norm(x, g):
+    return x / np.sqrt((x ** 2).mean(-1, keepdims=True) + 1e-6) * g
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def sublayer(x, l):                              # layer l (from 0): attention if even, MLP if odd
+    p = f"h.{l // 2}."
+    if l % 2:
+        u = layer_norm(x, W[p + "ln_2.g"], W[p + "ln_2.b"]) @ W[p + "fc.W"] + W[p + "fc.b"]
+        return gelu(u) @ W[p + "fc2.W"] + W[p + "fc2.b"]
+    q, k, v = np.split(layer_norm(x, W[p + "ln_1.g"], W[p + "ln_1.b"]) @ W[p + "attn.W"] + W[p + "attn.b"], 3, axis=-1)
+    d_k, y = d // H, np.zeros((n, d))
+    for hd in range(H):
+        s = slice(hd * d_k, (hd + 1) * d_k)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(d_k), -np.inf)) @ v[:, s]
+    return y @ W[p + "proj.W"] + W[p + "proj.b"]
+
+def depth_mix(sources, w, g):                    # attention over depth, for every token at once
+    V = np.stack(sources)                        # (sources, n, d)
+    scores = rms_norm(V, g) @ w                  # (sources, n): one score per source and token
+    a = softmax(scores.T)                        # (n, sources): each row adds up to 1
+    return np.einsum("ns,snd->nd", a, V), a
+
+def run(q_override):
+    sources = [W["wte"][ids] + W["wpe"][:n]]     # v_0 = the embedding
+    for l in range(2 * L + 1):
+        w = np.array(q_override) if l == layer else W[f"res.{l}.w"]
+        h, a = depth_mix(sources, w, W[f"res.{l}.g"])
+        if l == layer:
+            alpha = a[pos]
+        if l < 2 * L:
+            sources.append(sublayer(h, l))          # v_{l+1}: what this layer wrote
+    z = layer_norm(h, W["ln_f.g"], W["ln_f.b"]) @ W["head.W"] + W["head.b"]
+    return alpha, softmax(z)
+
+alpha, probs = run(query)
+for i, a in enumerate(alpha):
+    print(f"{'emb     ' if i == 0 else f'layer {i:2d}'}  {a:6.1%}  {'#' * int(50 * a)}")
+if js_alpha:
+    print("largest difference from the page:", np.abs(alpha - np.array(js_alpha)).max())
+
+# try your own query: all 32 numbers pointing at the embedding's key
+emb_key = rms_norm((W["wte"][ids] + W["wpe"][:n])[pos], W[f"res.{layer}.g"])
+mine = 0.1 * emb_key
+print("with a query aimed at the embedding:", f"{run(mine)[0][0]:.1%} on it")
+export = {"query": list(mine)}                   # the demo above switches to your query
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: at the <code>g</code> of "frog", layer 15's learned query puts <strong>33%</strong> on layer 9 and 2% to 9% on everything else. Press <strong>• zero query</strong>: every score becomes 0, every one of its 15 sources gets 1/15 = 6.7%, and the model's loss on this name rises from 0.767 to 0.951, just from blurring one layer's view. Move to another letter and the weights change, though the query doesn't: the keys are what each earlier layer wrote for <em>this</em> letter. Over 200 held-out names, layer 15's heaviest source is the embedding for 24% of the tokens, layer 2 for 19%, layers 1 and 4 for 14% each, layer 10 for 12%. Then press <strong>plain residual</strong>: no query, no choice, every weight 1.</p>
+<p>How much do the queries matter? Zero all 17 of them in the trained model and its held-out loss rises by <strong>1.09</strong>. That's a model trained with its queries, suddenly losing them, so it overstates things; the fair test is to train without them, which we do below.</p>
+
+<h2 id="does-it-learn-better-training-both">Does it learn better? training both</h2>
+
+<p>A fix for dilution is only worth having if the model learns better. We trained all three models from three seeds each (the seed sets the starting weights and the order of the names), 2,000 steps of 32 names, and measured the loss on the 999 held-out names, every 100 steps. The rule: we only claim a difference if every seed agrees.</p>
+
+<figure class="demo wide" id="train">
+  <div class="demo-label">Demo 4 · Training, plain against AttnRes</div>
+  <canvas id="train-cv" tabindex="0" aria-label="Training loss against step for the plain residual, AttnRes and Block AttnRes, with held-out loss every 100 steps as dots."></canvas>
+  <div class="legend"><span><span class="dot" style="background:#22272a"></span>plain residual</span><span><span class="dot" style="background:#cc2a41"></span>AttnRes</span><span><span class="dash"></span>Block AttnRes</span><span><span class="dot ring" style="border-color:#6b6b6b"></span>held-out loss, seed 1 (dots: other seeds)</span><span><span class="dots"></span>your live run</span><span id="train-pydot" hidden><span class="dot ring"></span>from 🐍 Python</span></div>
+  <div class="btns"><button type="button" class="chip" id="train-zoom">zoom: last half</button></div>
+  <div class="stats" id="train-stats"></div>
+  <div class="seedwrap" id="train-seeds"></div>
+  <div class="btns" id="train-vars"></div>
+  <div class="btns" id="train-len"></div>
+  <div class="btns">
+    <button class="primary" id="train-go" type="button">▶ train it yourself</button>
+    <button id="train-stop" type="button" disabled>■ stop</button>
+    <button id="train-reset" type="button">⟲ recorded runs</button>
+  </div>
+  <div class="small" id="train-status" aria-live="polite"></div>
+  <figcaption>Hover the chart to read off a step; <strong>zoom</strong> to see the gap. Press <strong>▶ train it yourself</strong> to retrain one of the three models in a background thread of your browser, from the recorded seed: its losses should match the recording number for number.</figcaption>
+  <details class="panel" data-math="train">
+    <summary>∑ Math</summary>
+    <p>The loss is the average surprise at the real next token, \(-\log p\) (the natural log), over the \(n\) tokens a name gives:</p>
+    $$L = \frac{1}{n}\sum_{i=1}^{n} -\log p_{i-1}[t_i]$$
+    <p>The training line is the mean over 32 random training names per step, smoothed over 50 steps; the held-out loss is over all 999 names the model never trains on, every token weighted equally. The recipe is tiny.gpt's: AdamW (\(\beta_1 = 0.9\), \(\beta_2 = 0.999\), weight decay 0.01 on the matrices), learning rate warming up from 0 to 0.003 over 100 steps, then a cosine down to 0.0003. Gradients are written by hand in <code>model.js</code> and checked against finite differences. The final held-out losses of seed 1:</p>
+    <div class="texlive" id="train-tex"></div>
+  </details>
+  <details class="panel py" data-py="train">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W_plain and W_attnres (the two models' final weights), cfg (d, L, H), vocab,
+#           names and types (all 999 held-out names), js_val_loss (the page's held-out losses)
+d, L, H = cfg["d"], cfg["L"], cfg["H"]
+stoi = {s: i for i, s in enumerate(vocab)}
+
+def layer_norm(x, g, b):
+    mu = x.mean(-1, keepdims=True)
+    var = ((x - mu) ** 2).mean(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * g + b
+
+def rms_norm(x, g):
+    return x / np.sqrt((x ** 2).mean(-1, keepdims=True) + 1e-6) * g
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def layer(W, x, l):                              # layer l (from 0): attention if even, MLP if odd
+    p, n = f"h.{l // 2}.", len(x)
+    if l % 2:
+        u = layer_norm(x, W[p + "ln_2.g"], W[p + "ln_2.b"]) @ W[p + "fc.W"] + W[p + "fc.b"]
+        return gelu(u) @ W[p + "fc2.W"] + W[p + "fc2.b"]
+    q, k, v = np.split(layer_norm(x, W[p + "ln_1.g"], W[p + "ln_1.b"]) @ W[p + "attn.W"] + W[p + "attn.b"], 3, axis=-1)
+    causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+    d_k, y = d // H, np.zeros((n, d))
+    for hd in range(H):
+        s = slice(hd * d_k, (hd + 1) * d_k)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(d_k), -np.inf)) @ v[:, s]
+    return y @ W[p + "proj.W"] + W[p + "proj.b"]
+
+def depth_mix(sources, w, g):
+    V = np.stack(sources)
+    a = softmax((rms_norm(V, g) @ w).T)          # weights over depth, per token
+    return np.einsum("ns,snd->nd", a, V)
+
+def surprise(W, ids, attnres):
+    n = len(ids) - 1
+    x = W["wte"][ids[:-1]] + W["wpe"][:n]
+    sources = [x]
+    for l in range(2 * L):
+        h = depth_mix(sources, W[f"res.{l}.w"], W[f"res.{l}.g"]) if attnres else x
+        f = layer(W, h, l)
+        sources.append(f)
+        x = x + f
+    h = depth_mix(sources, W[f"res.{2 * L}.w"], W[f"res.{2 * L}.g"]) if attnres else x
+    p = softmax(layer_norm(h, W["ln_f.g"], W["ln_f.b"]) @ W["head.W"] + W["head.b"])
+    return -np.log(p[np.arange(n), ids[1:]])     # one surprise per token
+
+for label, Wd, attnres in [("plain", W_plain, False), ("attnres", W_attnres, True)]:
+    Wn = {k: np.array(v) for k, v in Wd.items()}
+    s = np.concatenate([surprise(Wn, [1 + t] + [stoi[c] for c in name] + [0], attnres) for name, t in zip(names, types)])
+    print(f"{label:8s} held-out loss {s.mean():.4f}   (page: {js_val_loss[label]:.4f})")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the three seeds agree. AttnRes ends at a held-out loss of <strong>1.671</strong> on average against the plain residual's <strong>1.740</strong>, better on every seed by 0.067 to 0.074; Block AttnRes is better on every seed too, by 0.061 to 0.079. The gap opens with training: at step 500 the three are within 0.04 of each other, by step 1,500 AttnRes is ahead by 0.05 to 0.06 on every seed. Between full and Block AttnRes there's no consistent winner (seed 3 goes one way, seeds 1 and 2 the other).</p>
+<p>But is it the <em>choosing</em> that helps, or just the averaging? An even average already keeps the mix small, so it would fix the dilution in Demo 2 all by itself. We tested it: the same AttnRes model, with every query kept at zero for the whole of training, so every layer reads an even average of everything before it. The last column of the table. It ended at <strong>1.741</strong> on average (1.739, 1.738, 1.746), no better than the plain residual. In our model, keeping the stream small isn't enough: the gain comes from each layer learning what to read. The paper saw the same from another side: DenseFormer, with fixed weights per layer instead of a query, did no better than its baseline.</p>
+<p>Keep the scale in mind. Our gap is bigger than the paper's: in their scaling runs (194M to 528M weights) the gap between the baseline and full AttnRes is 0.021 to 0.032 (Table 2), and in their 16-layer ablation 0.029 (1.766 against 1.737). A model with 32 numbers per token, on names, is not a language model with billions of weights; what transfers is the direction and the mechanism, not the size. And it isn't free: in our plain JavaScript, a step of AttnRes takes about 11% longer than a plain step. The paper, with a careful implementation, reports under 4% extra training time and under 2% extra inference latency.</p>
+
+<h2 id="what-the-layers-learned-to-read">What the layers learned to read</h2>
+
+<p>So the choosing is what matters. What did the layers learn to choose? Each layer's query is fixed, so its weights over depth depend on the letter only through the keys. Average them over many letters and you see what each layer learned to read.</p>
+
+<figure class="demo wide" id="map">
+  <div class="demo-label">Demo 5 · The learned weights over depth</div>
+  <div class="btns" id="map-models"></div>
+  <div class="mapwrap"><canvas id="map-cv" tabindex="0" aria-label="A triangle of cells: each row is a layer that reads, each column an earlier output it reads, shaded by its average weight. Arrow keys move between cells."></canvas></div>
+  <div class="readout small" id="map-out" aria-live="polite"><span class="loadmsg">Loading the trained models…</span></div>
+  <div class="btns"><button type="button" id="map-reset">↺ reset</button></div>
+  <figcaption>Hover a cell: row 9, column 4 is how much layer 9 reads layer 4's output, averaged over every token of 200 held-out names. The numbers are percentages.</figcaption>
+  <details class="panel" data-mat="map">
+    <summary>▦ Numbers</summary>
+    <p class="small">The whole triangle, so you can compare rows without hovering: each row adds up to 100%.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="map">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (the AttnRes model's weights), cfg (d, L, H), vocab, names and types
+#           (200 held-out names), js_alpha (the page's average weights, one row per layer)
+d, L, H = cfg["d"], cfg["L"], cfg["H"]
+W = {k: np.array(v) for k, v in W.items()}
+stoi = {s: i for i, s in enumerate(vocab)}
+
+def layer_norm(x, g, b):
+    mu = x.mean(-1, keepdims=True)
+    var = ((x - mu) ** 2).mean(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * g + b
+
+def rms_norm(x, g):
+    return x / np.sqrt((x ** 2).mean(-1, keepdims=True) + 1e-6) * g
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def layer(x, l):                                 # layer l (from 0): attention if even, MLP if odd
+    p, n = f"h.{l // 2}.", len(x)
+    if l % 2:
+        u = layer_norm(x, W[p + "ln_2.g"], W[p + "ln_2.b"]) @ W[p + "fc.W"] + W[p + "fc.b"]
+        return gelu(u) @ W[p + "fc2.W"] + W[p + "fc2.b"]
+    q, k, v = np.split(layer_norm(x, W[p + "ln_1.g"], W[p + "ln_1.b"]) @ W[p + "attn.W"] + W[p + "attn.b"], 3, axis=-1)
+    causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+    d_k, y = d // H, np.zeros((n, d))
+    for hd in range(H):
+        s = slice(hd * d_k, (hd + 1) * d_k)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(d_k), -np.inf)) @ v[:, s]
+    return y @ W[p + "proj.W"] + W[p + "proj.b"]
+
+total = [np.zeros(l + 1) for l in range(2 * L + 1)]
+count = 0
+for name, t in zip(names, types):
+    ids = [1 + t] + [stoi[c] for c in name]
+    sources = [W["wte"][ids] + W["wpe"][:len(ids)]]
+    for l in range(2 * L + 1):
+        V = np.stack(sources)
+        a = softmax((rms_norm(V, W[f"res.{l}.g"]) @ W[f"res.{l}.w"]).T)   # (tokens, sources)
+        total[l] += a.sum(0)
+        if l < 2 * L:
+            sources.append(layer(np.einsum("ns,snd->nd", a, V), l))
+    count += len(ids)
+
+mean = [t / count for t in total]
+for l, m in enumerate(mean):
+    top = np.argsort(m)[::-1][:3]
+    print(f"{'layer ' + str(l + 1) if l < 2 * L else 'output  '}: " + ", ".join(f"{'emb' if i == 0 else i} {m[i]:.0%}" for i in top))
+print("largest difference from the page:", max(np.abs(m - np.array(j)).max() for m, j in zip(mean, js_alpha)))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the <strong>embedding never stops being read</strong>. Layer 2 puts 73% on it; deep layers still put 10% to 15%; the output 12%. The second favorite is layer 1, the very first attention: every layer from 4 to 16 gives it 11% to 28%. There are skips too: layer 16 reads layer 9 at 12%. Everything else is spread thin, and here our toy differs from the paper. In their trained models (Figure 8) each layer leans hardest on the layer just before it, with off-diagonal skips and a persistent embedding on top. Ours keeps the embedding and the skips, but not that locality: no layer after 4 gives the layer just before it more than 11%. With 32 numbers per token and names a few letters long, our model may simply have less to build up layer by layer. Switch to <strong>Block AttnRes</strong> to see the same habits in block form.</p>
+
+<p>Reading every earlier layer has a price, though, and in a big model it's paid in memory.</p>
+
+<h2 id="a-few-summaries-instead-of-every-layer-block-attnres">A few summaries instead of every layer: Block AttnRes</h2>
+
+<p>Full AttnRes has a cost that our toy hides. To read every earlier layer, a model has to keep every earlier output around: layer 54 of a big model needs 54 vectors per token, and with pipeline training those vectors have to travel between machines. The paper's fix is <strong>Block AttnRes</strong>: group the layers into blocks, and inside a block, add the outputs as usual. A finished block becomes one source, the sum of its layers. Each layer attends over the embedding, the finished blocks, and the running sum of its own block so far.</p>
+
+<figure class="demo wide" id="blk">
+  <div class="demo-label">Demo 6 · Block AttnRes: what each layer can read</div>
+  <div class="btns" id="blk-sizes"><span class="lbl">layers a block</span></div>
+  <div class="mapwrap"><canvas id="blk-cv" aria-label="A triangle of cells: each row is a layer, each box a source it can read. Wide boxes are the sum of a whole block of layers."></canvas></div>
+  <div class="readout small" id="blk-out" aria-live="polite"></div>
+  <div class="btns"><button type="button" id="blk-reset">↺ reset</button></div>
+  <figcaption>Pick a block size and hover a box. Our trained Block AttnRes model uses 4 layers a block.</figcaption>
+  <details class="panel" data-math="blk">
+    <summary>∑ Math</summary>
+    <p>Split the \(L\) layers into \(N\) blocks of \(S\) layers each (\(B_n\) is the set of layers in block \(n\)). A finished block is stored as one source, the plain sum of its outputs, and the embedding is \(b_0\) (paper, eqs. 5 and 6):</p>
+    $$b_0 = h_1, \qquad b_n = \sum_{j \in B_n} f_j(h_j), \qquad b_n^{\,i} = \text{the sum of the first } i \text{ layers of block } n$$
+    <p>The first layer of block \(n\) attends over \([b_0, \dots, b_{n-1}]\); every later layer in the block also over the running partial sum \(b_n^{\,i-1}\). Keys, query and softmax are exactly as in full AttnRes. \(S = 1\) is full AttnRes; one block for everything is the plain residual with the embedding kept apart. Right now:</p>
+    <div class="texlive" id="blk-tex"></div>
+  </details>
+  <details class="panel py" data-py="blk">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: L (16 layers), S (layers a block, from the demo)
+
+def sources(l, S):                               # what layer l (1..L) reads; l = L + 1 is the output
+    n, i = (l - 1) // S, (l - 1) % S             # its block (from 0) and place in the block
+    out = [[0]]                                  # b_0 = the embedding
+    out += [list(range(b * S + 1, b * S + S + 1)) for b in range(n)]   # finished blocks
+    if l <= L and i > 0:
+        out.append(list(range(n * S + 1, n * S + i + 1)))          # the partial sum so far
+    return out
+
+for l in range(1, L + 2):
+    srcs = sources(l, S)
+    shown = ["emb" if s == [0] else (str(s[0]) if len(s) == 1 else f"{s[0]}-{s[-1]}") for s in srcs]
+    print(f"{'layer ' + str(l) if l <= L else 'output  ':9s} reads {len(srcs):2d}: " + "  ".join(shown))
+
+export = {"S": S}                                # set S = 2, 4, 8 ... above and run
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: with 1 layer a block you get full AttnRes, every layer its own source. With 16, one block for everything: the plain residual, except that the embedding stays a separate source. In between, a layer reads at most one source per finished block, plus its own block's running sum, plus the embedding. Our Block AttnRes model uses 4 blocks of 4 layers, and it learned as well as full AttnRes (1.672 against 1.671 on average, with no consistent winner across seeds). Its sizes, in Demo 2, sit between the two others: they jump at the first layer of each block, which reads whole block sums (2.20 at layer 5, 3.03 at layer 9), and stay far below the plain residual's 7.47.</p>
+<p>The paper finds that about 8 blocks recover most of the benefit at every scale they tried. Its ablation puts Block AttnRes with 4 layers a block at 1.746, between the baseline's 1.766 and full AttnRes's 1.737, and at their largest scale the gap between block and full shrinks to 0.001.</p>
+
+<h2 id="relatives-wider-streams-and-values-from-layer-1">Relatives: wider streams, and values from layer 1</h2>
+
+<p>AttnRes isn't the only attempt to fix the residual. Two other ideas are worth knowing, and one of them runs in DeepSeek's newest models.</p>
+
+<p><strong>Hyper-Connections</strong> (ByteDance, 2024) widen the stream instead. Keep \(n\) copies of it, side by side. Each layer reads a learned mix of the copies, writes its output back into each copy with learned weights, and the copies are mixed among themselves by an \(n \times n\) matrix. The paper describes the plain residual's trade-off between vanishing gradients and representation collapse as "two ends of a seesaw", and lets the model learn how strong each connection is. With 4 copies in the OLMoE-1B-7B model, they report it "converges 1.8 times faster".</p>
+
+<p>The catch is that the mixing matrices multiply. Signal going through 60 layers is mixed by 60 matrices in a row, and a product of unconstrained matrices can blow up or die out. DeepSeek measured exactly that: in a 27B model with Hyper-Connections, the composite gain (the largest row or column sum of the product, in absolute value) reached "peaks of 3000". Their fix, <strong>mHC</strong> (manifold-constrained Hyper-Connections, 2025), forces each mixing matrix to be <strong>doubly stochastic</strong>: non-negative, every row and every column adding up to 1. Then every mix is an average, and a product of averages is still an average. They get there with Sinkhorn-Knopp: make the numbers positive, then divide each row by its sum, each column by its sum, and repeat, 20 times. The measured gain stays at most about 1.6.</p>
+
+<figure class="demo wide" id="mix">
+  <div class="demo-label">Demo 7 · Mixing four streams, sixty times</div>
+  <canvas id="mix-cv" tabindex="0" aria-label="Gain of the product of the mixing matrices against depth, on a log scale: unconstrained mixing in dark, doubly stochastic mixing in red."></canvas>
+  <div class="legend"><span><span class="sw" style="background:#22272a"></span>unconstrained mixing (HC-style)</span><span><span class="sw" style="background:#cc2a41"></span>doubly stochastic (mHC-style)</span><span><span class="dash"></span>gain 1</span></div>
+  <div class="btns"><label class="lbl" for="mix-spread">how random</label><input type="range" id="mix-spread" min="0" max="0.6" step="0.01" value="0.2"><span id="mix-sv" class="small">0.20</span><button type="button" id="mix-redraw">🎲 new matrices</button><button type="button" id="mix-reset">↺ reset</button></div>
+  <div class="readout small" id="mix-out" aria-live="polite"></div>
+  <figcaption>Sixty layers, each mixing 4 streams with its own matrix: the identity plus random numbers (dark), or the same numbers made doubly stochastic with 20 rounds of Sinkhorn-Knopp (red). The y axis is the gain of the product so far. These are random matrices, not trained ones: the demo shows what the constraint guarantees, not what a trained HC model does.</figcaption>
+  <details class="panel" data-math="mix">
+    <summary>∑ Math</summary>
+    <p>With \(n\) streams \(X_l\) (an \(n \times d\) grid), Hyper-Connections update (as written in the DeepSeek-V4 report, eq. 1):</p>
+    $$X_{l+1} = B_l X_l + C_l\, F_l(A_l X_l)$$
+    <p>\(A_l\) (1 × n) mixes the streams into the layer's input, \(C_l\) (n × 1) spreads its output back, \(B_l\) (n × n) mixes the streams. Ignoring the layers, after \(L\) steps the streams have been mixed by \(B_L \cdots B_2 B_1\). The gain we plot is the paper's Amax Gain Magnitude: the largest row sum or column sum of that product, in absolute value. mHC requires each \(B_l\) to be doubly stochastic:</p>
+    $$B_l \ge 0, \qquad B_l \mathbf{1} = \mathbf{1}, \qquad \mathbf{1}^\top B_l = \mathbf{1}^\top$$
+    <p>Products of doubly stochastic matrices are doubly stochastic, so every row and column sum stays 1, and so does the gain. Sinkhorn-Knopp: start from \(e^{M}\), divide each row by its sum, then each column by its sum, and repeat; after a finite number of rounds the sums are only close to 1, which is why the paper measures up to about 1.6, not exactly 1.</p>
+  </details>
+  <details class="panel" data-mat="mix">
+    <summary>▦ Numbers</summary>
+    <p class="small">The last of the 60 matrices, both ways: the unconstrained one has rows summing to anything; after Sinkhorn-Knopp every row and column sums to 1.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="mix">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: n (4 streams), depth (60), noise (the page's random numbers: one n x n grid per layer,
+#           already scaled by the slider), js_gain_hc and js_gain_mhc (the page's gains after the last layer)
+noise = np.array(noise)
+
+def sinkhorn(M, rounds=20):
+    A = M.copy()
+    for _ in range(rounds):
+        A /= A.sum(1, keepdims=True)             # every row sums to 1
+        A /= A.sum(0, keepdims=True)             # every column sums to 1
+    return A
+
+def gain(P):                                     # the largest row or column sum, in absolute value
+    return max(np.abs(P.sum(1)).max(), np.abs(P.sum(0)).max())
+
+P_hc, P_mhc = np.eye(n), np.eye(n)
+for l in range(depth):
+    P_hc = (np.eye(n) + noise[l]) @ P_hc        # the identity plus noise, unconstrained
+    P_mhc = sinkhorn(np.exp(np.eye(n) + noise[l])) @ P_mhc
+
+print(f"unconstrained: gain {gain(P_hc):.3g}   (page: {js_gain_hc:.3g})")
+print(f"doubly stochastic: gain {gain(P_mhc):.4f}   (page: {js_gain_mhc:.4f})")
+print("rows of the mHC product sum to", P_mhc.sum(1).round(4))
+print("biggest number in the HC product:", np.abs(P_hc).max().round(2), " in the mHC product:", P_mhc.max().round(3))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the dark line climbs away from 1 and keeps climbing: to about 60 after 60 layers at the default setting, to hundreds of millions with <strong>how random</strong> at the top. The red one stays at 1 whatever you do. mHC costs 6.7% more training time with 4 streams, in DeepSeek's implementation, and lowered the final loss of their 27B model by 0.021.</p>
+
+<p>Compare the three. A plain residual is one stream, every weight 1. Hyper-Connections and mHC keep a few streams and mix them with learned matrices; the mix is chosen fresh for each token, but each layer still only sees what the streams carry. AttnRes keeps every layer's output (or every block's) and lets each layer pick, with a softmax. The AttnRes paper compares them in one 16-layer model: baseline 1.766, mHC 1.747, Block AttnRes 1.746, full AttnRes 1.737. It also tried DenseFormer, which reads every earlier layer like AttnRes but with fixed learned weights, the same for every token: 1.767, no better than the baseline. The weights have to depend on the input.</p>
+
+<p><strong>Value residuals</strong> (2024) are a smaller fix aimed at attention itself. In ResFormer, every attention layer mixes its own values with the values of layer 1, half and half by default, so the first layer's view of each token is never lost. The paper reports the same validation loss "with 16.11% fewer model parameters and 20.3% less training data". A variant, SVFormer, shares layer 1's values with every layer and cuts the KV cache by nearly half. The AttnRes paper files it among the targeted designs that, unlike AttnRes, access "only a single earlier layer".</p>
+
+<h2 id="your-turn-things-to-try">Your turn: things to try</h2>
+
+<ul>
+  <li><strong>Beat the learned query.</strong> In Demo 3, pick layer 15 at the <code>g</code> of "frog" and drag the query until the loss on the name drops below 0.767. The learned query is the best on average over all names, not on yours.</li>
+  <li><strong>Find the layer that matters most.</strong> Press <strong>• zero query</strong> on different layers and watch the loss. In our model, zeroing layer 2's query costs the most of any layer (0.30 on 200 held-out names), and only the output's costs more (0.57).</li>
+  <li><strong>Type your own name</strong> in Demo 1, then switch between the plain residual and AttnRes: does layer 2's giant piece show up for every name?</li>
+  <li><strong>Take the queries away</strong>: in the 🐍 drawer of Demo 4, set every <code>res.N.w</code> in <code>W_attnres</code> to zeros and run it. The held-out loss jumps by about 1.1: this model was trained with its queries and can't do without them. (Training without them from the start is the control in the table, and it lands level with the plain residual.)</li>
+  <li><strong>Slide how random</strong> in Demo 7 to 0 and back: with no noise, both lines stay at 1. How little randomness does it take to break the unconstrained one?</li>
+</ul>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>The AttnRes paper isn't just a toy. Kimi trained it into a <strong>Kimi Linear</strong> model (48B weights in all, 3B active per token, a mixture of experts), 27 blocks, so 54 layers, on 1.4T tokens. It uses Block AttnRes with 6 layers a block: 9 blocks plus the embedding, so 10 sources at most for any layer. Against the same model with a plain residual, trained the same way, it scored higher on 15 of the 16 benchmarks they report: MMLU 73.5 → 74.6, BBH 76.3 → 78.0, Math 53.5 → 57.1, HumanEval 59.1 → 62.2, and the biggest jump, GPQA-Diamond 36.9 → 44.4. The last, MMLU-Pro, didn't move (52.2 both).</p>
+
+<p>Their scaling runs put it in compute terms: Block AttnRes matches a baseline trained with <strong>1.25 times</strong> as much compute. Overheads: under 4% more training time with pipeline parallelism, under 2% more inference latency.</p>
+
+<p>On the other side, <strong>DeepSeek-V4</strong> uses mHC throughout, with 4 streams and 20 Sinkhorn-Knopp rounds, in both of its models: V4-Flash (284B weights, 13B active) and V4-Pro (1.6T weights, 49B active). The report keeps mHC's extra time to 6.7% of a pipeline stage, with fused kernels and recomputation. So in 2026, two of the big open model families have stopped using the plain residual, in two different ways.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Kimi Team, <a href="https://arxiv.org/abs/2603.15031">Attention Residuals</a> (2026), and the code at <a href="https://github.com/MoonshotAI/Attention-Residuals">MoonshotAI/Attention-Residuals</a>. Definitions (eqs. 2 to 6): \(\phi(q, k) = \exp(q^\top \text{RMSNorm}(k))\), \(q_l = w_l\) a learned vector per layer, \(k_i = v_i\), \(v_0 = h_1\), pseudo-queries initialized to zero; blocks \(b_0 = h_1\), \(b_n = \sum_{j \in B_n} f_j(h_j)\) and the partial sum within a block. Numbers quoted: Table 2 losses (Baseline / Block / Full: 194M 1.931 / 1.909 / 1.899; 528M 1.719 / 1.693 / 1.692); "1.692 versus the Baseline's 1.714, equivalent to a 1.25× compute advantage"; Table 4 ablation on a 16-layer model (Baseline 1.766, DenseFormer 1.767, mHC 1.747, Full 1.737, Block S = 4 1.746, input-independent mixing 1.749); "N ≈ 8 recovers most of the benefit"; training overhead "less than 4%", inference latency overhead "less than 2%"; Kimi Linear 48B total / 3B activated, 27 blocks (54 layers), 1.4T tokens, "Block AttnRes with 6 layers per block, producing 9 blocks plus the token embedding"; Table 3 benchmarks (MMLU 73.5 / 74.6, GPQA-Diamond 36.9 / 44.4, BBH 76.3 / 78.0, Math 53.5 / 57.1, HumanEval 59.1 / 62.2, MMLU-Pro 52.2 / 52.2); Figure 5 (output sizes across depth) and Figure 8 (learned weights: "Each layer attends most strongly to its immediate predecessor"); Value Residual Learning "accesses only a single earlier layer".</li>
+    <li>Zhu et al., <a href="https://arxiv.org/abs/2409.19606">Hyper-Connections</a> (2024, ICLR 2025). Expansion rate \(n\); the "seesaw" between vanishing gradients and representation collapse; OLMoE-1B-7B-DHC×4 "converges 1.8 times faster compared to the baseline".</li>
+    <li>Xie et al. (DeepSeek-AI), <a href="https://arxiv.org/abs/2512.24880">mHC: Manifold-Constrained Hyper-Connections</a> (2025). Residual mapping projected onto doubly stochastic matrices by Sinkhorn-Knopp, "we use 20 iterations"; HC's composite gain "peaks of 3000" in a 27B model, mHC's "a maximum value of approximately 1.6"; "6.7% additional time overhead when expansion rate n = 4"; "a final loss reduction of 0.021 compared to the baseline".</li>
+    <li>DeepSeek-AI, <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence</a> (2026). HC update \(X_{l+1} = B_l X_l + C_l F_l(A_l X_l)\) (eq. 1); "the expansion factor \(n_{hc}\) is set to 4, and the number of Sinkhorn-Knopp iterations \(t_{max}\) is set to 20" for both V4-Flash (284B total, 13B activated) and V4-Pro (1.6T total, 49B activated); mHC wall-time overhead "only 6.7% of the overlapped 1F1B pipeline stage".</li>
+    <li>Zhou et al., <a href="https://arxiv.org/abs/2410.17897">Value Residual Learning</a> (2024, ACL 2025). ResFormer adds the first layer's values to every later layer's; "equivalent validation loss with 16.11% fewer model parameters and 20.3% less training data"; SVFormer "reduces KV cache size by nearly half".</li>
+    <li>Gromov et al., <a href="https://arxiv.org/abs/2403.17887">The Unreasonable Ineffectiveness of the Deeper Layers</a> (2024). "minimal degradation of performance until after a large fraction (up to half) of the layers are removed" (with a little fine-tuning afterwards).</li>
+    <li>Our model and every number about it: trained and measured on this page's own <code>model.js</code>, recorded in Node, with the scripts in the blog's <code>_docs/attention.residuals/</code>. Seeds 1, 2, 3; sizes and shares averaged over every token of the first 200 held-out names; losses over all 999 held-out names.</li>
+  </ul>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table class="cheat">
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>layer (here)</td><td>an attention or an MLP: each reads the stream and writes to it, so 8 blocks are 16 layers</td></tr>
+  <tr><td>plain residual</td><td>\(h_{l+1} = h_l + f_l(\text{LN}(h_l))\): every output added with weight 1</td></tr>
+  <tr><td>PreNorm dilution</td><td>the stream grows with depth, each layer's output doesn't, so deep layers move it less (ours: 0.81 → 7.47, layer 16 moves it 14%)</td></tr>
+  <tr><td>AttnRes</td><td>\(h_l = \sum_{i \lt l} \alpha_{i\to l} v_i\), a softmax over depth of \(w_l \cdot \text{RMSNorm}(v_i)\)</td></tr>
+  <tr><td>query / keys / values</td><td>\(w_l\), one learned vector per layer, starts at 0 / the earlier outputs, RMS-normed / the earlier outputs</td></tr>
+  <tr><td>zero query</td><td>every score 0, an even average of the earlier outputs: where training starts (kept there for all of training, ours learned no better than plain)</td></tr>
+  <tr><td>Block AttnRes</td><td>sum the outputs inside each block; attend over the embedding, the finished blocks and the block's partial sum</td></tr>
+  <tr><td>Hyper-Connections</td><td>\(n\) copies of the stream, mixed by learned matrices: \(X_{l+1} = B_l X_l + C_l F_l(A_l X_l)\)</td></tr>
+  <tr><td>mHC</td><td>each \(B_l\) doubly stochastic (Sinkhorn-Knopp, 20 rounds), so the products stay bounded; DeepSeek-V4, 4 streams</td></tr>
+  <tr><td>value residuals</td><td>every attention layer also uses layer 1's values</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>The residual stream is a running sum over layers, and like any running sum it forgets nothing and chooses nothing. As the sum grows, each new layer's answer counts for less: in our 16-layer model, the last layer moves the stream by 14% of its size. Attention Residuals keep the pieces apart and give each layer a query, one learned vector, to pick which earlier outputs to read. The mix stays small, each layer's voice stays loud, and on three seeds out of three our model learned better. Block AttnRes keeps most of that while storing only a few block sums, and that's the version in Kimi's 48B model. DeepSeek went the other way, a few wider streams with mixing kept in check, and Value Residuals keep just layer 1 within reach. The common thread: depth is a sequence too, and the trick that fixed sequences, attention, works across it.</p>
+
+<p><strong>Go back to the plane and find a query that beats the learned one</strong> on a single name. Then read <a href="../tiny.gpt/">Train a tiny GPT</a> again with the residual stream in mind: its two blocks are four layers, all adding to one pile.</p>
+
+<p>If you want to go further: the AttnRes paper's Section 4 shows how to make the blocks cheap at scale (two-phase computation, caching across pipeline stages); the mHC paper derives why doubly stochastic matrices keep the products tame; and the paper's ablation with an <em>input-dependent</em> query (computed from the stream, 1.731 against 1.737) is a hint of where this could go next. Happy looking back! 🪜🐸✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. The models are trained by this page's own <code>model.js</code> (forward and backward passes written by hand, checked against finite differences); the recorded runs were made with it in Node, and ▶ train it yourself runs the same code in your browser. Demo 7 uses random matrices, not trained ones. Paper numbers are quoted from the papers listed in the sources.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/linear.attention/"><small>← previous</small>A memory that doesn&#39;t grow: linear attention</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#add-it-all-or-pick-what-to-read">Add it all, or pick what to read</a></li><li><a href="#sixteen-layers-on-one-stream-the-model">Sixteen layers on one stream: the model</a></li><li><a href="#everyone-adds-nobody-subtracts-the-stream-as-a-stack">Everyone adds, nobody subtracts: the stream as a stack</a></li><li><a href="#shouting-to-be-heard-prenorm-dilution">Shouting to be heard: PreNorm dilution</a></li><li><a href="#looking-back-across-layers-attention-over-depth">Looking back across layers: attention over depth</a></li><li><a href="#does-it-learn-better-training-both">Does it learn better? training both</a></li><li><a href="#what-the-layers-learned-to-read">What the layers learned to read</a></li><li><a href="#a-few-summaries-instead-of-every-layer-block-attnres">A few summaries instead of every layer: Block AttnRes</a></li><li><a href="#relatives-wider-streams-and-values-from-layer-1">Relatives: wider streams, and values from layer 1</a></li><li><a href="#your-turn-things-to-try">Your turn: things to try</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Looking back across layers: attention residuals</a></div>
+      <nav class="toc-nav"><ul><li><a href="#add-it-all-or-pick-what-to-read">Add it all, or pick what to read</a></li><li><a href="#sixteen-layers-on-one-stream-the-model">Sixteen layers on one stream: the model</a></li><li><a href="#everyone-adds-nobody-subtracts-the-stream-as-a-stack">Everyone adds, nobody subtracts: the stream as a stack</a></li><li><a href="#shouting-to-be-heard-prenorm-dilution">Shouting to be heard: PreNorm dilution</a></li><li><a href="#looking-back-across-layers-attention-over-depth">Looking back across layers: attention over depth</a></li><li><a href="#does-it-learn-better-training-both">Does it learn better? training both</a></li><li><a href="#what-the-layers-learned-to-read">What the layers learned to read</a></li><li><a href="#a-few-summaries-instead-of-every-layer-block-attnres">A few summaries instead of every layer: Block AttnRes</a></li><li><a href="#relatives-wider-streams-and-values-from-layer-1">Relatives: wider streams, and values from layer 1</a></li><li><a href="#your-turn-things-to-try">Your turn: things to try</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.residuals%2F&amp;text=Looking&#43;back&#43;across&#43;layers%3A&#43;attention&#43;residuals" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.residuals%2F&amp;t=Looking&#43;back&#43;across&#43;layers%3A&#43;attention&#43;residuals" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.residuals%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Looking&#43;back&#43;across&#43;layers%3A&#43;attention&#43;residuals&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.residuals%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/attention.residuals/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shor&#39;s algorithm: clocks that find a rhythm | Oliver Nguyen</title>
+  <meta name="description" content="A quantum computer doesn&#39;t factor a number by trying every divisor at once. An interactive, from-scratch walk through Shor&#39;s algorithm: the hidden rhythm inside factoring, clock hands that add up only …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/shor.clocks/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Shor&#39;s algorithm: clocks that find a rhythm">
+  <meta property="og:description" content="A quantum computer doesn&#39;t factor a number by trying every divisor at once. An interactive, from-scratch walk through Shor&#39;s algorithm: the hidden rhythm inside factoring, clock hands that add up only …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/shor.clocks/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base_hu_d4eb81f84e661803.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shor&#39;s algorithm: clocks that find a rhythm">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-08T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-08T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base_hu_d4eb81f84e661803.png">
+  <meta name="twitter:title" content="Shor&#39;s algorithm: clocks that find a rhythm">
+  <meta name="twitter:description" content="A quantum computer doesn&#39;t factor a number by trying every divisor at once. An interactive, from-scratch walk through Shor&#39;s algorithm: the hidden rhythm inside factoring, clock hands that add up only …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-08T00:00:00Z","datePublished":"2026-12-08T00:00:00Z","description":"A quantum computer doesn\u0026#39;t factor a number by trying every divisor at once. An interactive, from-scratch walk through Shor\u0026#39;s algorithm: the hidden rhythm inside factoring, clock hands that add up only …","headline":"Shor's algorithm: clocks that find a rhythm","image":"https://olivernguyen.io/to.read/og/base_hu_d4eb81f84e661803.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/shor.clocks/","url":"https://olivernguyen.io/to.read/w/shor.clocks/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="helix.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Shor: factoring with clock hands ⏰
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time>
+          &nbsp;·&nbsp; ~35 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/quantum/" rel="tag">quantum</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a quantum computer will break the encryption that protects your bank, because it "tries every factor at the same time"? If it tried them all at once, how would it know which one to hand back? It wouldn't. The real trick never tries a single factor. It listens for a <em>rhythm</em>.</p>
+<p class="hook">Let's factor 15 the quantum way, by hand. A row of numbers that repeats, a few clock hands that either line up or cancel, and two lines of school arithmetic. By the end you'll know exactly what Shor's algorithm computes, why it's fast, and why your bank isn't in trouble yet.</p>
+
+<p class="small">This is the fifth article in a series. It builds on <a href="../qubit.arrow/">a qubit is an arrow</a> (amplitudes and <a href="../qubit.arrow/#phase">phase</a>), <a href="../qubit.interference/">interference</a>, <a href="../qubit.entangle/">entanglement</a> and <a href="../grover.search/">Grover's search</a>. This page recaps what it needs as it goes.</p>
+
+<p class="small">Every figure is live. Under most demos there are drawers: <strong>∑ Math</strong> shows the exact formulas with the demo's current values plugged in, and <strong>🐍 Python</strong> runs real NumPy on the demo's state, in your browser. The main text makes sense with every drawer closed.</p>
+
+<hr>
+
+<h2 id="rhythm-to-factors">A rhythm, some clocks, two factors</h2>
+
+<figure class="demo bigpic">
+<svg data-phone="off" viewBox="0 0 640 182" role="img" aria-label="Three panels. First, the numbers 7 to the power x, modulo 15, plotted as dots: 1, 7, 4, 13, then the same again, repeating every 4 steps. Second, four arrows head to tail: when they point the same way they add up to a long arrow, and when each turns a quarter turn they walk around a square and add up to nothing. Third, the period 4 turns into the factors: 7 squared mod 15 is 4, the gcd of 3 and 15 is 3, the gcd of 5 and 15 is 5, so 15 is 3 times 5.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <g transform="translate(14,10)">
+      <text x="0" y="16" font-weight="600">1 · a hidden rhythm</text>
+      <line x1="8" y1="44" x2="64" y2="44" stroke="#22272a" stroke-width="1"/>
+      <line x1="8" y1="40" x2="8" y2="48" stroke="#22272a" stroke-width="1"/>
+      <line x1="64" y1="40" x2="64" y2="48" stroke="#22272a" stroke-width="1"/>
+      <text x="16" y="38" font-size="11">r = 4</text>
+      <g stroke="#22272a" stroke-width="1" stroke-dasharray="3 3"><line x1="64" y1="52" x2="64" y2="132"/><line x1="120" y1="52" x2="120" y2="132"/></g>
+      <line x1="2" y1="132" x2="172" y2="132" stroke="#d8d2cc" stroke-width="1"/>
+      <polyline points="8,123.5 22,96.5 36,110 50,69.5 64,123.5 78,96.5 92,110 106,69.5 120,123.5 134,96.5 148,110 162,69.5" fill="none" stroke="#d8d2cc" stroke-width="1"/>
+      <g fill="#22272a"><circle cx="22" cy="96.5" r="3.2"/><circle cx="36" cy="110" r="3.2"/><circle cx="50" cy="69.5" r="3.2"/><circle cx="78" cy="96.5" r="3.2"/><circle cx="92" cy="110" r="3.2"/><circle cx="106" cy="69.5" r="3.2"/><circle cx="134" cy="96.5" r="3.2"/><circle cx="148" cy="110" r="3.2"/><circle cx="162" cy="69.5" r="3.2"/></g>
+      <g fill="#cc2a41"><circle cx="8" cy="123.5" r="3.6"/><circle cx="64" cy="123.5" r="3.6"/><circle cx="120" cy="123.5" r="3.6"/></g>
+      <text x="0" y="154" font-size="11" fill="#6b6b6b">7ˣ mod 15: 1, 7, 4, 13, 1, …</text>
+    </g>
+    <text x="196" y="100" font-size="18" fill="#6b6b6b">→</text>
+    <g transform="translate(230,10)">
+      <text x="0" y="16" font-weight="600">2 · clock hands add up</text>
+      <g stroke="#cc2a41" stroke-width="1.6" marker-end="url(#ah)">
+        <line x1="6" y1="56" x2="24" y2="56"/><line x1="30" y1="56" x2="48" y2="56"/><line x1="54" y1="56" x2="72" y2="56"/><line x1="78" y1="56" x2="96" y2="56"/>
+      </g>
+      <text x="110" y="60" font-size="11">in step:</text>
+      <text x="110" y="74" font-size="11">long</text>
+      <g stroke="#cc2a41" stroke-width="1.6" marker-end="url(#ah)">
+        <line x1="20" y1="96" x2="38" y2="96"/><line x1="44" y1="96" x2="44" y2="114"/><line x1="44" y1="120" x2="26" y2="120"/><line x1="20" y1="120" x2="20" y2="102"/>
+      </g>
+      <text x="64" y="104" font-size="11">¼ turn each:</text>
+      <text x="64" y="118" font-size="11">back to start</text>
+      <text x="0" y="154" font-size="11" fill="#6b6b6b">one hand per red dot</text>
+    </g>
+    <text x="410" y="100" font-size="18" fill="#6b6b6b">→</text>
+    <g transform="translate(446,10)">
+      <text x="0" y="16" font-weight="600">3 · read r, get factors</text>
+      <text x="0" y="48">r = 4</text>
+      <text x="0" y="70">7² mod 15 = 4</text>
+      <text x="0" y="92">gcd(4−1, 15) = 3</text>
+      <text x="0" y="114">gcd(4+1, 15) = 5</text>
+      <text x="0" y="140" font-weight="700" fill="#cc2a41">15 = 3 × 5</text>
+    </g>
+  </g>
+</svg>
+<svg data-phone="only" viewBox="0 0 220 536" role="img" aria-label="Three panels. First, the numbers 7 to the power x, modulo 15, plotted as dots: 1, 7, 4, 13, then the same again, repeating every 4 steps. Second, four arrows head to tail: when they point the same way they add up to a long arrow, and when each turns a quarter turn they walk around a square and add up to nothing. Third, the period 4 turns into the factors: 15 is 3 times 5.">
+  <defs>
+    <marker id="ahp" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <g transform="translate(16,8)">
+      <text x="0" y="16" font-weight="600">1 · a hidden rhythm</text>
+      <line x1="8" y1="44" x2="64" y2="44" stroke="#22272a" stroke-width="1"/>
+      <line x1="8" y1="40" x2="8" y2="48" stroke="#22272a" stroke-width="1"/>
+      <line x1="64" y1="40" x2="64" y2="48" stroke="#22272a" stroke-width="1"/>
+      <text x="16" y="38" font-size="11">r = 4</text>
+      <g stroke="#22272a" stroke-width="1" stroke-dasharray="3 3"><line x1="64" y1="52" x2="64" y2="132"/><line x1="120" y1="52" x2="120" y2="132"/></g>
+      <line x1="2" y1="132" x2="172" y2="132" stroke="#d8d2cc" stroke-width="1"/>
+      <polyline points="8,123.5 22,96.5 36,110 50,69.5 64,123.5 78,96.5 92,110 106,69.5 120,123.5 134,96.5 148,110 162,69.5" fill="none" stroke="#d8d2cc" stroke-width="1"/>
+      <g fill="#22272a"><circle cx="22" cy="96.5" r="3.2"/><circle cx="36" cy="110" r="3.2"/><circle cx="50" cy="69.5" r="3.2"/><circle cx="78" cy="96.5" r="3.2"/><circle cx="92" cy="110" r="3.2"/><circle cx="106" cy="69.5" r="3.2"/><circle cx="134" cy="96.5" r="3.2"/><circle cx="148" cy="110" r="3.2"/><circle cx="162" cy="69.5" r="3.2"/></g>
+      <g fill="#cc2a41"><circle cx="8" cy="123.5" r="3.6"/><circle cx="64" cy="123.5" r="3.6"/><circle cx="120" cy="123.5" r="3.6"/></g>
+      <text x="0" y="154" font-size="11" fill="#6b6b6b">7ˣ mod 15: 1, 7, 4, 13, 1, …</text>
+    </g>
+    <g transform="translate(16,186)">
+      <text x="0" y="16" font-weight="600">2 · clock hands add up</text>
+      <g stroke="#cc2a41" stroke-width="1.6" marker-end="url(#ahp)">
+        <line x1="6" y1="56" x2="24" y2="56"/><line x1="30" y1="56" x2="48" y2="56"/><line x1="54" y1="56" x2="72" y2="56"/><line x1="78" y1="56" x2="96" y2="56"/>
+      </g>
+      <text x="110" y="60" font-size="11">in step:</text>
+      <text x="110" y="74" font-size="11">long</text>
+      <g stroke="#cc2a41" stroke-width="1.6" marker-end="url(#ahp)">
+        <line x1="20" y1="96" x2="38" y2="96"/><line x1="44" y1="96" x2="44" y2="114"/><line x1="44" y1="120" x2="26" y2="120"/><line x1="20" y1="120" x2="20" y2="102"/>
+      </g>
+      <text x="64" y="104" font-size="11">¼ turn each:</text>
+      <text x="64" y="118" font-size="11">back to start</text>
+      <text x="0" y="148" font-size="11" fill="#6b6b6b">one hand per red dot</text>
+    </g>
+    <g transform="translate(16,360)">
+      <text x="0" y="16" font-weight="600">3 · read r, get factors</text>
+      <text x="0" y="48">r = 4</text>
+      <text x="0" y="70">7² mod 15 = 4</text>
+      <text x="0" y="92">gcd(4−1, 15) = 3</text>
+      <text x="0" y="114">gcd(4+1, 15) = 5</text>
+      <text x="0" y="140" font-weight="700" fill="#cc2a41">15 = 3 × 5</text>
+    </g>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole algorithm, in three moves. <strong>One:</strong> factoring a number N can be turned into finding how often a certain list of numbers repeats, its <strong>period</strong> r. <strong>Two:</strong> a quantum computer finds that period with clock hands: one hand per place where the list repeats, all spun at the same speed. At most speeds they point every which way and cancel. At the speeds that match the rhythm they line up, and the answer you measure lands there. <strong>Three:</strong> once you know r, two lines of school arithmetic give you the factors. Only move two needs a quantum computer. The rest of this page builds each move until you can run the whole thing on 15, 21, or 143.</p>
+
+<h2 id="un-multiplying">Easy to multiply, hard to undo: why RSA works</h2>
+
+<p>Multiply two primes, 61 × 53, and you get 3,233 in a blink. Now go the other way: someone hands you 3,233 and asks which two primes made it. You start dividing: by 2, by 3, by 5, by 7… and you keep going until something divides evenly.</p>
+
+<p>That asymmetry protects most of the internet. In <strong>RSA</strong>, the lock everyone can see is a huge number N = p × q, and the key that opens it needs p and q. Anyone can encrypt with N; only someone who can <strong>factor</strong> N can decrypt. Today's keys use an N that is 2,048 bits long: 617 decimal digits.</p>
+
+<figure class="demo" id="td">
+  <div class="demo-label">Demo 1 · Un-multiplying by trial division</div>
+  <div class="btns"><span class="lbl">N</span><button type="button" class="chip" data-n="15">15</button><button type="button" class="chip" data-n="3233">3,233</button><button type="button" class="chip" data-n="999962000357">999,962,000,357</button><button type="button" class="chip" data-n="rsa">RSA-2048</button></div>
+  <div class="btns"><input class="td-in" id="td-in" inputmode="numeric" aria-label="a number to factor, up to 15 digits" value="3233"><button type="button" class="primary" id="td-go">factor</button></div>
+  <div class="readout" id="td-out" aria-live="polite"></div>
+  <figcaption>Pick a number, or type your own (up to 15 digits), and press <strong>factor</strong>. Watch how the number of tries grows with the number of digits. Then press <strong>RSA-2048</strong>.</figcaption>
+  <details class="panel" data-math="td">
+    <summary>∑ Math</summary>
+    <p>If \(N = p \times q\) with \(p \le q\), then \(p \le \sqrt N\). So trial division never needs to go past \(\sqrt N\), but in the worst case (two primes of about the same size) it goes nearly that far:</p>
+    $$\text{tries} \approx \frac{\sqrt N}{2} \quad \text{(only odd divisors after 2)}$$
+    <p>A number with \(d\) digits has \(\sqrt N \approx 10^{d/2}\): <strong>every two extra digits multiply the work by ten</strong>. Right now:</p>
+    <div class="texlive" id="td-tex"></div>
+  </details>
+  <details class="panel py" data-py="td">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import math, time
+
+# injected: N, the number in the demo
+def trial_division(n):
+    tries = 1
+    if n % 2 == 0:
+        return 2, tries
+    d = 3
+    while d * d <= n:
+        tries += 1
+        if n % d == 0:
+            return d, tries
+        d += 2
+    return n, tries          # no divisor found: n is prime
+
+t0 = time.perf_counter()
+p, tries = trial_division(N)
+ms = (time.perf_counter() - t0) * 1000
+print(f"{N:,} = {p:,} x {N // p:,}   ({tries:,} tries, {ms:.1f} ms in Python)")
+
+# RSA-2048: the smaller prime is around 2^1024
+print(f"RSA-2048 would need about 10^{math.log10(2**1024 / 2):.0f} tries")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Twelve digits already take half a million tries. A 617-digit RSA key would take about 10<sup>308</sup>, and the universe is about 4 × 10<sup>17</sup> seconds old. Mathematicians have far better methods than trial division. The best, the <strong>general number field sieve</strong>, factored a 250-digit RSA challenge number in 2020 using about 2,700 CPU-core-years. But even it slows down so fast as numbers grow that 617 digits stay out of reach.</p>
+
+<p>In 1994, Peter Shor showed that a quantum computer could factor in time that grows only like a polynomial in the number of digits. It doesn't do it by dividing faster. It does it by changing the question.</p>
+
+<h2 id="the-rhythm">Factoring hides a rhythm: the period</h2>
+
+<p>Pick any number a smaller than N, say a = 7 for N = 15. Now take its powers, and keep only the remainder after dividing by N. That's "mod N", the arithmetic of a clock with N hours:</p>
+
+<p>7<sup>0</sup> = 1, 7<sup>1</sup> = 7, 7<sup>2</sup> = 49 → 4, 7<sup>3</sup> = 343 → 13, 7<sup>4</sup> = 2,401 → <strong>1</strong>, and then 7, 4, 13, 1 again, forever.</p>
+
+<p>The list repeats. Since each value is 7 times the one before (mod 15), once you hit 1 again the whole cycle starts over. How often it repeats is the <strong>period</strong>, r. Here r = 4. Every a that shares no factor with N has a period like this. And the period knows the factors.</p>
+
+<figure class="demo wide" id="rh">
+  <div class="demo-label">Demo 2 · The rhythm of aˣ mod N</div>
+  <canvas id="rh-cv" aria-label="The values of a to the power x, modulo N, for x from 0 to 35, as dots. The dots where the value is 1 are red, and dashed lines mark every period."></canvas>
+  <div class="btns"><span class="lbl">N</span><button type="button" class="chip" data-n="15">15</button><button type="button" class="chip" data-n="21">21</button><button type="button" class="chip" data-n="35">35</button></div>
+  <div class="btns"><span class="lbl">a</span><span id="rh-as"></span></div>
+  <div class="readout" id="rh-out" aria-live="polite"></div>
+  <figcaption>Click different values of <strong>a</strong> and watch the period change. The steps below turn each period into factors. Which values of a fail, and why? Try N = 21 with a = 4, and N = 15 with a = 14.</figcaption>
+  <details class="panel" data-math="rh">
+    <summary>∑ Math</summary>
+    <p>The period \(r\) is the smallest \(r &gt; 0\) with \(a^r \equiv 1 \pmod N\), which means \(N\) divides \(a^r - 1\). If \(r\) is even, that splits as a difference of squares:</p>
+    $$a^r - 1 = \left(a^{r/2} - 1\right)\left(a^{r/2} + 1\right)$$
+    <p>\(N\) divides the product. It can't divide \(a^{r/2} - 1\) (then \(r/2\) would be a smaller period), and as long as \(a^{r/2} \not\equiv -1\), it doesn't divide \(a^{r/2}+1\) either. So each factor of \(N\) has to hide in a different bracket, and the greatest common divisor (gcd, which Euclid's algorithm finds in a few steps) pulls it out:</p>
+    $$p = \gcd\!\left(a^{r/2} - 1,\ N\right), \qquad q = \gcd\!\left(a^{r/2} + 1,\ N\right)$$
+    <p>Right now:</p>
+    <div class="texlive" id="rh-tex"></div>
+  </details>
+  <details class="panel py" data-py="rh">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+from math import gcd
+
+# injected: N and a, as in the demo
+def period(a, N):
+    x, r = a % N, 1
+    while x != 1:            # the classical way: walk the list until it comes back to 1
+        x = x * a % N
+        r += 1
+    return r
+
+def factor_from(a, N):
+    r = period(a, N)
+    if r % 2:
+        return r, "odd period"
+    y = pow(a, r // 2, N)
+    if y == N - 1:
+        return r, "a^(r/2) = -1"
+    return r, f"{gcd(y - 1, N)} x {gcd(y + 1, N)}"
+
+print("a", "r", "result", sep="\t")
+for b in range(2, N):
+    if gcd(b, N) == 1:
+        r, res = factor_from(b, N)
+        print(b, r, res, sep="\t", end="   <- yours\n" if b == a else "\n")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With a = 7: r = 4, so take 7<sup>2</sup> = 49 → 4. Then gcd(4 − 1, 15) = <strong>3</strong> and gcd(4 + 1, 15) = <strong>5</strong>. That's 15 = 3 × 5, from nothing but the period. It doesn't always work: if r is odd, or if a<sup>r/2</sup> happens to be N − 1, you get nothing useful and pick another a. But for an N with two different prime factors, a random a works at least half the time, so a few tries are enough.</p>
+
+<p>So factoring comes down to <strong>finding the period</strong>. For 15 that's easy: the list repeats after 4 steps. But for a 617-digit N, the period can be almost as big as N itself, and walking the list one step at a time is hopeless. You'd need a way to hear the rhythm without walking through it. That's what the clock hands are for.</p>
+
+<h2 id="clock-hands">Clock hands that add up: hearing the rhythm</h2>
+
+<p>Here is the idea, without any quantum yet. Lay out Q slots, x = 0, 1, 2, …, Q − 1. Light up the slots where our list hits 1: every r-th slot. Now put a clock hand in every lit slot, and spin all of them at the same speed: the hand in slot x turns x·k/Q of a full turn, where k is the speed you choose.</p>
+
+<p>Then add the hands up head to tail, like the <a href="../qubit.interference/#arrows-that-cancel">arrows in the interference article</a>. Neighbouring lit slots are r apart, so their hands differ by r·k/Q of a turn. If that's a whole number of turns, every hand points the same way and the sum is long. If it isn't, the hands fan out around the clock and the sum curls back towards zero.</p>
+
+<figure class="demo wide" id="hands">
+  <div class="demo-label">Demo 3 · Spin the hands, find the rhythm</div>
+  <canvas id="hands-cv" tabindex="0" aria-label="Top: 32 clock faces, one per slot. The lit slots, every r-th one, have red hands turned by x times k over Q turns. Right: the lit hands added head to tail, and their sum as a dark arrow. Bottom: how long the sum is, squared, for every speed k. Click the bottom strip, or use the left and right arrow keys, to change k."></canvas>
+  <div class="sl"><span>speed k</span><input type="range" id="hands-k" min="0" max="31" step="1" value="3" aria-label="speed k"><output id="hands-kv"></output></div>
+  <div class="btns"><span class="lbl">period r</span><button type="button" class="chip" data-r="2">2</button><button type="button" class="chip" data-r="4">4</button><button type="button" class="chip" data-r="8">8</button><button type="button" class="chip" data-r="3">3</button><button type="button" class="chip" data-r="5">5</button><button type="button" class="chip" data-r="6">6</button></div>
+  <div class="btns"><button type="button" class="primary" id="hands-sweep">▶ sweep k</button><button type="button" id="hands-shift">shift start ▸</button><button type="button" id="hands-reset">reset</button></div>
+  <div class="readout" id="hands-out" aria-live="polite"></div>
+  <figcaption>Drag <strong>speed k</strong> and watch the chain of hands added head to tail: most speeds curl it up, a few straighten it out. Press <strong>▶ sweep k</strong> to see every speed, and read the strip at the bottom. Then try a period that doesn't divide 32, like <strong>6</strong>, and press <strong>shift start ▸</strong>: does anything move in the strip?</figcaption>
+  <details class="panel" data-math="hands">
+    <summary>∑ Math</summary>
+    <p>A clock hand turned by a fraction \(t\) of a turn is the complex number \(e^{2\pi i t}\): an arrow of length 1. The lit slots are \(x = x_0, x_0 + r, x_0 + 2r, \dots\), \(m\) of them. At speed \(k\) their sum is</p>
+    $$S(k) = \sum_{j=0}^{m-1} e^{2\pi i\,(x_0 + jr)k/Q} = e^{2\pi i x_0 k/Q} \sum_{j=0}^{m-1} \left(e^{2\pi i\, rk/Q}\right)^{j}$$
+    <p>The first factor turns every hand together, so the start \(x_0\) never changes the length. The sum is long (\(|S| = m\)) exactly when \(rk/Q\) is a whole number, which means \(k\) is a multiple of \(Q/r\). Otherwise it is a geometric series that winds around and mostly cancels:</p>
+    $$|S(k)| = \left|\frac{\sin(\pi m r k/Q)}{\sin(\pi r k/Q)}\right|$$
+    <p>Right now:</p>
+    <div class="texlive" id="hands-tex"></div>
+  </details>
+  <details class="panel py" data-py="hands">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: Q (slots), r (period), x0 (start), k (your speed)
+x = np.arange(x0, Q, r)                  # the lit slots
+ks = np.arange(Q)
+S = np.exp(2j * np.pi * np.outer(ks, x) / Q).sum(axis=1)   # one sum of hands per speed
+L = np.abs(S)
+
+print(f"{len(x)} lit slots: {list(x)}")
+print(f"at k = {k}: the sum is {L[k]:.2f} hands long")
+peaks = ks[L > 0.6 * L.max()]
+print("long sums at k =", list(peaks), f"  (Q/r = {Q / r:g})")
+show("|S(k)|", [np.round(L, 2)], rows=["length"], cols=[str(i) for i in ks])
+export = {"k": int(peaks[1]) if len(peaks) > 1 else 0}     # jump to the first peak after 0
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With r = 4 and Q = 32, the chain straightens at k = 0, 8, 16, 24: the multiples of <strong>Q/r = 8</strong>. Everywhere else the hands go round in a loop and cancel exactly. So if something handed you a speed k picked at random, weighted by how long its sum is, you'd get a multiple of Q/r, and from that you could read off r.</p>
+
+<p>When r doesn't divide Q, like r = 6, the peaks sit <em>near</em> multiples of 32/6 ≈ 5.33, at 5, 11, 16, 21, 27, and leak a little into their neighbours. That's still good enough, as we'll see. And shifting the start turns every hand by the same amount, so the chain rotates as a whole but its length never changes. <strong>Where the rhythm starts doesn't matter; only how often it repeats.</strong> That will save us later, because the quantum computer can't choose where the rhythm starts.</p>
+
+<p class="small">This sum, for every speed at once, is the <strong>discrete Fourier transform</strong>, the same tool that finds the notes in a sound or the stripes in a JPEG. A classical computer can do it fast too (the FFT), but only if it has the whole list of Q slots in hand. For a 617-digit N, that list is far too long to write down.</p>
+
+<h2 id="corkscrew">The same picture in space: a corkscrew</h2>
+
+<p>Here is another way to see why only some speeds work. Lay the slots along a line, and let a point at slot x go around that line by x·k/Q of a turn. As x grows, the point traces a <strong>corkscrew</strong>, and k is how tightly it's wound. The lit slots are dots on the corkscrew. Now look straight down the line: you see a clock face, and each dot is a hand.</p>
+
+<figure class="demo wide" id="helix">
+  <div class="demo-label">Demo 4 · The corkscrew</div>
+  <canvas id="helix-cv" aria-label="A corkscrew wound around a horizontal line, one turn for every Q over k slots. Red dots mark the lit slots, every r-th one, each with a stem to the line. Drag or use the arrow keys to turn the view."></canvas>
+  <div class="sl"><span>speed k</span><input type="range" id="helix-k" min="0" max="31" step="1" value="3" aria-label="speed k"><output id="helix-kv"></output></div>
+  <div class="btns"><span class="lbl">period r</span><button type="button" class="chip" data-r="4">4</button><button type="button" class="chip" data-r="8">8</button><button type="button" class="chip" data-r="6">6</button></div>
+  <div class="btns"><button type="button" class="primary" id="helix-end">look down the line</button><button type="button" id="helix-side">side view</button><button type="button" id="helix-play">▶ wind</button></div>
+  <div class="readout" id="helix-out" aria-live="polite"></div>
+  <figcaption>Drag to turn the corkscrew. Press <strong>look down the line</strong> and change <strong>speed k</strong>: the red stems fan out like clock hands, until k = 8, where they all stack up behind each other. Press <strong>▶ wind</strong> to tighten the corkscrew slowly and watch the stems fan out, then line up again.</figcaption>
+  <details class="panel" data-math="helix">
+    <summary>∑ Math</summary>
+    <p>The corkscrew is the curve \(x \mapsto \big(x,\ \cos(2\pi xk/Q),\ \sin(2\pi xk/Q)\big)\), one full turn every \(Q/k\) slots. Lit slots sit \(r\) apart, so consecutive red stems differ by \(rk/Q\) turns. They stack up exactly when \(rk/Q\) is a whole number. Right now:</p>
+    <div class="texlive" id="helix-tex"></div>
+  </details>
+</figure>
+
+<p>From the side, each speed is just a tighter or looser spring. Down the line, the same red stems are the clock hands of the demo before: fanned out at most speeds, stacked up when the spring's turn fits the rhythm. Nothing magic happens at k = 8: the spring just makes exactly one full turn every 4 slots, so every lit dot comes back to the same side.</p>
+
+<h2 id="fourier">Every speed in one circuit: the quantum Fourier transform</h2>
+
+<p>Now let's make the quantum computer do it. Remember from the <a href="../qubit.entangle/#four-numbers">entanglement article</a> that n qubits hold Q = 2<sup>n</sup> amplitudes, one per slot x, and that each amplitude is an arrow with a length and a phase. Suppose the qubits hold the lit slots: equal amplitudes on x<sub>0</sub>, x<sub>0</sub> + r, x<sub>0</sub> + 2r, …, and zero elsewhere. We'll see how to get that state in the next section.</p>
+
+<p>The <strong>quantum Fourier transform</strong> (QFT) is a circuit that does what the clock hands did, for every speed at once. It turns the amplitude on each slot x into a little bit of amplitude on <em>every</em> output k, with its hand turned by x·k/Q. Then all those contributions add up, and for each k you get exactly the sum S(k) from Demo 3 (divided by a constant so the chances still add up to 1). Measure, and k comes out with probability proportional to |S(k)|<sup>2</sup>: <strong>almost always at or near a multiple of Q/r</strong>.</p>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 496 160" role="img" aria-label="The quantum Fourier transform on three qubits. The top wire gets a Hadamard gate, then a quarter-turn gate controlled by the middle wire, then an eighth-turn gate controlled by the bottom wire. The middle wire gets a Hadamard and a quarter-turn gate controlled by the bottom wire. The bottom wire gets a Hadamard. A swap exchanges the top and bottom wires at the end.">
+  <g font-family="JetBrains Mono, monospace" font-size="15" fill="#22272a">
+    <g stroke="#22272a" stroke-width="1.2"><line x1="40" y1="40" x2="492" y2="40"/><line x1="40" y1="88" x2="492" y2="88"/><line x1="40" y1="136" x2="492" y2="136"/></g>
+    <text x="8" y="44">x₂</text><text x="8" y="92">x₁</text><text x="8" y="140">x₀</text>
+    <g stroke="#22272a" stroke-width="1.2">
+      <line x1="150" y1="54" x2="150" y2="88"/><line x1="214" y1="54" x2="214" y2="136"/><line x1="342" y1="102" x2="342" y2="136"/>
+      <line x1="460" y1="40" x2="460" y2="136"/>
+    </g>
+    <g fill="#22272a"><circle cx="150" cy="88" r="4"/><circle cx="214" cy="136" r="4"/><circle cx="342" cy="136" r="4"/></g>
+    <g fill="#f8f7f5" stroke="#22272a" stroke-width="1.2">
+      <rect x="72" y="26" width="28" height="28" rx="3"/><rect x="136" y="26" width="28" height="28" rx="3"/><rect x="200" y="26" width="28" height="28" rx="3"/>
+      <rect x="264" y="74" width="28" height="28" rx="3"/><rect x="328" y="74" width="28" height="28" rx="3"/>
+      <rect x="392" y="122" width="28" height="28" rx="3"/>
+    </g>
+    <text x="81" y="45">H</text><text x="140" y="45">R₂</text><text x="204" y="45">R₃</text>
+    <text x="273" y="93">H</text><text x="332" y="93">R₂</text>
+    <text x="401" y="141">H</text>
+    <g stroke="#22272a" stroke-width="1.6"><line x1="454" y1="34" x2="466" y2="46"/><line x1="466" y1="34" x2="454" y2="46"/><line x1="454" y1="130" x2="466" y2="142"/><line x1="466" y1="130" x2="454" y2="142"/></g>
+  </g>
+</svg>
+<figcaption>H is the Hadamard gate. Rₖ turns the |1⟩ hand by 1/2ᵏ of a turn, but only when the wire with the dot is 1. The × marks swap two wires.</figcaption>
+</figure>
+
+<p>That's the QFT on three qubits: three Hadamard gates (the 50/50 splitter from the <a href="../qubit.arrow/">first article</a>), three small controlled turns, and a swap to put the wires back in order. For n qubits it takes about n<sup>2</sup>/2 gates. A classical FFT on the same Q = 2<sup>n</sup> numbers takes about n·2<sup>n</sup> steps. With 4,000 qubits, that's about 8 million gates, while the FFT's step count would be a number with over a thousand digits.</p>
+
+<figure class="demo wide" id="qft">
+  <div class="demo-label">Demo 5 · The QFT machine</div>
+  <canvas id="qft-cv" aria-label="Top: the input amplitudes, equal on every r-th slot. Bottom: the chance of measuring each output k after the quantum Fourier transform, with a small clock hand above each tall bar showing its phase, and dots for each measurement taken."></canvas>
+  <div class="btns"><span class="lbl">qubits</span><button type="button" class="chip" data-n="3">3</button><button type="button" class="chip" data-n="4">4</button><button type="button" class="chip" data-n="5">5</button><button type="button" class="chip" data-n="6">6</button></div>
+  <div class="btns"><span class="lbl">period r</span><span id="qft-rs"></span></div>
+  <div class="sl"><span>start x₀</span><input type="range" id="qft-x0" min="0" max="3" step="1" value="0" aria-label="start of the rhythm"><output id="qft-x0v"></output></div>
+  <div class="btns"><button type="button" class="primary" id="qft-meas">measure</button><button type="button" id="qft-meas100">measure ×100</button><button type="button" id="qft-clear">clear</button></div>
+  <div class="readout" id="qft-out" aria-live="polite"></div>
+  <figcaption>Press <strong>measure</strong> a few times: each dot is one run of the circuit. Move <strong>start x₀</strong> and watch the small hands above the bars turn while the bars stay put. Then pick 5 qubits and period <strong>6</strong>: where do the measurements land now?</figcaption>
+  <details class="panel" data-math="qft">
+    <summary>∑ Math</summary>
+    <p>The QFT on \(Q = 2^n\) slots sends each slot to every output, turned by \(xk/Q\) of a turn:</p>
+    $$\text{QFT}\,|x\rangle = \frac{1}{\sqrt Q}\sum_{k=0}^{Q-1} e^{2\pi i\,xk/Q}\,|k\rangle$$
+    <p>Our input is \(\frac{1}{\sqrt m}\sum_{j} |x_0 + jr\rangle\). By linearity, the amplitude on \(k\) is \(S(k)/\sqrt{mQ}\), with \(S(k)\) the sum of hands from Demo 3, so</p>
+    $$P(k) = \frac{|S(k)|^2}{mQ} = \frac{1}{mQ}\,\frac{\sin^2(\pi m r k/Q)}{\sin^2(\pi r k/Q)}$$
+    <p>Right now:</p>
+    <div class="texlive" id="qft-tex"></div>
+  </details>
+  <details class="panel py" data-py="qft">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: n (qubits), r (period), x0 (start)
+Q = 2 ** n
+psi = np.zeros(Q, complex)
+psi[x0::r] = 1
+psi /= np.linalg.norm(psi)               # equal amplitudes on the lit slots
+
+x = np.arange(Q)
+F = np.exp(2j * np.pi * np.outer(x, x) / Q) / np.sqrt(Q)   # the QFT as a Q x Q matrix
+out = F @ psi
+print("same as NumPy's inverse FFT:", np.allclose(out, np.fft.ifft(psi) * np.sqrt(Q)))
+print("unitary (keeps chances adding to 1):", np.allclose(F.conj().T @ F, np.eye(Q)))
+
+p = np.abs(out) ** 2
+shots = np.random.default_rng().choice(Q, size=1000, p=p / p.sum())
+counts = np.bincount(shots.astype(np.intp), minlength=Q)
+show("1000 measurements", [counts], rows=["count"], cols=[str(k) for k in x])
+print(f"Q/r = {Q / r:g}; most common k: {list(np.argsort(-counts)[:4])}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With 4 qubits and r = 4, every measurement is 0, 4, 8 or 12, each a quarter of the time. Moving the start turns the hands but leaves the bars exactly where they were. With 5 qubits and r = 6, the measurements cluster at 0, 5, 11, 16, 21 and 27, the whole numbers nearest the multiples of 32/6. One measurement doesn't hand you r directly. It hands you a k with k/Q ≈ s/r for some whole number s you don't know. Getting r out of that is the last puzzle.</p>
+
+<h2 id="the-algorithm">Putting it together: Shor's algorithm</h2>
+
+<p>We have all the parts. Here is the full algorithm for a number N, with the quantum computer used for exactly one step.</p>
+
+<ol>
+  <li><strong>Pick a.</strong> Choose a random a between 2 and N − 1. If gcd(a, N) isn't 1, you've stumbled on a factor by luck; for big N, that essentially never happens.</li>
+  <li><strong>Make every slot at once.</strong> Take n qubits with Q = 2<sup>n</sup> at least N<sup>2</sup>, and put them into the "all slots equal" state with one Hadamard gate each, as in <a href="../grover.search/#amplitudes">Grover's search</a>.</li>
+  <li><strong>Compute the list, in superposition.</strong> A circuit writes a<sup>x</sup> mod N into a second set of qubits, for every x at once. Now the two registers are <a href="../qubit.entangle/">entangled</a>: each slot x is paired with its value.</li>
+  <li><strong>Measure the values (or just ignore them).</strong> Say you see 4. The first register collapses onto the slots whose value is 4, which are x = 2, 6, 10, …: a comb with period r and a <em>random start</em>. That's why the start had to not matter.</li>
+  <li><strong>QFT and measure.</strong> You get a k near a multiple of Q/r.</li>
+  <li><strong>Read r from k</strong> with a little classical number theory (below), then check it: a<sup>r</sup> mod N should be 1.</li>
+  <li><strong>Get the factors</strong> with the two gcds from Demo 2. If anything failed (k was 0, r was odd, a<sup>r/2</sup> was N − 1), go back to step 1.</li>
+</ol>
+
+<p><strong>From k to r: continued fractions.</strong> We know k/Q is very close to s/r, with r smaller than N. Because Q ≥ N<sup>2</sup>, there's only one fraction with a denominator that small that is close enough, and the <strong>continued fraction</strong> expansion of k/Q finds it: it's the same procedure that finds 22/7 and 355/113 as the best simple fractions for π. With N = 15, Q = 256 and k = 192: 192/256 = 3/4, so r = 4. With N = 21, Q = 512 and k = 427: 427/512 ≈ 0.834, the best fraction with a small denominator is 5/6, so r = 6. If s and r share a factor (k = 128 gives 1/2, not 2/4), you get a divisor of r, so you also try its small multiples.</p>
+
+<figure class="demo wide" id="shor">
+  <div class="demo-label">Demo 6 · Shor's machine</div>
+  <canvas id="shor-cv" aria-label="The chance of measuring each output k of the quantum part, for the current N and a. The measured k is marked in red."></canvas>
+  <div class="btns"><span class="lbl">N</span><button type="button" class="chip" data-n="15">15</button><button type="button" class="chip" data-n="21">21</button><button type="button" class="chip" data-n="35">35</button><button type="button" class="chip" data-n="91">91</button><button type="button" class="chip" data-n="143">143</button><button type="button" class="chip" data-n="247">247</button></div>
+  <div class="btns"><span class="lbl">a</span><input class="td-in" id="shor-a" inputmode="numeric" aria-label="a, or leave empty for a random one" placeholder="random" style="width:7rem"></div>
+  <div class="btns"><button type="button" class="primary" id="shor-run">run once</button><button type="button" id="shor-until">run until factored</button><button type="button" id="shor-reset">reset</button></div>
+  <div class="readout" id="shor-out" aria-live="polite"></div>
+  <div class="shor-log" id="shor-log"></div>
+  <figcaption>Press <strong>run once</strong> to watch one attempt, step by step: a, the measured k, the fraction, the period, the factors. Some attempts fail; press it again. Then press <strong>run until factored</strong> on 143 and 247, and count the attempts in the log.</figcaption>
+  <details class="panel" data-math="shor">
+    <summary>∑ Math</summary>
+    <p>With \(Q \ge N^2\), a measured \(k\) satisfies \(\left|\tfrac{k}{Q} - \tfrac{s}{r}\right| \le \tfrac{1}{2Q}\) for some \(s\) with probability at least about \(4/\pi^2 \approx 40\%\) per run. Any two different fractions with denominators below \(N\) are at least \(1/N^2\) apart, so only one fits, and it is one of the <em>convergents</em> of the continued fraction of \(k/Q\):</p>
+    $$\frac{k}{Q} = c_0 + \cfrac{1}{c_1 + \cfrac{1}{c_2 + \cdots}}$$
+    <p>Right now:</p>
+    <div class="texlive" id="shor-tex"></div>
+  </details>
+  <details class="panel py" data-py="shor">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+from fractions import Fraction
+from math import gcd
+
+# injected: N, as in the demo
+rng = np.random.default_rng()
+n = int(np.ceil(np.log2(N * N)))
+Q = 2 ** n                                   # Q >= N^2
+
+def quantum_part(a):
+    """Simulate steps 2-5: the comb from a^x mod N, then QFT, then measure k."""
+    vals = np.array([pow(a, int(x), N) for x in range(Q)])
+    seen = vals[rng.integers(Q)]              # step 4: measure the value register
+    comb = (vals == seen).astype(complex)     # the slots that gave that value
+    comb /= np.linalg.norm(comb)
+    p = np.abs(np.fft.ifft(comb) * np.sqrt(Q)) ** 2   # the QFT, by FFT
+    return int(rng.choice(Q, p=p / p.sum()))
+
+for attempt in range(1, 30):
+    a = int(rng.integers(2, N))
+    if gcd(a, N) > 1:
+        print(f"{attempt}: a={a} shares a factor: {gcd(a, N)}"); break
+    k = quantum_part(a)
+    if k == 0:
+        print(f"{attempt}: a={a} k=0 says nothing about r"); continue
+    s_r = Fraction(k, Q).limit_denominator(N - 1)   # the continued-fraction step
+    d = s_r.denominator                             # r, or r divided by a small number
+    r = next((m * d for m in range(1, 5) if m * d < N and pow(a, m * d, N) == 1), None)
+    if r is None or r % 2 or pow(a, r // 2, N) == N - 1:
+        print(f"{attempt}: a={a} k={k} ~ {s_r} -> no luck"); continue
+    y = pow(a, r // 2, N)
+    p, q = gcd(y - 1, N), gcd(y + 1, N)
+    print(f"{attempt}: a={a} k={k} ~ {s_r} -> r={r} -> {N} = {p} x {q}"); break
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Most numbers fall in one to three attempts. Failures come from the measurement (k = 0, or a k between two peaks) and from unlucky a's, and every one of them is cheap to detect, because checking an answer is just multiplication. That's typical of quantum algorithms: <strong>the quantum part is a fast, noisy guess, and an ordinary computer checks it</strong>.</p>
+
+<p class="small">One honest note: to draw the spectrum, this page works out r the slow classical way first, then samples k from the exact quantum probabilities. A real quantum computer never learns r that way: it only ever hands back one k per run. The random a is also always one that shares no factor with N; for numbers this small a random pick often would, and you'd skip the interesting part. Type an a like 7 for N = 21 to see that lucky shortcut. The 🐍 drawer does it the long way, building the comb from a<sup>x</sup> mod N and running the QFT, and it gets the same results.</p>
+
+<h2 id="from-here">From 15 to RSA</h2>
+
+<p>So why is RSA still standing? Because the quantum part is easy to draw and very hard to build.</p>
+
+<ul>
+  <li><strong>The expensive part isn't the QFT.</strong> It's step 3: computing a<sup>x</sup> mod N on thousands of qubits, in superposition, out of reversible gates. For a 2,048-bit N, that's billions of gates.</li>
+  <li><strong>Every gate has to survive noise.</strong> Real qubits make errors, so each reliable <em>logical</em> qubit is built from hundreds or thousands of noisy <em>physical</em> ones, with error correction running all the time.</li>
+  <li><strong>The estimates keep falling, but they're still far away.</strong> In 2019, Craig Gidney and Martin Ekerå estimated 20 million noisy qubits for about 8 hours. In 2025, Gidney brought it under a million noisy qubits, running for under a week. Today's machines have at most a few thousand physical qubits, and most can't yet hold the error rates those estimates assume for long.</li>
+  <li><strong>The real records are tiny.</strong> In 2001 a team at IBM ran Shor's algorithm on 15 using a 7-qubit machine. A handful of later experiments factored 21 and a few others, and most of them simplified the circuit using the answer they already knew.</li>
+</ul>
+
+<p>The threat is still taken seriously, because encrypted data recorded today could be decrypted years from now. In 2024, NIST published the first <strong>post-quantum</strong> standards, such as ML-KEM, built on math problems with no known rhythm for a quantum computer to find, and browsers and messaging apps have started switching to them.</p>
+
+<p>That billions-of-gates, millions-of-qubits gap is what the next article is about: what a quantum algorithm actually <em>costs</em> once you count logical qubits, error correction, and the gates that are the most expensive to make reliable.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>formula</th><th>in words</th></tr></thead>
+  <tbody>
+    <tr><td>the rhythm</td><td>\(a^r \equiv 1 \pmod N\)</td><td>the list \(a^x \bmod N\) repeats every \(r\)</td></tr>
+    <tr><td>period → factors</td><td>\(\gcd(a^{r/2} \pm 1,\ N)\)</td><td>works if \(r\) is even and \(a^{r/2} \not\equiv -1\)</td></tr>
+    <tr><td>a clock hand</td><td>\(e^{2\pi i t}\)</td><td>an arrow turned by \(t\) of a full turn</td></tr>
+    <tr><td>QFT</td><td>\(|x\rangle \mapsto \tfrac{1}{\sqrt Q}\sum_k e^{2\pi i xk/Q}|k\rangle\)</td><td>spin slot \(x\)'s hand by \(xk/Q\) for every speed \(k\)</td></tr>
+    <tr><td>peaks</td><td>\(k \approx s\,Q/r\)</td><td>the hands line up only where \(rk/Q\) is whole</td></tr>
+    <tr><td>start</td><td>\(e^{2\pi i x_0 k/Q}\)</td><td>turns all the hands together: bars don't move</td></tr>
+    <tr><td>size</td><td>\(Q = 2^n \ge N^2\)</td><td>enough slots that one fraction fits</td></tr>
+    <tr><td>k → r</td><td>continued fraction of \(k/Q\)</td><td>the best fraction with a denominator below \(N\)</td></tr>
+    <tr><td>QFT cost</td><td>\(\approx n^2/2\) gates</td><td>vs. \(n\,2^n\) for a classical FFT on the same list</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Shor's algorithm never tries a factor. It turns factoring into a question about rhythm: how often does a<sup>x</sup> mod N repeat? It loads every x into n qubits at once, computes the list in superposition, and keeps only the slots where the list takes one value: a comb, spaced r apart, starting somewhere random. The quantum Fourier transform gives each slot a clock hand, spins them all at every speed at once, and adds them up. The hands cancel at almost every speed and line up only at multiples of Q/r, so the one number you measure lands there. A continued fraction turns it into r, and two gcds turn r into the factors. Interference does the work, just like in Grover's search, but this time the hidden structure is a rhythm, and that's why the speedup is so much bigger.</p>
+
+<p><strong>Go back to Shor's machine, set N = 247, and press run until factored a few times. Which step fails most often: the measured k, or the a you picked?</strong></p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li>Peter Shor, <em>Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer</em> (1997), the full version of his 1994 paper.</li>
+  <li>Nielsen and Chuang, <em>Quantum Computation and Quantum Information</em>, chapter 5, for the QFT circuit, phase estimation and the full analysis.</li>
+  <li>Craig Gidney, <em>How to factor 2048 bit RSA integers with less than a million noisy qubits</em> (2025), for what it would really take.</li>
+  <li>Scott Aaronson's blog post <em>Shor, I'll do it</em> (2007), still the friendliest explanation of the clock picture.</li>
+</ul>
+
+<p>Next time you read "a quantum computer tries every factor at once", you'll know it's really a row of clock hands, spun until they agree. ⏰✨</p>
+
+<p class="colophon">Everything on this page runs in your browser: the demos are plain JavaScript drawing on canvas, the exact quantum probabilities are computed from closed-form sums, and the 🐍 drawers run CPython and NumPy through Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/grover.search/">Grover&#39;s search, one bar at a time</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-06" itemprop="datePublished">2026-12-06</time></div>
+  <span><a href="/to.read/w/qubit.entangle/">Entanglement and circuits: the state that won&#39;t fit in memory</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-05" itemprop="datePublished">2026-12-05</time></div>
+  <span><a href="/to.read/w/qubit.interference/">Interference: why quantum isn&#39;t just a fancy coin</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-04" itemprop="datePublished">2026-12-04</time></div>
+  <span><a href="/to.read/w/qubit.arrow/">A qubit is an arrow</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#rhythm-to-factors">A rhythm, some clocks, two factors</a></li><li><a href="#un-multiplying">Easy to multiply, hard to undo: why RSA works</a></li><li><a href="#the-rhythm">Factoring hides a rhythm: the period</a></li><li><a href="#clock-hands">Clock hands that add up: hearing the rhythm</a></li><li><a href="#corkscrew">The same picture in space: a corkscrew</a></li><li><a href="#fourier">Every speed in one circuit: the quantum Fourier transform</a></li><li><a href="#the-algorithm">Putting it together: Shor&#39;s algorithm</a></li><li><a href="#from-here">From 15 to RSA</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Shor&#39;s algorithm: clocks that find a rhythm</a></div>
+      <nav class="toc-nav"><ul><li><a href="#rhythm-to-factors">A rhythm, some clocks, two factors</a></li><li><a href="#un-multiplying">Easy to multiply, hard to undo: why RSA works</a></li><li><a href="#the-rhythm">Factoring hides a rhythm: the period</a></li><li><a href="#clock-hands">Clock hands that add up: hearing the rhythm</a></li><li><a href="#corkscrew">The same picture in space: a corkscrew</a></li><li><a href="#fourier">Every speed in one circuit: the quantum Fourier transform</a></li><li><a href="#the-algorithm">Putting it together: Shor&#39;s algorithm</a></li><li><a href="#from-here">From 15 to RSA</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fshor.clocks%2F&amp;text=Shor%27s&#43;algorithm%3A&#43;clocks&#43;that&#43;find&#43;a&#43;rhythm" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fshor.clocks%2F&amp;t=Shor%27s&#43;algorithm%3A&#43;clocks&#43;that&#43;find&#43;a&#43;rhythm" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fshor.clocks%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Shor%27s&#43;algorithm%3A&#43;clocks&#43;that&#43;find&#43;a&#43;rhythm&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fshor.clocks%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/shor.clocks/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

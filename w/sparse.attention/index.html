@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading only what matters: sparse attention | Oliver Nguyen</title>
+  <meta name="description" content="Most of an attention row is almost zero, so why read all of it? Drag k and watch how much attention survives, watch a cheap lightning indexer hunt for a needle in 1,024 tokens, pick blocks instead of …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/sparse.attention/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Reading only what matters: sparse attention">
+  <meta property="og:description" content="Most of an attention row is almost zero, so why read all of it? Drag k and watch how much attention survives, watch a cheap lightning indexer hunt for a needle in 1,024 tokens, pick blocks instead of …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/sparse.attention/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_a89c77cb83ced6e.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Reading only what matters: sparse attention">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_a89c77cb83ced6e.png">
+  <meta name="twitter:title" content="Reading only what matters: sparse attention">
+  <meta name="twitter:description" content="Most of an attention row is almost zero, so why read all of it? Drag k and watch how much attention survives, watch a cheap lightning indexer hunt for a needle in 1,024 tokens, pick blocks instead of …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-17T00:00:00Z","datePublished":"2026-12-17T00:00:00Z","description":"Most of an attention row is almost zero, so why read all of it? Drag k and watch how much attention survives, watch a cheap lightning indexer hunt for a needle in 1,024 tokens, pick blocks instead of …","headline":"Reading only what matters: sparse attention","image":"https://olivernguyen.io/to.read/og/base-white_hu_a89c77cb83ced6e.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/sparse.attention/","url":"https://olivernguyen.io/to.read/w/sparse.attention/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="../tiny.gpt/kit.js"></script>
+<script defer src="../tiny.gpt/tokenizer.js"></script>
+<script defer src="../tiny.gpt/safetensors.js"></script>
+<script defer src="../tiny.gpt/model.js"></script>
+<script defer src="../tiny.gpt/pretrained.js"></script>
+<script defer src="../tiny.gpt/data.js"></script>
+<script defer src="toy.js"></script>
+<script defer src="frogk.js"></script>
+<script defer src="sa.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Reading only what matters: sparse attention 🎯
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-17" itemprop="datePublished">2026-12-17</time>
+          &nbsp;·&nbsp; ~25 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a model "handles 128K tokens" and pictured it carefully reading every one of them, for every word it writes? That's what plain attention does, and it's why long context is so expensive. But look at any attention map and most of each row is almost zero. The newest token cares about a handful of earlier ones and politely ignores the rest. So why pay to read the rest at all?</p>
+<p class="hook">In <a href="../long.context/">Why long context costs so much</a> we watched the score grid grow as T × T and the cache outgrow the model. Let's take the next step that real models took in 2025: read only the keys that matter. We'll find out how much of a row you can throw away, how a cheap "indexer" guesses which keys to keep before anyone has computed the real scores, what it costs, and then we'll try it on the frog-namer from <a href="../tiny.gpt/">Train a tiny GPT</a> and measure what breaks.</p>
+
+<p class="small">Every figure is live. Under each one, the drawers show <strong>∑ Math</strong> (the formulas with your numbers in them) and <strong>🐍 Python</strong> (NumPy, running in your browser, which can send its results back to the figure). If attention itself is new to you, start with <a href="../attention/">Attention, one token at a time</a>; here we only need the outline: every token compares its <em>query</em> with every earlier token's <em>key</em>, turns the scores into weights that add up to 100%, and mixes the earlier tokens' <em>values</em> with those weights.</p>
+
+<hr>
+
+<h2 id="a-few-keys-out-of-many">A few keys out of many</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 250" role="img" aria-label="One query's row of 48 keys, mostly faint, a few bright. Under it a rough score for every key from a cheap indexer, with its 6 best guesses marked. Dashed lines bring those 6 keys down to a short row: the only keys the real attention head reads.">
+  <g font-size="12" fill="#22272a">
+    <text x="20" y="16" font-weight="600">1 · the newest token's row: T keys, most of them nearly zero</text>
+    <g fill="#cc2a41">
+      <rect x="20" y="26" width="11.5" height="22" opacity="0.06"/><rect x="32.5" y="26" width="11.5" height="22" opacity="0.08"/><rect x="45" y="26" width="11.5" height="22" opacity="0.05"/><rect x="57.5" y="26" width="11.5" height="22" opacity="0.07"/><rect x="70" y="26" width="11.5" height="22" opacity="0.06"/>
+      <rect x="82.5" y="26" width="11.5" height="22" opacity="0.28"/><rect x="95" y="26" width="11.5" height="22" opacity="0.06"/><rect x="107.5" y="26" width="11.5" height="22" opacity="0.09"/><rect x="120" y="26" width="11.5" height="22" opacity="0.05"/><rect x="132.5" y="26" width="11.5" height="22" opacity="0.07"/>
+      <rect x="145" y="26" width="11.5" height="22" opacity="0.06"/><rect x="157.5" y="26" width="11.5" height="22" opacity="0.08"/><rect x="170" y="26" width="11.5" height="22" opacity="0.05"/><rect x="182.5" y="26" width="11.5" height="22" opacity="0.32"/><rect x="195" y="26" width="11.5" height="22" opacity="0.07"/>
+      <rect x="207.5" y="26" width="11.5" height="22" opacity="0.06"/><rect x="220" y="26" width="11.5" height="22" opacity="0.05"/><rect x="232.5" y="26" width="11.5" height="22" opacity="0.08"/><rect x="245" y="26" width="11.5" height="22" opacity="0.06"/><rect x="257.5" y="26" width="11.5" height="22" opacity="0.07"/>
+      <rect x="270" y="26" width="11.5" height="22" opacity="0.06"/><rect x="282.5" y="26" width="11.5" height="22" opacity="0.88"/><rect x="295" y="26" width="11.5" height="22" opacity="0.09"/><rect x="307.5" y="26" width="11.5" height="22" opacity="0.05"/><rect x="320" y="26" width="11.5" height="22" opacity="0.06"/>
+      <rect x="332.5" y="26" width="11.5" height="22" opacity="0.07"/><rect x="345" y="26" width="11.5" height="22" opacity="0.05"/><rect x="357.5" y="26" width="11.5" height="22" opacity="0.06"/><rect x="370" y="26" width="11.5" height="22" opacity="0.08"/><rect x="382.5" y="26" width="11.5" height="22" opacity="0.06"/>
+      <rect x="395" y="26" width="11.5" height="22" opacity="0.07"/><rect x="407.5" y="26" width="11.5" height="22" opacity="0.05"/><rect x="420" y="26" width="11.5" height="22" opacity="0.06"/><rect x="432.5" y="26" width="11.5" height="22" opacity="0.12"/><rect x="445" y="26" width="11.5" height="22" opacity="0.06"/>
+      <rect x="457.5" y="26" width="11.5" height="22" opacity="0.07"/><rect x="470" y="26" width="11.5" height="22" opacity="0.05"/><rect x="482.5" y="26" width="11.5" height="22" opacity="0.08"/><rect x="495" y="26" width="11.5" height="22" opacity="0.06"/><rect x="507.5" y="26" width="11.5" height="22" opacity="0.07"/>
+      <rect x="520" y="26" width="11.5" height="22" opacity="0.3"/><rect x="532.5" y="26" width="11.5" height="22" opacity="0.05"/><rect x="545" y="26" width="11.5" height="22" opacity="0.08"/><rect x="557.5" y="26" width="11.5" height="22" opacity="0.07"/><rect x="570" y="26" width="11.5" height="22" opacity="0.06"/>
+      <rect x="582.5" y="26" width="11.5" height="22" opacity="0.1"/><rect x="595" y="26" width="11.5" height="22" opacity="0.38"/><rect x="607.5" y="26" width="11.5" height="22" opacity="0.55"/>
+    </g>
+    <rect x="19.5" y="25.5" width="600" height="23" fill="none" stroke="#22272a" stroke-width="1"/>
+
+    <text x="20" y="72" font-weight="600">2 · a cheap indexer scores every key, roughly</text>
+    <g fill="#22272a" opacity="0.55">
+      <rect x="22" y="104" width="7.5" height="4"/><rect x="34.5" y="101" width="7.5" height="7"/><rect x="47" y="105" width="7.5" height="3"/><rect x="59.5" y="102" width="7.5" height="6"/><rect x="72" y="104" width="7.5" height="4"/>
+      <rect x="84.5" y="88" width="7.5" height="20"/><rect x="97" y="103" width="7.5" height="5"/><rect x="109.5" y="100" width="7.5" height="8"/><rect x="122" y="105" width="7.5" height="3"/><rect x="134.5" y="102" width="7.5" height="6"/>
+      <rect x="147" y="103" width="7.5" height="5"/><rect x="159.5" y="99" width="7.5" height="9"/><rect x="172" y="105" width="7.5" height="3"/><rect x="184.5" y="86" width="7.5" height="22"/><rect x="197" y="102" width="7.5" height="6"/>
+      <rect x="209.5" y="104" width="7.5" height="4"/><rect x="222" y="105" width="7.5" height="3"/><rect x="234.5" y="100" width="7.5" height="8"/><rect x="247" y="103" width="7.5" height="5"/><rect x="259.5" y="102" width="7.5" height="6"/>
+      <rect x="272" y="104" width="7.5" height="4"/><rect x="284.5" y="80" width="7.5" height="28"/><rect x="297" y="101" width="7.5" height="7"/><rect x="309.5" y="105" width="7.5" height="3"/><rect x="322" y="103" width="7.5" height="5"/>
+      <rect x="334.5" y="102" width="7.5" height="6"/><rect x="347" y="105" width="7.5" height="3"/><rect x="359.5" y="103" width="7.5" height="5"/><rect x="372" y="100" width="7.5" height="8"/><rect x="384.5" y="104" width="7.5" height="4"/>
+      <rect x="397" y="102" width="7.5" height="6"/><rect x="409.5" y="105" width="7.5" height="3"/><rect x="422" y="103" width="7.5" height="5"/><rect x="434.5" y="89" width="7.5" height="19"/><rect x="447" y="103" width="7.5" height="5"/>
+      <rect x="459.5" y="102" width="7.5" height="6"/><rect x="472" y="105" width="7.5" height="3"/><rect x="484.5" y="100" width="7.5" height="8"/><rect x="497" y="103" width="7.5" height="5"/><rect x="509.5" y="102" width="7.5" height="6"/>
+      <rect x="522" y="104" width="7.5" height="4"/><rect x="534.5" y="105" width="7.5" height="3"/><rect x="547" y="99" width="7.5" height="9"/><rect x="559.5" y="102" width="7.5" height="6"/><rect x="572" y="103" width="7.5" height="5"/>
+      <rect x="584.5" y="101" width="7.5" height="7"/><rect x="597" y="96" width="7.5" height="12"/><rect x="609.5" y="87" width="7.5" height="21"/>
+    </g>
+    <line x1="20" y1="108.5" x2="620" y2="108.5" stroke="#22272a" stroke-width="1"/>
+    <g fill="#cc2a41">
+      <path d="M88.25,112 l-4,6 h8 z"/><path d="M188.25,112 l-4,6 h8 z"/><path d="M288.25,112 l-4,6 h8 z"/><path d="M438.25,112 l-4,6 h8 z"/><path d="M600.75,112 l-4,6 h8 z"/><path d="M613.25,112 l-4,6 h8 z"/>
+    </g>
+    <g stroke="#cc2a41" stroke-width="1.2" stroke-dasharray="3 3" fill="none">
+      <path d="M88.25,121 L258,168"/><path d="M188.25,121 L283,168"/><path d="M288.25,121 L308,168"/><path d="M438.25,121 L333,168"/><path d="M600.75,121 L358,168"/><path d="M613.25,121 L383,168"/>
+    </g>
+    <g fill="#cc2a41">
+      <rect x="247" y="170" width="22" height="22" opacity="0.32"/><rect x="272" y="170" width="22" height="22" opacity="0.38"/><rect x="297" y="170" width="22" height="22" opacity="0.92"/>
+      <rect x="322" y="170" width="22" height="22" opacity="0.14"/><rect x="347" y="170" width="22" height="22" opacity="0.45"/><rect x="372" y="170" width="22" height="22" opacity="0.62"/>
+    </g>
+    <rect x="246.5" y="169.5" width="148" height="23" fill="none" stroke="#22272a" stroke-width="1"/>
+    <text x="320" y="214" text-anchor="middle" font-weight="600">3 · the real head reads only the top k</text>
+    <text x="320" y="232" text-anchor="middle" fill="#6b6b6b" font-size="12">work per token: T rough scores + k real ones, instead of T real ones</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole idea of <strong>sparse attention</strong>, in three rows. A token's row of attention weights is mostly near zero (1). So before doing the expensive attention, run something cheap over every earlier token that guesses which ones will matter (2). Then let the real attention read only those (3). DeepSeek's version, in DeepSeek-V3.2, calls the cheap part a <strong>lightning indexer</strong> and keeps <strong>k = 2,048</strong> keys per query, out of contexts up to 128K tokens. Notice the guess in the picture isn't perfect: it picked one key that barely matters and skipped one that does. Whether that hurts is exactly what we'll measure.</p>
+
+<h2 id="most-of-a-row-is-almost-nothing-top-k-attention">Most of a row is almost nothing: top-k attention</h2>
+
+<p>Let's build a long row to play with. Take the names from the tiny GPT's training set and write them one after another into a notebook, each as the tiny GPT reads it: the emoji, the letters, the end. Stop at 1,024 tokens. Somewhere around position 300, the notebook says <b>🐸 tai toad</b>, the running example of <a href="../attention/">Attention, one token at a time</a>. That's our needle.</p>
+
+<p>Now let the newest token (position 1,023) ask a question with one attention head: "where's tai toad?". It scores all 1,024 keys, and softmax turns the scores into weights. The simplest sparse attention keeps only the <strong>k keys with the largest scores</strong>, drops the rest, and rescales the kept weights so they add up to 100% again. That's <strong>top-k attention</strong>. How much do we lose?</p>
+
+<figure class="demo wide" id="topk">
+  <div class="demo-label">Demo 1 · How much of the row survives</div>
+  <div class="btns" id="tk-q"><span class="lbl">the question</span><button class="chip on" data-q="needle">find tai toad</button><button class="chip" data-q="recent">recent letters</button><button class="chip" data-q="vague">spread out</button><button id="tk-reset">↺ reset</button></div>
+  <canvas id="tk-cv" tabindex="0" aria-label="Attention kept against the number of keys kept, k. Drag, or use the arrow keys, to change k."></canvas>
+  <canvas id="tk-strip" aria-label="The 1,024 keys in order, shaded by their attention weight, with a tick under each kept key"></canvas>
+  <div class="readout" id="tk-out"></div>
+  <div class="sa-hover" id="tk-hover"></div>
+  <figcaption>Drag along the <span class="red">red curve</span> to choose <b>k</b>: the curve is how much of the attention the k largest weights hold. The strip below is the whole row in order, from position 0 to the newest token, shaded on a square-root scale so small weights still show; the ticks mark the kept keys. Then switch <b>the question</b>: the grey curves are the other two. The head is a toy: one head, 16 numbers per query and key, keys built by hand so that the needle, the other 🐸 and the most recent letters stand out from noise.</figcaption>
+  <details class="panel" data-math="topk">
+    <summary>∑ Math</summary>
+    <p>Token \(i\) scores every earlier token \(j\): \(s_{ij} = q_i \cdot k_j / \sqrt{d_k}\), with \(d_k = 16\) here. Full attention gives \(a_{ij} = e^{s_{ij}} / \sum_{j' \le i} e^{s_{ij'}}\). Top-k attention runs the same softmax over a smaller set \(S_i\):</p>
+    <div class="texlive" id="tk-tex"></div>
+    <p>Since both softmaxes share the same \(e^{s_{ij}}\), the new weights are the old ones divided by the share that was kept. The closer that share is to 1, the closer \(y'_i\) is to the full \(y_i\):</p>
+    <div class="texlive" id="tk-tex2"></div>
+  </details>
+  <details class="panel py" data-py="topk">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: q (the newest token's query, 16 numbers), K and V (1,024 keys and values), tokens, needle, k
+import numpy as np
+
+q, K, V = np.array(q), np.array(K), np.array(V)
+d_k = len(q)
+s = K @ q / np.sqrt(d_k)                # one score per key
+a = np.exp(s - s.max()); a /= a.sum()   # full attention: every key
+y = a @ V
+
+order = np.argsort(-s)                  # largest score first
+kept = np.cumsum(a[order])              # share of the attention held by the top 1, 2, 3, ... keys
+for kk in [1, 8, 32, 128, 512]:
+    S = order[:kk]
+    y_k = (a[S] / a[S].sum()) @ V[S]    # top-k attention: same softmax over S only
+    print(f"k = {kk:4d}: kept {kept[kk - 1]:6.1%}, output moved by {np.linalg.norm(y_k - y):.3f}")
+
+print("the needle's rank:", int(np.where(order == needle)[0][0]) + 1)
+show("top 8 keys", a[order[:8]], rows=[f"{j} {tokens[j]}" for j in order[:8]])
+export = {"k": int(np.searchsorted(kept, 0.75)) + 1}   # the smallest k that keeps 75%
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Ask for the needle and the single best key, the needle itself, holds about 60% of the row, and <strong>keeping 32 of 1,024 keys (3%) keeps about 70% of the attention</strong>, needle included. The rest is a long tail: a thousand letters with a sliver of weight each. Ask about recent letters and it's similar: the mass sits at the end of the strip. But ask a vague question and the curve crawls: 32 keys hold 6%. <strong>Top-k only works when attention is peaked</strong>, and luckily, in trained models, most heads are. (We'll check that claim on a real model below.)</p>
+
+<p>There's a catch hiding in the word "largest". To know which scores are the largest, you have to compute all of them. Top-k by itself saves the mixing of values, but not the T scores, which were the expensive part. We need to know where to look <em>before</em> we look.</p>
+
+<h2 id="a-cheap-guess-first-the-lightning-indexer">A cheap guess first: the lightning indexer</h2>
+
+<p>DeepSeek's answer is to score every key twice: once badly and cheaply, to choose, and once properly, only for the chosen. The cheap scorer is the <strong>lightning indexer</strong>. It has its own small queries and keys, a small number of heads (64 heads of 128 numbers in DeepSeek-V3.2), and its arithmetic can run in 8-bit numbers (FP8). For each earlier token it adds up its heads' dot products, each passed through a ReLU (negative becomes 0) and weighted. Then the real head reads the top k of those guesses.</p>
+
+<p>Here's our notebook again, with a hand-made indexer. Each of its heads sees the query and the keys through its own 4-number window and rounds what it sees to a few levels. Watch it hunt for the needle.</p>
+
+<figure class="demo wide" id="needle">
+  <div class="demo-label">Demo 2 · A needle, a cheap guess, and the bill</div>
+  <div class="btns" id="nd-heads"><span class="lbl">indexer heads</span><button class="chip" data-h="1">1</button><button class="chip" data-h="2">2</button><button class="chip on" data-h="4">4</button><button class="chip" data-h="8">8</button></div>
+  <div class="btns" id="nd-bits"><span class="lbl">its numbers</span><button class="chip" data-b="0">exact</button><button class="chip" data-b="8">8-bit</button><button class="chip on" data-b="4">4-bit</button><button class="chip" data-b="2">2-bit</button></div>
+  <label class="sl"><span>k</span><input type="range" id="nd-k" min="0" max="10" step="1" value="6" aria-label="keys the real head reads, k (powers of 2)"><output>64</output></label>
+  <canvas id="nd-cv" tabindex="0" aria-label="Three lanes over the 1,024 tokens: the real head's attention, the indexer's scores, and the keys the head reads. Click or drag to move the zoom window; arrow keys move it too."></canvas>
+  <div class="sa-zlab small" id="nd-zlab"></div>
+  <div class="nd-zoom" id="nd-zoom"></div>
+  <div class="readout" id="nd-out"></div>
+  <div class="sa-meter">
+    <div class="small"><b>The bill, at real scale.</b> One layer shaped like DeepSeek-V3.2 (from its <code>config.json</code>), multiply-adds for one new token:</div>
+    <div class="sa-bars">
+      <div class="sa-bar d" id="nd-dense"><span id="nd-dlab"></span></div>
+      <div class="sa-stack" id="nd-sbar"><div class="sa-bar i" id="nd-idx"></div><div class="sa-bar a" id="nd-att"></div><span id="nd-slab"></span></div>
+    </div>
+    <div class="legend"><span><span class="dot" style="background:rgba(34,39,42,0.72)"></span>dense attention</span><span><span class="dot" style="background:var(--teal)"></span>indexer</span><span><span class="dot" style="background:var(--red)"></span>attention on the top 2,048</span></div>
+    <label class="sl"><span>context</span><input type="range" id="nd-ctx" min="10" max="20" step="0.05" value="17" aria-label="context length, log scale"><output></output></label>
+    <div class="readout small" id="nd-cost"></div>
+  </div>
+  <div class="btns"><button id="nd-reset">↺ reset</button></div>
+  <figcaption>Click <b>indexer heads</b> down to <b>1</b> and watch the needle drop out of the head's reading list; then raise <b>k</b> until it's found again. Try <b>2-bit</b> numbers with 2 heads. Click or drag on the strip to move the zoom window: there each token's shade is its true weight, the grey bar under it is the indexer's score, and a red outline means the head reads it. Then drag <b>context</b> on the bill. The toy indexer is made by hand, not trained: each head mixes the directions that matter, plus some noise, and its numbers are rounded to a few even steps rather than real FP8.</figcaption>
+  <details class="panel" data-math="needle">
+    <summary>∑ Math</summary>
+    <p>The indexer's score for query \(i\) and earlier token \(j\) (DeepSeek-V3.2, equation 1, in this series' letters): each indexer head \(h\) has a small query \(q^{I}_{ih}\) and the token has a small key \(k^{I}_{j}\) (one per token in DeepSeek's version, shared by the heads; one per head in our toy). The weights \(w_{ih}\) come from the query too; ours are all \(1/H\):</p>
+    <div class="texlive" id="nd-tex"></div>
+    <p>The bill counts multiply-adds per new token for one layer. In DeepSeek-V3.2 all 128 heads share one compressed key and value per token (512 numbers, plus 64 for position), so each head does 576 for the score and 512 for the mix. The indexer has 64 heads of 128 numbers:</p>
+    <div class="texlive" id="nd-tex2"></div>
+    <p>Both grow with \(T\), but the indexer's term is 17 times smaller per key, and its arithmetic is 8-bit. The attention term stops growing at \(T = 2048\).</p>
+  </details>
+  <details class="panel py" data-py="needle">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: q, K (the notebook's 1,024 keys), P (8 indexer windows, 4 x 16 each), heads, bits, k, needle, js_kept
+import numpy as np
+
+q, K, P = np.array(q), np.array(K), np.array(P)
+d_k = len(q)
+s = K @ q / np.sqrt(d_k)                       # the real head, for comparison
+a = np.exp(s - s.max()); a /= a.sum()
+
+def rough(x, bits):                            # round each row to 2^(bits-1) - 1 steps on each side of 0
+    if not bits: return x
+    m = np.abs(x).max(-1, keepdims=True)
+    L = max(2 ** (bits - 1) - 1, 1)
+    return np.round(x / m * L) / L * m
+
+def indexer(heads, bits):
+    I = np.zeros(len(K))
+    for h in range(heads):                     # each head: a 4-number window on q and on every key
+        qh, kh = rough(P[h] @ q, bits), rough(K @ P[h].T, bits)
+        I += np.maximum(0, kh @ qh) / heads    # ReLU, then the weight 1/heads
+    return I
+
+picked = np.argsort(-indexer(heads, bits))[:k]
+print(f"{heads} heads, {bits or 'exact'}-bit: the top {k} guesses hold {a[picked].sum():.1%} "
+      f"(the page says {js_kept:.1%}); needle {'found' if needle in picked else 'missed'}")
+
+# the fewest heads that still find the needle, at this k and precision
+fewest = next((h for h in [1, 2, 4, 8] if needle in np.argsort(-indexer(h, bits))[:k]), 8)
+print("fewest heads that find it:", fewest)
+export = {"heads": fewest}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With 4 heads the guess is good: the head reads 64 keys, the needle among them, and keeps 68% of the attention, against 74% for the best 64 keys it could have read. Look at the grey lane, too: the indexer's tallest guess isn't the needle but an ordinary 🐸 near the start, and the needle is only its third. It doesn't matter: <strong>the indexer only has to get the needle into its top k, not to the top</strong>. With 1 head, seeing the world through one narrow, noisy window, the needle's guess lands below a lot of noise and the head never reads it. More heads average the noise away; rounding to 2 bits adds noise back. That's the design space of an indexer: <strong>just enough heads and precision to rank the keys, nothing more</strong>.</p>
+
+<p>A real indexer isn't hand-made, it's trained. DeepSeek started from a dense model and first trained the indexer alone, for 1,000 steps, to match the main attention's weights, summed over its heads (with a KL-divergence loss). Then they switched sparse selection on and kept training both, about 944 billion tokens' worth.</p>
+
+<p>Now the bill. At 131,072 tokens, dense attention in one DeepSeek-V3.2-shaped layer is about <strong>18.3 billion multiply-adds</strong> per new token. Sparse is 1.07 billion for the indexer plus 0.29 billion for attention on 2,048 keys: <strong>13× less</strong>. But look at what's left: the indexer is 79% of it, and it still grows with T. Drag the context past 128K and it heads toward 97%. <strong>The indexer is cheap, not free: it's still a T × T grid</strong>, just one with smaller, rougher numbers. Below about 2,176 tokens, sparse is the more expensive one.</p>
+
+<h2 id="whole-pages-instead-of-single-words-block-sparsity">Whole pages instead of single words: block sparsity</h2>
+
+<p>Picking single tokens means fetching 2,048 scattered rows from memory, and GPUs much prefer reading long runs. So a family of methods picks <strong>blocks</strong> of neighbouring tokens instead. Moonshot's <strong>MoBA</strong> (mixture of block attention) gives each block a summary key, the <em>mean</em> of its keys, scores the blocks with the query like a mixture-of-experts router, and attends to every token in the top few blocks plus the query's own block. DeepSeek's earlier <strong>NSA</strong> (native sparse attention) also picks blocks, scored through a compressed copy of the keys, and adds a sliding window on top.</p>
+
+<p>Same notebook, same question. Let's group the keys into blocks and give the head a budget of keys to read.</p>
+
+<figure class="demo wide" id="blocks">
+  <div class="demo-label">Demo 3 · Picking blocks by their mean key</div>
+  <div class="btns" id="bl-b"><span class="lbl">block size</span><button class="chip" data-b="16">16</button><button class="chip" data-b="32">32</button><button class="chip on" data-b="64">64</button><button class="chip" data-b="128">128</button></div>
+  <div class="btns" id="bl-n"><span class="lbl">keys to read</span><button class="chip on" data-n="128">128</button><button class="chip" data-n="256">256</button></div>
+  <div class="btns" id="bl-mode"><span class="lbl">how</span><button class="chip on" data-m="moba">whole blocks (MoBA)</button><button class="chip" data-m="hisa">blocks, then tokens (HISA)</button><button id="bl-reset">↺ reset</button></div>
+  <canvas id="bl-cv" aria-label="Block scores as bars, chosen blocks in red, over the strip of true attention with the chosen blocks outlined and the read keys ticked"></canvas>
+  <div class="readout" id="bl-out"></div>
+  <figcaption>With blocks of <b>64</b> and <b>128</b> keys to read, the head reads its own block and one more, and the needle's block doesn't make it. Switch the block size to <b>16</b>, or the budget to <b>256</b>, and it's back. Then try <b>blocks, then tokens</b>: keep 4 times the budget in whole blocks, then read only the best single keys inside them. Inside the chosen blocks, this toy ranks keys by the real scores.</figcaption>
+  <details class="panel" data-math="blocks">
+    <summary>∑ Math</summary>
+    <p>MoBA's block score is the query against the block's mean key. Since the dot product is linear, that's the same as the <em>average</em> of the block's scores:</p>
+    <div class="texlive" id="bl-tex"></div>
+    <p>So one great key in a block of noise is divided by the block size. Here are the numbers for the needle:</p>
+    <div class="texlive" id="bl-tex2"></div>
+  </details>
+  <details class="panel py" data-py="blocks">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: q, K (1,024 keys), needle, B (block size), budget (keys to read)
+import numpy as np
+
+q, K = np.array(q), np.array(K)
+d_k = len(q)
+s = K @ q / np.sqrt(d_k)
+a = np.exp(s - s.max()); a /= a.sum()
+
+for size in [16, 32, 64, 128]:
+    blocks = K.reshape(-1, size, d_k)                       # 1,024 keys -> blocks of `size`
+    mean_key = blocks.mean(axis=1)
+    score = mean_key @ q / np.sqrt(d_k)
+    assert np.allclose(score, s.reshape(-1, size).mean(1))  # the mean key's score = the mean score
+    own = len(score) - 1                                    # the newest token's own block: always read
+    rest = [b for b in np.argsort(-score) if b != own][:budget // size - 1]
+    read = np.concatenate([np.arange(b * size, (b + 1) * size) for b in [own, *rest]])
+    print(f"blocks of {size:3d}: needle's block ranks {list(np.argsort(-score)).index(needle // size) + 1:2d}, "
+          f"kept {a[read].sum():.1%}, needle {'read' if needle in read else 'missed'}")
+
+export = {"B": 16}   # the size that still reads the needle at this budget; try others
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>A mean is a blunt summary. With blocks of 64 or 128, the needle's block averages one sharp key with dozens of dull ones, and loses to an early block that holds two ordinary 🐸, each a little relevant. Smaller blocks keep the needle visible but mean more blocks to score; a bigger budget hides the problem by reading more. Real models train with this, so their keys learn to make block means informative, but the trade-off is real: <strong>blocks are fast to read, tokens are precise</strong>.</p>
+
+<p><strong>HISA</strong> (2026) combines the two to fix the indexer's own cost. Its first stage scores mean-pooled blocks to throw away most of the context, and its second stage runs DeepSeek's indexer only inside the surviving blocks, so the head still reads the same kind of token-level top-k. In the paper's setup it keeps 64 blocks of 128 tokens, 8,192 candidates for 2,048 keys: the 4 to 1 ratio in the demo. Dropped into DeepSeek-V3.2 and GLM-5 without any retraining, it stayed close to the original on long-context benchmarks.</p>
+
+<h2 id="does-the-frog-namer-notice-a-real-check">Does the frog-namer notice? A real check</h2>
+
+<p>Toys are built to make a point. Let's ask a real model instead. The frog-namer from <a href="../tiny.gpt/">Train a tiny GPT</a> has 2 layers of 4 heads, 16 numbers per head, and reads at most 26 tokens. We'll leave its weights exactly as trained and only change how its 8 heads read: each letter may look at its <strong>k best keys</strong> (by the real scores, so a perfect indexer), and we measure the loss on all 999 validation names, the ones it never trained on. With every key it gets 1.451, the 1.45 that <a href="../tiny.gpt/">Train a tiny GPT</a> reports.</p>
+
+<figure class="demo wide" id="frogs">
+  <div class="demo-label">Demo 4 · Top-k on the pretrained frog-namer</div>
+  <div class="btns" id="fr-k"><span class="lbl">k</span><button class="chip" data-k="2">2</button><button class="chip on" data-k="4">4</button><button class="chip" data-k="8">8</button></div>
+  <div class="btns" id="fr-pick"><span class="lbl">which keys</span><button class="chip on" data-p="exact">top-k (real scores)</button><button class="chip" data-p="rough">top-k (2-bit guess)</button><button class="chip" data-p="recent">last k (a window)</button></div>
+  <div class="btns"><button class="primary" id="fr-all">▶ measure all 9</button><button id="fr-reset">↺ reset</button><span class="small" id="fr-status"></span></div>
+  <canvas id="fr-cv" aria-label="Validation loss against k, one line per way of choosing the keys, with full attention as a dashed line"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--red)"></span>top-k, real scores</span><span><span class="dot" style="background:var(--teal)"></span>top-k, 2-bit guess</span><span><span class="dot" style="background:var(--muted)"></span>last k</span></div>
+  <div class="readout" id="fr-out"></div>
+  <div class="sa-scroll" id="fr-table"></div>
+  <label class="sa-name"><span>🐸</span><input class="sa-in" id="fr-in" spellcheck="false" autocomplete="off" aria-label="A frog name to read letter by letter"></label>
+  <div id="fr-name"></div>
+  <figcaption>Pick <b>k</b> and <b>which keys</b>; each setting is measured on the 999 validation names right here (a couple of seconds). The red line fills in by itself; press <b>▶ measure all 9</b> for the other two. The 2-bit guess ranks keys by each head's own query and key rounded to 3 levels (−1, 0, 1 times their largest number): a crude indexer, not a trained one. Under the table, type a name: each number is the model's chance (in %) of the right next letter, with every key and with this setting.</figcaption>
+  <details class="panel" data-math="frogs">
+    <summary>∑ Math</summary>
+    <p>The tiny GPT's attention, with \(q_i = h_i W_Q + b_Q\) and \(k_j = h_j W_K + b_K\) (16 numbers per head), restricted to the set \(S_i\) of the \(k\) best keys. A letter at position \(i\) can see \(i + 1\) tokens, so rows with \(i + 1 \le k\) are unchanged:</p>
+    <div class="texlive" id="fr-tex"></div>
+    <p>The loss is the average surprise \(-\log p\) (the natural log) of the right next token, over every letter and end of the 999 validation names:</p>
+    <div class="texlive" id="fr-tex2"></div>
+  </details>
+  <details class="panel py" data-py="frogs">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: W (the pretrained weights, by GPT-2 tensor name), vocab (38 tokens), cfg (d, H, L),
+#           val (999 [type_idx, name] pairs), k, js_val_loss and js_full_loss (the page's measurements)
+import numpy as np
+
+tok_emb, pos_emb = W["wte.weight"], W["wpe.weight"]
+d, H, L = cfg["d"], cfg["H"], cfg["L"]
+hs = d // H                                    # 16 numbers per head
+stoi = {c: i for i, c in enumerate(vocab)}
+
+def layer_norm(x, w, b):
+    m = x.mean(-1, keepdims=True); v = ((x - m) ** 2).mean(-1, keepdims=True)
+    return (x - m) / np.sqrt(v + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def attention(q, k, keep):                     # keep: keys each letter may read (None = all of them)
+    n = len(q)
+    causal = np.tril(np.ones((n, n), dtype=bool))   # look back, never ahead
+    scores = np.where(causal, q @ k.T / np.sqrt(hs), -np.inf)
+    if keep and keep < n:
+        kth = -np.sort(-scores, axis=-1)[:, keep - 1:keep]   # each row's k-th largest score
+        scores = np.where(scores >= kth, scores, -np.inf)    # top-k: drop everything smaller
+    return softmax(scores)
+
+def surprise(type_idx, name, keep):
+    ids = [1 + type_idx] + [stoi[c] for c in name]
+    x = tok_emb[ids] + pos_emb[:len(ids)]
+    for l in range(L):
+        p = f"h.{l}."
+        h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+        q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+        heads = [slice(i * hs, (i + 1) * hs) for i in range(H)]
+        y = np.concatenate([attention(q[:, c], k[:, c], keep) @ v[:, c] for c in heads], axis=-1)
+        x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+        h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+        x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+    logits = layer_norm(x, W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]
+    probs = softmax(logits)
+    nxt = ids[1:] + [0]                        # each next letter, then the end
+    return -np.log(probs[np.arange(len(ids)), nxt])
+
+for keep in [None, k]:
+    s = np.concatenate([surprise(t, name, keep) for t, name in val])
+    print(f"{'every key' if keep is None else f'top {keep}':>9}: validation loss {s.mean():.4f} over {len(s):,} tokens")
+if js_full_loss and js_val_loss:
+    print(f"the page measured {js_full_loss:.4f} and {js_val_loss:.4f} (for its current setting)")
+export = {"k": 8}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Here is what this page measures. With the <strong>8 best keys</strong>, the loss goes from 1.451 to 1.452: no visible change, though more than half the rows lost keys, because the 8 best keys hold about 98% of each row. With the <strong>4 best</strong>, about 91% of the attention is kept and the loss rises by 0.03. With <strong>2</strong>, three quarters is kept and the loss jumps by 0.35. So a model that never trained with sparse attention barely notices it, as long as k is big enough to hold most of each row.</p>
+
+<p>The other two lines are the warning. Keep the <strong>last 8 keys</strong> instead, a sliding window with the same budget, and the loss leaps to 2.02: the window throws away the 🐸 at the start of the name, and head 3 of layer 1 puts about 55% of its attention there (as <a href="../tiny.gpt/#looking-back-attention">Train a tiny GPT</a> measured). Choose with the <strong>2-bit guess</strong> and k = 4 costs 0.26 instead of 0.03. <strong>The budget isn't what matters; which keys you spend it on is.</strong> That's why DeepSeek trains its indexer to imitate the real attention instead of using a fixed pattern. Keeping the first token in the window repairs most of it (2.02 back to 1.45): <a href="../attention.sinks/">Where attention goes to rest</a> measures why.</p>
+
+<p>Honest limits: 26 tokens is not 128K, and our "perfect indexer" computes every real score, which is exactly the work a real indexer avoids. What carries over is the shape: a trained model's attention is peaked enough that a small k keeps almost everything, and what goes wrong goes wrong because the wrong keys are kept.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>Where these ideas live in real models, with the numbers from the papers and configs:</p>
+
+<ul>
+  <li><strong>DeepSeek-V3.2</strong> (DeepSeek Sparse Attention, DSA): a lightning indexer with 64 heads of 128 numbers picks <strong>2,048</strong> keys per query token, in a model with 61 layers and 128 attention heads. It's built on multi-head latent attention used so that all heads share one compressed key and value per token, which is why one set of 2,048 picks can serve all 128 heads. Trained from DeepSeek-V3.1-Terminus at 128K context.</li>
+  <li><strong>NSA</strong> (DeepSeek, 2025): three branches mixed by learned gates: compressed blocks (32 tokens, every 16), 16 selected blocks of 64 tokens (always including the first block and 2 local ones), and a 512-token sliding window. On a 27B-parameter model (3B active), the paper reports up to 9.0× faster forward and 6.0× faster backward passes than FlashAttention-2 at 64K tokens, and an expected 11.6× for decoding, from memory traffic.</li>
+  <li><strong>MoBA</strong> (Moonshot, 2025): blocks of 4,096 tokens and top-12 blocks for its 1M-token continued pre-training (up to 95.31% of keys skipped), with the last 3 layers kept as full attention; up to 6.5× faster prefill at 1M tokens. It serves long-context requests in Kimi.</li>
+  <li><strong>HISA</strong> (2026): makes the indexer itself hierarchical, blocks first, then tokens. Up to 3.75× faster indexer kernels than DSA's at 64K, with no retraining.</li>
+  <li><strong>DeepSeek-V4</strong> (2026): compresses the cache of every few tokens into one entry and runs the lightning indexer over those entries (with 4-bit indexer arithmetic), interleaved with layers that compress much harder and stay dense, plus a sliding window and a learned sink per head. At 1M tokens, the paper reports that V4-Pro needs 27% of V3.2's arithmetic per token and 10% of its KV cache.</li>
+</ul>
+
+<p>And under all of these, the kernels keep getting faster. <strong>FlashAttention-4</strong> (2026) rewrote the tile-by-tile attention of <a href="../long.context/">Why long context costs so much</a> for NVIDIA's Blackwell GPUs, where the matrix units got twice as fast but the units that compute <code>exp</code> didn't keep up: it computes some exponentials in software, and rescales the running online softmax only when it has to. The paper reports up to 1,613 TFLOP/s on a B200, 71% of its peak. Sparse attention decides <em>which</em> keys to read; kernels like this decide how fast each read is.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>DeepSeek-AI, <a href="https://arxiv.org/abs/2512.02556">DeepSeek-V3.2</a> (2025), section 2.1: the lightning indexer's score (equation 1, with ReLU "for throughput"), "can be implemented in FP8", top-k selection, instantiation under MLA's MQA mode, attention complexity from O(L²) to O(Lk) with the indexer still O(L²); training: a dense warm-up of 1,000 steps (16 sequences of 128K tokens, 2.1B tokens) with a KL loss, then 15,000 sparse steps (480 sequences of 128K tokens, 943.7B tokens) selecting 2,048 key-value tokens per query. Model numbers from <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/main/config.json">DeepSeek-V3.2's config.json</a>: <code>index_n_heads</code> 64, <code>index_head_dim</code> 128, <code>index_topk</code> 2048, 128 attention heads, 61 layers, <code>kv_lora_rank</code> 512, <code>qk_rope_head_dim</code> 64.</li>
+    <li>Yuan et al., <a href="https://arxiv.org/abs/2502.11089">Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention</a> (2025): three gated branches; compression block 32, stride 16; selection blocks of 64, n = 16 including 1 initial and 2 local blocks; window 512; 27B total and 3B active parameters; up to 9.0× forward and 6.0× backward at 64K, and 11.6× expected decoding speedup (from memory access, section 5.2).</li>
+    <li>Lu et al., <a href="https://arxiv.org/abs/2502.13189">MoBA: Mixture of Block Attention for Long-Context LLMs</a> (2025): block score = query · mean-pooled block keys (section 2.2), top-k gating, the current block always selected, future blocks masked; block size 4,096 and top-12 for 1M-token continued pre-training (95.31% sparsity) with the last 3 of 32 layers full attention; up to 6.5× speedup prefilling 1M tokens; deployed for Kimi's long-context requests.</li>
+    <li>Xu et al., <a href="https://arxiv.org/abs/2603.28458">HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention</a> (2026): the DSA indexer "must still scan the entire prefix for every query"; block-level filtering by mean-pooled keys, then the original indexer inside the kept blocks; 64 blocks of 128 tokens (8,192 candidates); up to 3.75× indexer-kernel speedup at 64K; DeepSeek-V3.2 and GLM-5 without fine-tuning.</li>
+    <li>DeepSeek-AI, <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a> (2026), section 2.3: compressed sparse attention (CSA) and heavily compressed attention (HCA), interleaved; FP4 indexer arithmetic; sliding window; learnable sink logits; V4-Pro at 1M tokens needs 27% of DeepSeek-V3.2's single-token FLOPs and 10% of its KV cache.</li>
+    <li>Zadouri et al., <a href="https://arxiv.org/abs/2603.05451">FlashAttention-4</a> (2026): Blackwell (B200), software-emulated exponentials and conditional softmax rescaling, up to 1,613 TFLOP/s (71% utilization) in BF16.</li>
+  </ul>
+  <p>Computed here, not quoted: the bill in Demo 2 (multiply-adds from the config numbers above: 128 × (576 + 512) per key for dense attention, 64 × 128 per key for the indexer; it counts the indexer's 8-bit multiply-adds the same as 16-bit ones, so it overstates the indexer's cost), every number in Demos 1 to 3 (a hand-made toy) and every loss in Demo 4 (the frog-namer's own weights, run in your browser).</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>top-k attention</td><td>softmax over only the \(k\) keys with the largest scores; the kept weights are rescaled to add up to 1</td></tr>
+  <tr><td>attention kept</td><td>\(\sum_{j \in S_i} a_{ij}\): the share of the full softmax the kept keys hold; close to 1 means close to full attention</td></tr>
+  <tr><td>when it works</td><td>when a row is peaked: a few keys hold most of the weight</td></tr>
+  <tr><td>lightning indexer</td><td>a cheap scorer (few heads, small, rough numbers, ReLU) that picks the \(k\) keys before the real head runs</td></tr>
+  <tr><td>its score</td><td>\(I_{ij} = \sum_h w_{ih}\,\mathrm{ReLU}(q^I_{ih} \cdot k^I_j)\)</td></tr>
+  <tr><td>cost per new token</td><td>dense: \(T\) full scores; sparse: \(T\) cheap scores + \(k\) full ones</td></tr>
+  <tr><td>DeepSeek-V3.2</td><td>\(k = 2048\); indexer 64 heads × 128, can run in FP8; one set of picks shared by all 128 heads</td></tr>
+  <tr><td>block sparsity</td><td>pick whole blocks by a summary key (MoBA: the mean); fast to read, blunter than single tokens</td></tr>
+  <tr><td>HISA</td><td>blocks first, then the indexer only inside them: the indexer stops scanning everything</td></tr>
+  <tr><td>sliding window</td><td>the last \(k\) keys: same budget, but blind to what matters far back</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Most of an attention row is almost nothing, so a model can read a small part of it and lose very little, as long as it reads the right part. Knowing the right part costs a look at everything, so sparse attention looks twice: once cheaply with an indexer that only has to rank keys, then properly at the few it picked. The real head's work stops growing with the context; the indexer's doesn't, which is the next thing people are fixing. On the frog-namer, 8 well-chosen keys per letter changed nothing we could measure, while 8 badly chosen ones (the most recent) broke it.</p>
+
+<p><strong>Want to see where the T × T bill came from?</strong> Go back to <a href="../long.context/">Why long context costs so much</a> and drag the score grid again: every row you see there is one this page would read only a few cells of. Or reopen <a href="../tiny.gpt/">Train a tiny GPT</a> and look at its attention maps: you'll see why its rows survive top-k.</p>
+
+<p>If you want to go further: read section 2.1 of the DeepSeek-V3.2 paper with the indexer formula in hand; compare NSA's three branches with MoBA's one; and try the 🐍 drawer in Demo 4 with a top-k that always keeps the first token. Happy skimming! 🎯✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. Demos 1 to 3 use a hand-made toy head over 1,024 tokens of names; Demo 4 runs the tiny GPT's pretrained weights, loaded unchanged from <a href="../tiny.gpt/">Train a tiny GPT</a>.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/attention.sinks/"><small>← previous</small>Where attention goes to rest: sinks and gates</a><a class="next" href="/to.read/w/linear.attention/"><small>next →</small>A memory that doesn&#39;t grow: linear attention</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#a-few-keys-out-of-many">A few keys out of many</a></li><li><a href="#most-of-a-row-is-almost-nothing-top-k-attention">Most of a row is almost nothing: top-k attention</a></li><li><a href="#a-cheap-guess-first-the-lightning-indexer">A cheap guess first: the lightning indexer</a></li><li><a href="#whole-pages-instead-of-single-words-block-sparsity">Whole pages instead of single words: block sparsity</a></li><li><a href="#does-the-frog-namer-notice-a-real-check">Does the frog-namer notice? A real check</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Reading only what matters: sparse attention</a></div>
+      <nav class="toc-nav"><ul><li><a href="#a-few-keys-out-of-many">A few keys out of many</a></li><li><a href="#most-of-a-row-is-almost-nothing-top-k-attention">Most of a row is almost nothing: top-k attention</a></li><li><a href="#a-cheap-guess-first-the-lightning-indexer">A cheap guess first: the lightning indexer</a></li><li><a href="#whole-pages-instead-of-single-words-block-sparsity">Whole pages instead of single words: block sparsity</a></li><li><a href="#does-the-frog-namer-notice-a-real-check">Does the frog-namer notice? A real check</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fsparse.attention%2F&amp;text=Reading&#43;only&#43;what&#43;matters%3A&#43;sparse&#43;attention" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fsparse.attention%2F&amp;t=Reading&#43;only&#43;what&#43;matters%3A&#43;sparse&#43;attention" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fsparse.attention%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Reading&#43;only&#43;what&#43;matters%3A&#43;sparse&#43;attention&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fsparse.attention%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/sparse.attention/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

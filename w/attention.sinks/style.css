@@ -1,0 +1,52 @@
+/* Where attention goes to rest: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia canvas:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .as-two { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 1rem 1.4rem; align-items: start; margin: 0.6rem 0; }
+@media (max-width: 720px) { .ia .as-two { grid-template-columns: minmax(0, 1fr); } }
+.ia .as-side { min-width: 0; font-size: 15px; }
+.ia .as-stats { font-family: var(--mono); font-size: 14px; line-height: 1.7; margin-top: 0.5rem; }
+.ia .as-stats b { color: var(--red); font-weight: 600; }
+.ia .as-stats .big { font-size: 18px; }
+.ia .as-name { font-family: var(--mono); font-size: 15px; padding: 0 0.4rem; }
+.ia .as-wsl { grid-template-columns: 1.4rem minmax(0, 1fr) 5.4rem; max-width: 30rem; }
+.ia .as-heads { margin-top: 0.4rem; }
+
+/* weight bars (Demo 1) and loss bars (Demo 3) */
+.ia .as-bars { margin-bottom: 0.4rem; }
+.ia .as-bar { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.4rem; font-family: var(--mono); font-size: 13px; margin: 2px 0; }
+.ia .as-bar.as-wide { grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; }
+.ia .as-bar i { display: block; height: 12px; background: rgba(204,42,65,0.7); border-radius: 0 3px 3px 0; min-width: 1px; transition: width 0.08s; }
+.ia .as-bar.none i { background: rgba(86,124,119,0.7); }
+.ia .as-bar.full i { background: rgba(34,39,42,0.55); }
+.ia .as-bar.keep i { background: rgba(34,39,42,0.8); }
+.ia .as-bar b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ia .as-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia .as-g { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0.6rem 0 0.1rem; }
+.ia .as-split { max-width: 36rem; }
+@media (max-width: 520px) { .ia .as-bar.as-wide { grid-template-columns: 7.6rem minmax(0, 1fr) 5.2rem; font-size: 12px; } }
+
+/* the surprise strip (Demo 2) */
+.ia .as-tks { display: flex; flex-wrap: wrap; gap: 2px; }
+.ia .as-tk { position: relative; width: 17px; height: 58px; border-bottom: 1px solid var(--fg); }
+.ia .as-tk i { position: absolute; bottom: 16px; left: 2px; right: 2px; max-height: 42px; }
+.ia .as-tk i.g { border: 1px dashed var(--muted); box-sizing: border-box; z-index: 1; }
+.ia .as-tk i.s { background: rgba(204,42,65,0.7); }
+.ia .as-tk b { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 12px; font-weight: 400; line-height: 16px; }
+.ia .as-leg { margin-top: 0.3rem; }
+@media (max-width: 520px) { .ia .as-tk { width: 15px; } .ia .as-tk b { font-size: 11px; } }
+.ia .as-leg .sw { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin: 0 2px 0 6px; }
+.ia .as-leg .sw.s { background: rgba(204,42,65,0.7); }
+.ia .as-leg .sw.g { border: 1px dashed var(--muted); }
+.ia .as-samples { margin-top: 0.6rem; }
+.ia .as-nm { display: inline-block; font-family: var(--mono); font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; margin: 2px 3px 0 0; }
+.ia #w-curve { display: block; margin-top: 0.6rem; }
+
+/* the heads table (Demo 4) */
+.ia .as-scroll { overflow-x: auto; }
+.ia .as-t { font-family: var(--mono); font-size: 13px; border-collapse: collapse; width: 100%; margin: 0.4rem 0; }
+.ia .as-t th, .ia .as-t td { padding: 3px 8px; border-bottom: 1px dashed var(--line); text-align: right; white-space: nowrap; }
+.ia .as-t th:first-child, .ia .as-t td:first-child { text-align: left; }
+.ia .as-t th { color: var(--muted); font-weight: 400; font-size: 12px; white-space: normal; vertical-align: bottom; }
+.ia .as-t tr.on td { background: rgba(204,42,65,0.08); font-weight: 600; }
+.ia .as-mini { display: inline-block; width: 50px; height: 8px; background: #ece8e4; border-radius: 4px; margin-right: 6px; vertical-align: 0; overflow: hidden; }
+.ia .as-mini i { display: block; height: 100%; background: rgba(204,42,65,0.7); }
+.ia .as-eq { overflow-x: auto; }

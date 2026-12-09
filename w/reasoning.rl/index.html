@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning to reason from ✓ and ✗ | Oliver Nguyen</title>
+  <meta name="description" content="How DeepSeek-R1 and o1 learn to reason from nothing but a checker&#39;s ✓ and ✗. Sample eight answers, grade them on a curve, nudge the model, and see why one number, how much the group disagrees, decides …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/reasoning.rl/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Learning to reason from ✓ and ✗">
+  <meta property="og:description" content="How DeepSeek-R1 and o1 learn to reason from nothing but a checker&#39;s ✓ and ✗. Sample eight answers, grade them on a curve, nudge the model, and see why one number, how much the group disagrees, decides …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/reasoning.rl/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_2adb5fb771c6bfdd.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Learning to reason from ✓ and ✗">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-09T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-09T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_2adb5fb771c6bfdd.png">
+  <meta name="twitter:title" content="Learning to reason from ✓ and ✗">
+  <meta name="twitter:description" content="How DeepSeek-R1 and o1 learn to reason from nothing but a checker&#39;s ✓ and ✗. Sample eight answers, grade them on a curve, nudge the model, and see why one number, how much the group disagrees, decides …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-09T00:00:00Z","datePublished":"2026-12-09T00:00:00Z","description":"How DeepSeek-R1 and o1 learn to reason from nothing but a checker\u0026#39;s ✓ and ✗. Sample eight answers, grade them on a curve, nudge the model, and see why one number, how much the group disagrees, decides …","headline":"Learning to reason from ✓ and ✗","image":"https://olivernguyen.io/to.read/og/base-white_hu_2adb5fb771c6bfdd.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/reasoning.rl/","url":"https://olivernguyen.io/to.read/w/reasoning.rl/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Learning to reason from ✓ and ✗ 🎲
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-09" itemprop="datePublished">2026-12-09</time>
+          &nbsp;·&nbsp; ~25 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that DeepSeek-R1 "taught itself to reason", that nobody showed it how, that it simply discovered how to stop, say <em>wait</em>, and check its work? It sounds like magic: a model that gets smarter from nothing but a ✓ or a ✗. The real recipe fits on an index card, and most of the story is one number.</p>
+<p class="hook">Let's build that recipe from one puzzle. We'll draw eight answers, grade them on a curve, and nudge the model toward the good ones. Then we'll train two hundred problems at once and watch what reinforcement learning really does to a model: it makes it <strong>sure</strong> of what it already knew. Whether it teaches anything new is the interesting part.</p>
+
+<p class="small">Every figure is live. Under each one, the drawers show <strong>∑ Math</strong> (the formulas with the figure's current numbers in them) and <strong>🐍 Python</strong> (NumPy, running in your browser, on the same data). You don't need them to follow along; open them when you want to see the gears.</p>
+
+<hr>
+
+<h2 id="eight-tries-and-a-red-pen">Eight tries and a red pen</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 570 215" role="img" aria-label="The loop: the model samples 8 answers, a checker grades each one right or wrong, each grade is compared with the group's average to get an advantage, and the model is nudged toward the answers that beat the average.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <rect x="14" y="70" width="80" height="60" rx="8" fill="#22272a" opacity="0.85"/>
+    <text x="54" y="104" text-anchor="middle" fill="#fff">model</text>
+
+    <path d="M94,100 L171.5,100" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="131" y="90" text-anchor="middle" fill="#6b6b6b">sample 8</text>
+
+    <text x="242" y="60" text-anchor="middle">8 answers, graded</text>
+    <g>
+      <rect x="172" y="72" width="32" height="24" rx="5" fill="#567c77" opacity="0.25"/><text x="188" y="89" text-anchor="middle" fill="#567c77">✗</text>
+      <rect x="208" y="72" width="32" height="24" rx="5" fill="#cc2a41" opacity="0.25"/><text x="224" y="89" text-anchor="middle" fill="#cc2a41">✓</text>
+      <rect x="244" y="72" width="32" height="24" rx="5" fill="#567c77" opacity="0.25"/><text x="260" y="89" text-anchor="middle" fill="#567c77">✗</text>
+      <rect x="280" y="72" width="32" height="24" rx="5" fill="#567c77" opacity="0.25"/><text x="296" y="89" text-anchor="middle" fill="#567c77">✗</text>
+      <rect x="172" y="104" width="32" height="24" rx="5" fill="#cc2a41" opacity="0.25"/><text x="188" y="121" text-anchor="middle" fill="#cc2a41">✓</text>
+      <rect x="208" y="104" width="32" height="24" rx="5" fill="#567c77" opacity="0.25"/><text x="224" y="121" text-anchor="middle" fill="#567c77">✗</text>
+      <rect x="244" y="104" width="32" height="24" rx="5" fill="#cc2a41" opacity="0.25"/><text x="260" y="121" text-anchor="middle" fill="#cc2a41">✓</text>
+      <rect x="280" y="104" width="32" height="24" rx="5" fill="#567c77" opacity="0.25"/><text x="296" y="121" text-anchor="middle" fill="#567c77">✗</text>
+    </g>
+
+    <path d="M314,100 L405,100" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="361" y="90" text-anchor="middle" fill="#6b6b6b">vs average</text>
+
+    <text x="475" y="58" text-anchor="middle">advantage</text>
+    <g>
+      <rect x="414" y="100" width="10" height="18" fill="#567c77"/>
+      <rect x="430" y="70" width="10" height="30" fill="#cc2a41"/>
+      <rect x="446" y="100" width="10" height="18" fill="#567c77"/>
+      <rect x="462" y="100" width="10" height="18" fill="#567c77"/>
+      <rect x="478" y="70" width="10" height="30" fill="#cc2a41"/>
+      <rect x="494" y="100" width="10" height="18" fill="#567c77"/>
+      <rect x="510" y="70" width="10" height="30" fill="#cc2a41"/>
+      <rect x="526" y="100" width="10" height="18" fill="#567c77"/>
+    </g>
+    <path d="M410,100.5 L540,100.5" stroke="#22272a" stroke-width="1"/>
+    <text x="475" y="140" text-anchor="middle" fill="#6b6b6b">+ for ✓, − for ✗</text>
+
+    <path d="M475,150 C475,205 54,205 54,150 L54,139" fill="none" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="150" y="181" width="230" height="20" fill="#f8f7f5"/>
+    <text x="265" y="195" text-anchor="middle">nudge: more ✓, less ✗</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole loop. A <strong>model</strong> tries a problem eight times. A <strong>checker</strong> (a tiny program, not a person) marks each try ✓ or ✗. Each try is then compared with its own group: beat the group's average and it gets a positive <strong>advantage</strong>, fall below and it gets a negative one. Finally the model is <strong>nudged</strong>: answers with a positive advantage become a bit more likely, the others a bit less. Repeat a few thousand times.</p>
+
+<p>This loop is <strong>GRPO</strong>, Group Relative Policy Optimization. DeepSeek introduced it in 2024 for math, then used it to train DeepSeek-R1-Zero straight from a base model, with no human-written examples of reasoning at all. Nobody outside OpenAI knows o1's exact recipe, but the open models that caught up with it all run some version of this loop. Let's build it one piece at a time.</p>
+
+<h2 id="rolling-the-dice-sampling-a-group">Rolling the dice: sampling a group</h2>
+
+<p>Our running example: Alice Nguyen hands her model a Countdown puzzle. <strong>Use 2, 3, 4 and 6, each exactly once, to make 24.</strong> It's a good puzzle for RL because checking an answer is trivial (do the arithmetic, count the numbers), even though finding one takes some thought.</p>
+
+<p>A real model would write a few paragraphs of reasoning before its answer. We'll skip the paragraphs and keep only the final answer, because that is all the checker reads. Our model tends to give one of six answers, each with some probability:</p>
+
+<figure class="demo" id="roll">
+  <div class="demo-label">Demo 1 · Roll the dice</div>
+  <div class="rl-bars" id="roll-bars"></div>
+  <div class="rl-chips" id="roll-chips" aria-live="polite"></div>
+  <div class="readout small" id="roll-read"></div>
+  <div class="btns"><button class="primary" id="roll-go">🎲 sample 8</button><button id="roll-reset">↺ first group</button></div>
+  <figcaption>Press <b>🎲 sample 8</b> a few times. Each press draws eight answers from the bars above (the answers in this group are shaded). Notice the most likely answer, <span class="mono">(6 + 2) × 3</span>, makes 24 but skips the 4, so the checker says ✗.</figcaption>
+  <details class="panel" data-math="roll">
+    <summary>∑ Math</summary>
+    <p>The model is a probability for each answer, \(q_a\). Sampling means picking answer \(a\) with probability \(q_a\), eight times, independently:</p>
+    <div class="texlive" id="roll-tex"></div>
+    <p>The right answer only needs to show up once in the group for the group to teach anything:</p>
+    <div class="texlive" id="roll-tex2"></div>
+  </details>
+  <details class="panel py" data-py="roll">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: answers (6 strings), ok (which ones the checker accepts), q (the model's probabilities)
+import numpy as np
+
+rng = np.random.default_rng()
+q = np.array(q)
+picks = rng.choice(len(q), size=8, p=q)        # draw 8 answers
+for a in picks:
+    print("✓" if ok[a] else "✗", answers[a])
+
+right = q[np.array(ok)].sum()
+print(f"\nchance of at least one ✓ in 8: {1 - (1 - right) ** 8:.1%}")
+show("q", q, rows=answers)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The model is right only 22% of the time, and its favourite answer is wrong. But draw eight, and the chance that at least one is right is 86%. That's the first idea: <strong>the model doesn't need to know the answer, it only needs to stumble on it sometimes</strong>. The checker will notice.</p>
+
+<h2 id="grading-on-a-curve-the-advantage">Grading on a curve: the advantage</h2>
+
+<p>Now we grade the group. Each try gets a <strong>reward</strong> \(r\): 1 for ✓, 0 for ✗. We could push up every ✓ and stop there, but GRPO does something smarter: it grades on a curve. Each try is compared with its group's average, \(\bar r\), and divided by the group's spread, \(\sigma\) (the standard deviation, how much the eight grades disagree). The result is the try's <strong>advantage</strong> \(A\): how much better than its siblings it did.</p>
+
+<figure class="demo" id="adv">
+  <div class="demo-label">Demo 2 · Grade on a curve</div>
+  <div class="rl-advs" id="adv-chips"></div>
+  <div class="readout small" id="adv-read"></div>
+  <div class="btns"><button id="adv-all">make all ✗</button><button id="adv-reset">↺ real grades</button></div>
+  <figcaption>These are the eight tries from Demo 1. Click any try to flip its grade, and watch every advantage change: one more ✓ makes each ✓ worth less. Then press <b>make all ✗</b>.</figcaption>
+  <details class="panel" data-math="adv">
+    <summary>∑ Math</summary>
+    <p>The group's average and spread:</p>
+    <div class="texlive" id="adv-tex"></div>
+    <p>Each try's advantage is its reward, minus the average, divided by the spread:</p>
+    <div class="texlive" id="adv-tex2"></div>
+    <p>The advantages always sum to zero: the group's pushes up and pushes down cancel out.</p>
+  </details>
+  <details class="panel py" data-py="adv">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: rewards (8 zeros and ones, with your flips), answers (what each try said)
+import numpy as np
+
+r = np.array(rewards, dtype=float)
+mean, sd = r.mean(), r.std()          # population std, as GRPO uses
+A = (r - mean) / sd if sd > 0 else np.zeros_like(r)
+
+print(f"average {mean:.3f}, spread {sd:.3f}, sum of advantages {A.sum():+.3f}")
+show("advantage", A, rows=[("✓ " if x else "✗ ") + s for x, s in zip(rewards, answers)])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two things to notice. A rare ✓ is worth a lot: with 1 right out of 8, that one try gets +2.65. A common ✓ is worth little: with 7 out of 8, each gets only +0.38. The curve hands out credit where it's surprising. And when the group is unanimous (all ✓ or all ✗), the spread is zero and <strong>every advantage is zero</strong>. A problem the model always solves, or never solves, teaches it nothing. Hold on to that; it's the main character of this article.</p>
+
+<h2 id="nudging-the-dice-the-policy-gradient">Nudging the dice: the policy gradient</h2>
+
+<p>How do we make a ✓ answer "more likely"? Under the hood, the model keeps a score for each answer, a <strong>logit</strong> \(z_a\), and turns scores into probabilities with softmax: \(q_a = e^{z_a} / \sum_b e^{z_b}\). To favour an answer we raise its score. The exact amount comes from calculus, and it's beautifully simple: for a try that gave answer \(a\), push answer \(a\)'s score up by its advantage, and every answer's score down by the advantage times its current probability. Do that for all eight tries, average, and take a small step.</p>
+
+<figure class="demo" id="nudge">
+  <div class="demo-label">Demo 3 · Nudge the dice</div>
+  <div class="rl-bars" id="nudge-bars"></div>
+  <div class="rl-chips rl-chips-sm" id="nudge-group"></div>
+  <canvas id="nudge-cv" aria-label="Chance of the right answer (red) and of the tempting wrong answer (teal) over the training steps"></canvas>
+  <div class="readout small" id="nudge-read"></div>
+  <div class="btns"><button class="primary" id="nudge-step">▶ step</button><button id="nudge-run">⏩ 20 steps</button><button id="nudge-reset">↺ start</button></div>
+  <figcaption>Press <b>▶ step</b> a few times, then <b>⏩ 20 steps</b>. Each step draws a fresh group of 8, grades it on a curve and nudges the scores. The grey shadow behind each bar is where it started. Watch the red line climb, and watch a step where all eight tries agree: nothing moves.</figcaption>
+  <details class="panel" data-math="nudge">
+    <summary>∑ Math</summary>
+    <p>The slope of \(\log q_a\) with respect to the scores is \(e_a - q\) (a 1 in slot \(a\), minus the probabilities). Weight each try's slope by its advantage, average over the group, and step with learning rate \(\eta = 0.3\):</p>
+    <div class="texlive" id="nudge-tex"></div>
+    <div class="texlive" id="nudge-tex2"></div>
+    <p>This is the <em>policy gradient</em> (REINFORCE, 1992). Real GRPO adds two safety rails we skip here: a clip that stops any single step from moving a probability too far, and a penalty for drifting from the starting model.</p>
+  </details>
+  <details class="panel py" data-py="nudge">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: z (the current scores), ok (which answers are right), answers, seed
+import numpy as np
+
+rng = np.random.default_rng(seed)
+z = np.array(z)
+q = np.exp(z - z.max()); q /= q.sum()              # softmax
+
+picks = rng.choice(len(q), size=8, p=q)             # 1. sample a group
+r = np.array([ok[a] for a in picks], dtype=float)   # 2. grade it
+sd = r.std()
+A = (r - r.mean()) / sd if sd > 0 else 0 * r        # 3. grade on a curve
+
+grad = np.zeros_like(z)
+for a, adv in zip(picks, A):                        # 4. push: adv * (e_a - q)
+    e = np.zeros_like(z); e[a] = 1
+    grad += adv * (e - q)
+z = z + 0.3 * grad / 8
+
+q_new = np.exp(z - z.max()); q_new /= q_new.sum()
+print("drew:", " ".join("✓" if ok[a] else "✗" for a in picks))
+show("q before → after", np.stack([q, q_new], axis=1), rows=answers, cols=["before", "after"])
+export = {"z": z.tolist()}                          # send the new scores back to the bars
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>In about twenty steps the right answer goes from 22% to around 85%, and the tempting <span class="mono">(6 + 2) × 3</span> fades. No one told the model <em>why</em> it was wrong. It never saw the rule "use every number". It only saw ✓ and ✗, and the curve did the rest. That's what "learning from verifiable rewards" means, and it's how R1-Zero was trained: math and code problems with a checker, and this loop, at scale.</p>
+
+<h2 id="one-number-decides-how-much-the-groups-spread">One number decides how much: the group's spread</h2>
+
+<p>Look again at how big each step is. Within one group, every ✓ gets the same advantage, and every ✗ too. So a whole group's push can be summed up by one number: the typical size of its advantages (their <em>root mean square</em>). For ✓/✗ rewards, there's a neat fact. If a fraction \(p\) of the group is right, the advantages before dividing are \(1 - p\) for each ✓ and \(-p\) for each ✗, and their typical size works out to exactly \(\sqrt{p(1-p)}\). That's the spread itself. <strong>Before GRPO divides by it, the size of a group's update is its spread.</strong></p>
+
+<p>That makes the popular "fixes" to GRPO easy to compare: each one just treats this number differently.</p>
+
+<figure class="demo wide" id="dial">
+  <div class="demo-label">Demo 4 · Three settings of one dial</div>
+  <div class="btns"><span class="lbl">method</span><button class="chip on" data-m="grpo">GRPO</button><button class="chip" data-m="dr">Dr. GRPO</button><button class="chip" data-m="dapo">DAPO</button></div>
+  <div class="grid2">
+    <div><div class="small">update size of one group, by how many were right</div><canvas id="dial-bars" tabindex="0" aria-label="Bar chart of a group's update size for 0 to 8 right answers. Click a bar or use the arrow keys to read one."></canvas></div>
+    <div><div class="small">what a problem teaches on average, by how hard it is (red: chosen method)</div><canvas id="dial-curve" aria-label="Curve of the average update size against the problem's chance of a right answer"></canvas></div>
+  </div>
+  <div class="readout small" id="dial-read"></div>
+  <figcaption>Switch between the three methods and click the bars. <b>GRPO</b> divides by the spread, so every mixed group pushes equally hard. <b>Dr. GRPO</b> doesn't divide, so a group's push is its spread: biggest at 4 of 8, small near the edges. <b>DAPO</b> keeps GRPO's division but throws unanimous groups away and samples replacements. In every one, the two ends stay at zero.</figcaption>
+  <details class="panel" data-math="dial">
+    <summary>∑ Math</summary>
+    <p>With \(k\) right out of 8, \(p = k/8\). The spread of the rewards, and the typical size of \(r_i - p\), are the same number:</p>
+    <div class="texlive" id="dial-tex"></div>
+    <div class="texlive" id="dial-tex2"></div>
+    <p>The right curve averages over every group a problem could draw: if its chance of a right answer is \(c\), then \(k\) follows a binomial distribution, and the curve is \(\sum_k \binom{8}{k} c^k (1-c)^{8-k} \cdot \text{size}(k)\).</p>
+  </details>
+  <details class="panel py" data-py="dial">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: G (group size, 8)
+import numpy as np
+
+rows = []
+for k in range(G + 1):
+    r = np.array([1.0] * k + [0.0] * (G - k))
+    p, sd = r.mean(), r.std()
+    rms = np.sqrt(((r - p) ** 2).mean())        # typical size of the un-divided advantages
+    grpo = 1.0 if sd > 0 else 0.0
+    rows.append([sd, rms, grpo, rms])
+show("update size", np.array(rows), rows=[f"{k} of {G}" for k in range(G + 1)],
+     cols=["spread", "rms(r - p)", "GRPO", "Dr. GRPO"])
+print("spread and rms(r - p) are the same column: that's the identity")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>In 2025 these looked like three different discoveries. <strong>Dr. GRPO</strong> argued that dividing by the spread is a bias, since it gives a problem that's nearly always solved as loud a voice as a coin flip (it also removed a length bias we don't model here). <strong>DAPO</strong> noticed that as training goes on, more and more groups are unanimous and their batch slots are wasted, so it refills them. In 2026 Bay and Yearick put all three on one page: the spread <em>is</em> the update size, and the methods are three settings of how to weigh it.</p>
+
+<p>And all three agree on the edges. <strong>A problem that is always solved or never solved gets zero push, whatever you do.</strong> That's harmless for the first kind. For the second, it's the whole story of what RL can't do. To see it we need more than one problem.</p>
+
+<h2 id="two-hundred-problems-at-once-the-field">Two hundred problems at once: the field</h2>
+
+<p>A real model doesn't keep a separate set of scores for each puzzle. It has one set of weights, shared by every problem it will ever see, so each nudge on one problem moves all the others too. Our field copies that. Two hundred puzzles, six answers each, and a model with just two knobs shared by all of them:</p>
+
+<ul>
+  <li><strong>confidence</strong> \(\beta\): turn it up and every problem's favourite answer gets even more likely, whether it's right or not;</li>
+  <li>one <strong>habit</strong> \(w\): prefer answers that use every number. (Like the lesson Demo 3 learned for one puzzle, but for all of them.)</li>
+</ul>
+
+<p>Each dot below is one problem, placed by its chance of a right answer. A <span class="red">red</span> dot's most likely answer is right. A <span class="teal">teal</span> dot is <em>outvoted</em>: the right answer comes up, but a wrong one comes up more. An empty ring is <em>never sampled</em>: the right answer comes up less than once in 10,000 tries. Fainter dots are teaching less: that's their expected update size from Demo 4.</p>
+
+<figure class="demo wide" id="field">
+  <div class="demo-label">Demo 5 · The field</div>
+  <div class="btns"><span class="lbl">method</span><button class="chip on" data-m="grpo">GRPO</button><button class="chip" data-m="dr">Dr. GRPO</button><button class="chip" data-m="dapo">DAPO</button></div>
+  <canvas id="field-cv" tabindex="0" aria-label="Two hundred problems as dots, placed by each problem's chance of a right answer. Hover or tap a dot, or use the arrow keys, to read one."></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--red)"></span>most likely answer is right</span><span><span class="dot" style="background:var(--teal)"></span>outvoted</span><span><span class="dot" style="border:1.2px solid var(--muted)"></span>never sampled</span></div>
+  <div class="grid2 rl-fieldside">
+    <div class="readout small" id="field-read"></div>
+    <div><canvas id="field-hist" aria-label="pass@1 (red) and pass@32 (teal) over the training steps; dashed lines show where they started"></canvas></div>
+  </div>
+  <div class="rl-hover" id="field-hover"></div>
+  <div class="btns"><button class="primary" id="field-run">▶ train</button><button id="field-step">+1 step</button><button id="field-reset">↺ start</button><span class="small" id="field-status"></span></div>
+  <figcaption>Press <b>▶ train</b>: each step samples 32 problems, 8 tries each, and runs exactly the loop from Demos 2 to 4 on the two knobs. Watch the middle empty out as dots run to both edges, and watch the rings on the left. <b>pass@1</b> is the chance of being right in one try; <b>pass@32</b>, in at least one of 32. The model is a toy: random but fixed scores for each answer, two shared knobs, the same seed every time.</figcaption>
+  <details class="panel" data-math="field">
+    <summary>∑ Math</summary>
+    <p>Each answer \(a\) of problem \(p\) has a fixed score \(s_{p,a}\) (how natural it is for the starting model) and a flag \(f_{p,a}\), 1 if it uses every number. The logits are:</p>
+    <div class="texlive" id="field-tex"></div>
+    <div class="texlive" id="field-tex2"></div>
+    <p>The same policy gradient as Demo 3, but every problem pushes the same two knobs, so their slopes are averaged over the batch of \(B = 32\) problems:</p>
+    <div class="texlive" id="field-tex3"></div>
+    <p>DAPO divides by the number of mixed groups instead of \(B\), which is the same as refilling the batch with mixed groups. (Hover a dot to put its numbers in the second line.)</p>
+  </details>
+  <details class="panel py" data-py="field">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: S (200 x 6 scores), F (200 x 6 uses-every-number flags), beta and w (the knobs right now)
+import numpy as np
+
+S, F = np.array(S), np.array(F)
+
+def field(beta, w):
+    z = beta * S + w * F
+    q = np.exp(z - z.max(1, keepdims=True))
+    return q / q.sum(1, keepdims=True)            # 200 x 6: each problem's answer probabilities
+
+for b in [1.0, beta, 5.0]:
+    q = field(b, w)
+    right = q[:, 0]                               # answer 0 is the right one
+    print(f"beta {b:4.2f}: pass@1 {right.mean():.3f}  pass@32 {(1 - (1 - right) ** 32).mean():.3f}"
+          f"  in the middle {((right > .1) & (right < .9)).sum()}")
+
+# try it: crank the confidence knob by hand and send it to the field
+# export = {"beta": 5.0}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Here's what happens with GRPO, and it's the same every time (the seed is fixed). In 300 steps, pass@1 climbs from 38% to 55%. The habit does real work: nine teal problems, whose favourite wrong answer skipped a number, flip to red. But mostly the field <strong>splits</strong>. The middle band (10% to 90%) drops from 155 problems to about 70. Red dots run right, toward always solved. Most teal dots run left: the confidence knob makes their favourite wrong answer even more favourite, so their right answer gets rarer. And the 27 rings don't move at all. Their groups are always unanimous ✗, and from Demo 4 we know what that's worth.</p>
+
+<p>Meanwhile, the teal line in the chart goes <em>down</em>. Given 32 tries, the trained model solves fewer problems than the one we started with.</p>
+
+<p><strong>Things to try:</strong></p>
+<ul>
+  <li>Switch to <b>DAPO</b> and train. Every batch slot now teaches, so it moves faster. Does it end up with more red dots, or just get there sooner?</li>
+  <li>Switch to <b>Dr. GRPO</b>. The faint dots near the edges push even less. Which line moves slower?</li>
+  <li>Hover a teal dot before and after training: its right answer's bar shrinks.</li>
+  <li>In the 🐍 drawer, export <code>{"beta": 5.0}</code>: pure confidence, no learning. How much of the "improvement" does it reproduce?</li>
+</ul>
+
+<h2 id="what-the-checker-cant-teach">What the checker can't teach</h2>
+
+<p>Let's sort the model's mistakes into piles. Every wrong answer on a problem falls into one of three:</p>
+
+<ul>
+  <li><strong>sharpening fixes it</strong>: the problem's most likely answer is already right, the model just doesn't always pick it;</li>
+  <li><strong>outvoted</strong>: the right answer comes up, but a wrong one comes up more;</li>
+  <li><strong>never sampled</strong>: the right answer practically never comes up.</li>
+</ul>
+
+<figure class="demo" id="tax">
+  <div class="demo-label">Demo 6 · Where the errors went</div>
+  <div id="tax-layers"></div>
+  <div class="legend"><span><span class="dot" style="background:var(--fg)"></span>right on one try</span><span><span class="dot" style="background:rgba(204,42,65,0.55)"></span>sharpening fixes</span><span><span class="dot" style="background:var(--teal)"></span>outvoted</span><span><span class="dot" style="background:#bdb6ae"></span>never sampled</span></div>
+  <div class="small" style="margin-top:0.8rem">pass@k, starting model (dashed) vs now (red)</div>
+  <canvas id="tax-cv" aria-label="pass@k for k from 1 to 256: the starting model dashed, the trained model in red"></canvas>
+  <div class="readout small" id="tax-read"></div>
+  <div class="btns"><button class="primary" id="tax-train">train to 300 steps</button><button id="tax-reset">↺ start</button></div>
+  <figcaption>This figure reads the field above. Train it (here or there) and compare the two bars: the red pile shrinks, the grey pile doesn't. Then look at the curves: red wins on one try and loses on many.</figcaption>
+  <details class="panel" data-math="tax">
+    <summary>∑ Math</summary>
+    <p>pass@k averages, over problems, the chance that at least one of \(k\) tries is right:</p>
+    <div class="texlive" id="tax-tex"></div>
+    <p>And here is why sharpening is built into the objective. Treat a problem's answer probabilities as a forecast and score it with the Brier score, \(\sum_a (q_a - y_a)^2\), where \(y\) is 1 for the right answer. A little algebra splits pass@1 in two halves: one rewards being right, the other, \(\sum_a q_a^2\), rewards being <em>concentrated</em>, right or wrong:</p>
+    <div class="texlive" id="tax-tex2"></div>
+  </details>
+  <details class="panel py" data-py="tax">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: S, F (the field's scores and flags), beta, w (its knobs now)
+import numpy as np
+
+S, F = np.array(S), np.array(F)
+def field(beta, w):
+    z = beta * S + w * F
+    q = np.exp(z - z.max(1, keepdims=True)); return q / q.sum(1, keepdims=True)
+
+for name, q in [("start", field(1.0, 0.0)), ("now", field(beta, w))]:
+    y = np.zeros_like(q); y[:, 0] = 1
+    brier = ((q - y) ** 2).sum(1).mean()
+    conc = (q ** 2).sum(1).mean()
+    p1 = q[:, 0].mean()
+    print(f"{name:5}: pass@1 {p1:.4f} = 0.5*(1 - {brier:.4f}) + 0.5*{conc:.4f} = {0.5 * (1 - brier) + 0.5 * conc:.4f}")
+    show(f"pass@k, {name}", [(1 - (1 - q[:, 0]) ** k).mean() for k in [1, 4, 16, 64, 256]],
+         rows=["k=1", "k=4", "k=16", "k=64", "k=256"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Training shrinks the first pile to under a third. It barely dents the outvoted pile, and for two thirds of the problems that stay outvoted the right answer gets <em>rarer</em>. The never-sampled pile is exactly as big as it was. A 2026 study split real GRPO models' errors the same way (it used four piles; our toy merges two that behave alike) and found the same pattern: GRPO mostly fixes the errors that lowering the temperature or a majority vote would also fix, and leaves the never-sampled one alone. In real models the outvoted pile even <em>grows</em>; in our toy the habit knob rescues a few outvoted problems, so it shrinks a little.</p>
+
+<p>The Brier split in the ∑ drawer explains why this isn't a bug in our toy. Half of pass@1 is a reward for being concentrated, whether you're right or not. Push it up with shared weights, and the model gets more confident everywhere, including where it's confidently wrong.</p>
+
+<p>That's the <strong>sharpening tax</strong>. The curves cross: one try favours the trained model, but from about eight tries on, the starting model solves more. Researchers measured it on 14 pairs of base and post-trained models across three benchmarks (42 cases) and found it almost everywhere. RL buys reliability with coverage. For a chatbot you ask once, it's a great deal. For a system that can afford a hundred tries and a checker, the base model may solve more.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>So did R1 "learn to reason"? Two recent papers give the honest answer, and both rhyme with the field.</p>
+
+<p><strong>Ring-Zero</strong> (2026) ran pure RL from verifiable rewards on a trillion-parameter model, no human labels. Training went through two phases: first <em>discovery</em>, where pass rates rose on problems the model rarely solved, then <em>sharpening</em>, where it got consistent. Along the way it picked up habits nobody coded: checking its own answers, trying several approaches in parallel, tidy formatting. That's our habit knob \(w\), with billions of knobs instead of one. A bigger model has more answers it <em>occasionally</em> finds, so it has more to discover before it sharpens.</p>
+
+<p>And that famous <em>wait</em>? Tracing the word through open training histories, a 2026 study found that RL rarely invents it. Base models that never say "wait" improve a lot under RL and still almost never say it; the word comes from the pretraining and fine-tuning data, and RL amplifies it when it's already there. It's another kind of sharpening: <strong>RL turns up the volume on behaviours the model already has.</strong></p>
+
+<p>One more caution from the same family: the checker only sees the final answer. On problems with few possible answers, a lucky guess earns exactly the advantage of a careful derivation, and GRPO happily reinforces the guessing. The ✓ is honest about the answer, not about how the model got there.</p>
+
+<p>None of this makes RL small. Sharpening is valuable: it's what turns a model that can solve a problem one time in ten into one that does it reliably. It just isn't magic. <strong>RL with a checker moves probability toward answers the model already sometimes finds</strong>, and how hard it pushes is set by how much each group disagrees.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Shao et al., <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> (2024): introduces GRPO, a group mean in place of PPO's learned value model.</li>
+    <li>DeepSeek-AI, <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> (2025): R1-Zero, GRPO from a base model with rule-based rewards; the "aha moment".</li>
+    <li>OpenAI, <a href="https://openai.com/index/learning-to-reason-with-llms/">Learning to reason with LLMs</a> (2024): o1, trained with large-scale RL to think before answering; recipe not published.</li>
+    <li>Liu et al., <a href="https://arxiv.org/abs/2503.20783">Understanding R1-Zero-Like Training: A Critical Perspective</a> (2025): Dr. GRPO, no division by the spread, no length normalisation.</li>
+    <li>Yu et al., <a href="https://arxiv.org/abs/2503.14476">DAPO</a> (2025): dynamic sampling (drop unanimous groups), plus clip-higher and token-level loss, which we don't model.</li>
+    <li>Bay and Yearick, <a href="https://arxiv.org/abs/2607.00152">GRPO, Dr. GRPO, and DAPO Are Three Operations on One Number: The Group-Standard-Deviation Identity</a> (2026).</li>
+    <li>Fan, <a href="https://arxiv.org/abs/2611.37158">Beyond Sharpening: Proper Scoring Policy Optimization for Online LLM Reasoning</a> (2026): the four error layers and the Brier split of pass@1.</li>
+    <li>Oh et al., <a href="https://arxiv.org/abs/2610.01509">Sharpening Tax in Post-Training</a> (2026): lost pass@k coverage across 14 base/post-trained pairs (42 cases).</li>
+    <li>Yue et al., <a href="https://arxiv.org/abs/2504.13837">Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</a> (2025): base models overtake RL models at large k.</li>
+    <li>Tang et al., <a href="https://arxiv.org/abs/2607.12395">Ring-Zero: Scaling Zero RL to a Trillion Parameters for Emergent Reasoning</a> (2026): zero RL at a trillion parameters, discovery then sharpening.</li>
+    <li>Kou et al., <a href="https://arxiv.org/abs/2610.30882">Inherited, Not Invented: Tracing the Provenance of Wait in Reasoning Models</a> (2026).</li>
+    <li>Wang et al., <a href="https://arxiv.org/abs/2609.04063">Spurious Advantage Hidden in GRPO</a> (2026): lucky guesses get the same advantage as careful work.</li>
+    <li>Williams, <a href="https://link.springer.com/article/10.1007/BF00992696">Simple statistical gradient-following algorithms</a> (1992): REINFORCE, the policy gradient.</li>
+  </ul>
+  <p>Computed here, not quoted: every number on this page comes from the toy models in the demos. The field's numbers quoted in the text are from its fixed seed with GRPO.</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>verifiable reward</td><td>a checker program says ✓ (1) or ✗ (0); no human, no reward model</td></tr>
+  <tr><td>group</td><td>\(G\) tries at the same problem (here 8)</td></tr>
+  <tr><td>advantage</td><td>\(A_i = (r_i - \bar r) / \sigma\): how much better than its own group a try did</td></tr>
+  <tr><td>policy gradient</td><td>\(\Delta z = \eta \cdot \frac1G \sum_i A_i (e_{a_i} - q)\): more of what beat the group, less of what didn't</td></tr>
+  <tr><td>the identity</td><td>for ✓/✗ rewards, the group's spread \(\sqrt{p(1-p)}\) is the size of its update</td></tr>
+  <tr><td>GRPO / Dr. GRPO / DAPO</td><td>divide by the spread / don't / divide and drop unanimous groups</td></tr>
+  <tr><td>unanimous group</td><td>all ✓ or all ✗: spread 0, teaches nothing</td></tr>
+  <tr><td>pass@k</td><td>chance that at least one of \(k\) tries is right: \(1 - (1 - q_{\checkmark})^k\)</td></tr>
+  <tr><td>sharpening</td><td>more confident in the favourite answer; raises pass@1, can lower pass@k</td></tr>
+  <tr><td>Brier split</td><td>pass@1 = ½(1 − Brier) + ½ Σ q²: half accuracy, half concentration</td></tr>
+  <tr><td>never sampled</td><td>the right answer never shows up, so no group ever rewards it</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Reasoning models learn from a red pen. Try a problem eight times, mark each try ✓ or ✗, compare every try with its own group, and nudge the model toward the tries that beat the average. How hard each problem pushes is one number, how much its eight tries disagree, and every popular variant of GRPO is a different way of weighing that number. A problem the model always solves or never solves teaches it nothing. So RL is superb at making a model reliable at what it can sometimes do, and nearly powerless on what it never tries. The "aha" is real, but most of it was already in the model, waiting to be turned up.</p>
+
+<p><strong>Want to see what the model is made of before RL touches it?</strong> Read <a href="../tiny.gpt/">Train a tiny GPT</a>, then come back and imagine Demo 3's six bars as a vocabulary of 50,000 tokens, with a whole paragraph of them before each answer.</p>
+
+<p>If you want to go further: read the DeepSeek-R1 paper's section on R1-Zero (it's short and candid); look up <em>PPO's clipped objective</em> and the <em>KL penalty</em>, the two safety rails we skipped; and look up <em>reward hacking</em> for what happens when the checker can be fooled. Happy grading! 🎲✅✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. Both models are toys: one puzzle with six answers and its own scores, and a field of 200 problems with random but fixed scores and two shared knobs. Everything trains live in your browser.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/long.context/"><small>← previous</small>Why long context costs so much</a><a class="next" href="/to.read/w/attention.sinks/"><small>next →</small>Where attention goes to rest: sinks and gates</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#eight-tries-and-a-red-pen">Eight tries and a red pen</a></li><li><a href="#rolling-the-dice-sampling-a-group">Rolling the dice: sampling a group</a></li><li><a href="#grading-on-a-curve-the-advantage">Grading on a curve: the advantage</a></li><li><a href="#nudging-the-dice-the-policy-gradient">Nudging the dice: the policy gradient</a></li><li><a href="#one-number-decides-how-much-the-groups-spread">One number decides how much: the group&#39;s spread</a></li><li><a href="#two-hundred-problems-at-once-the-field">Two hundred problems at once: the field</a></li><li><a href="#what-the-checker-cant-teach">What the checker can&#39;t teach</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Learning to reason from ✓ and ✗</a></div>
+      <nav class="toc-nav"><ul><li><a href="#eight-tries-and-a-red-pen">Eight tries and a red pen</a></li><li><a href="#rolling-the-dice-sampling-a-group">Rolling the dice: sampling a group</a></li><li><a href="#grading-on-a-curve-the-advantage">Grading on a curve: the advantage</a></li><li><a href="#nudging-the-dice-the-policy-gradient">Nudging the dice: the policy gradient</a></li><li><a href="#one-number-decides-how-much-the-groups-spread">One number decides how much: the group&#39;s spread</a></li><li><a href="#two-hundred-problems-at-once-the-field">Two hundred problems at once: the field</a></li><li><a href="#what-the-checker-cant-teach">What the checker can&#39;t teach</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Freasoning.rl%2F&amp;text=Learning&#43;to&#43;reason&#43;from&#43;%E2%9C%93&#43;and&#43;%E2%9C%97" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Freasoning.rl%2F&amp;t=Learning&#43;to&#43;reason&#43;from&#43;%E2%9C%93&#43;and&#43;%E2%9C%97" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Freasoning.rl%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Learning&#43;to&#43;reason&#43;from&#43;%E2%9C%93&#43;and&#43;%E2%9C%97&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Freasoning.rl%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/reasoning.rl/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

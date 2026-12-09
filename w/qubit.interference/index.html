@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interference: why quantum isn&#39;t just a fancy coin | Oliver Nguyen</title>
+  <meta name="description" content="Flip a coin twice and it&#39;s still random. Apply a quantum coin twice and it comes back exactly where it started. An interactive explanation of interference: amplitudes as arrows that add along every …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/qubit.interference/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Interference: why quantum isn&#39;t just a fancy coin">
+  <meta property="og:description" content="Flip a coin twice and it&#39;s still random. Apply a quantum coin twice and it comes back exactly where it started. An interactive explanation of interference: amplitudes as arrows that add along every …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/qubit.interference/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base_hu_7eba9859b874a769.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Interference: why quantum isn&#39;t just a fancy coin">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-05T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-05T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base_hu_7eba9859b874a769.png">
+  <meta name="twitter:title" content="Interference: why quantum isn&#39;t just a fancy coin">
+  <meta name="twitter:description" content="Flip a coin twice and it&#39;s still random. Apply a quantum coin twice and it comes back exactly where it started. An interactive explanation of interference: amplitudes as arrows that add along every …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-05T00:00:00Z","datePublished":"2026-12-05T00:00:00Z","description":"Flip a coin twice and it\u0026#39;s still random. Apply a quantum coin twice and it comes back exactly where it started. An interactive explanation of interference: amplitudes as arrows that add along every …","headline":"Interference: why quantum isn't just a fancy coin","image":"https://olivernguyen.io/to.read/og/base_hu_7eba9859b874a769.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/qubit.interference/","url":"https://olivernguyen.io/to.read/w/qubit.interference/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="bench.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Interference: why quantum isn&#39;t just a fancy coin 🌊
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-05" itemprop="datePublished">2026-12-05</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/quantum/" rel="tag">quantum</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever been told that a qubit is "like a coin spinning in the air, heads and tails at once", and thought: so it's just a random bit with extra steps? It's a fair thought. If a qubit were only a coin, a quantum computer would be a very expensive way to flip coins.</p>
+<p class="hook">Here's the experiment that shows it isn't. Flip a coin twice and it's still random. Apply a quantum coin twice and it comes back to where it started, every single time. Let's see why, first with a pair of coins, then on a real optics bench you can turn around in 3D.</p>
+
+<p class="small">Every figure is live. Under every demo there are drawers: <strong>∑ Math</strong> shows the exact formulas with the demo's current values plugged in, and <strong>🐍 Python</strong> runs real NumPy on the demo's state, in your browser. The main text makes sense with every drawer closed.</p>
+
+<hr>
+
+<h2 id="arrows-that-cancel">Arrows that add, arrows that cancel</h2>
+
+<figure class="demo bigpic">
+<svg data-phone="off" viewBox="0 0 640 190" role="img" aria-label="Left: two arrows pointing the same way, placed head to tail, add up to an arrow twice as long. Right: two arrows pointing opposite ways add up to nothing.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="24" font-weight="600">in step: the arrows add up</text>
+    <text x="54" y="66">path 1</text>
+    <text x="144" y="66">path 2</text>
+    <line x1="40" y1="80" x2="121.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah)"/>
+    <line x1="130" y1="80" x2="211.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah)"/>
+    <line x1="40" y1="110" x2="211.6" y2="110" stroke="#cc2a41" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+    <text x="40" y="136" fill="#cc2a41">sum: twice the arrow</text>
+    <text x="40" y="154" fill="#6b6b6b">bright: 4× the chance</text>
+
+    <text x="340" y="24" font-weight="600">out of step: they cancel</text>
+    <text x="392" y="66">path 1</text>
+    <line x1="380" y1="80" x2="461.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah)"/>
+    <line x1="470" y1="80" x2="470" y2="94" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="2 3"/>
+    <line x1="470" y1="94" x2="394" y2="94" stroke="#22272a" stroke-width="2" marker-end="url(#ah)"/>
+    <text x="392" y="118">path 2</text>
+    <circle cx="380" cy="94" r="4" fill="#cc2a41"/>
+    <text x="340" y="146" fill="#cc2a41">sum: back to the start</text>
+    <text x="340" y="164" fill="#6b6b6b">dark: never happens</text>
+
+    <text x="20" y="184" fill="#6b6b6b">every path adds one arrow · the chance is the square of the sum's length</text>
+  </g>
+</svg>
+<svg viewBox="-12 0 250 396" data-phone="only" role="img" aria-label="Left: two arrows pointing the same way, placed head to tail, add up to an arrow twice as long. Right: two arrows pointing opposite ways add up to nothing.">
+  <defs>
+    <marker id="ah-n" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="ahr-n" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="24" font-weight="600">in step: the arrows add up</text>
+    <text x="54" y="66">path 1</text>
+    <text x="144" y="66">path 2</text>
+    <line x1="40" y1="80" x2="121.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah-n)"/>
+    <line x1="130" y1="80" x2="211.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah-n)"/>
+    <line x1="40" y1="110" x2="211.6" y2="110" stroke="#cc2a41" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahr-n)"/>
+    <text x="40" y="136" fill="#cc2a41">sum: twice the arrow</text>
+    <text x="40" y="154" fill="#6b6b6b">bright: 4× the chance</text>
+    <g transform="translate(-320,160)">
+      <text x="340" y="24" font-weight="600">out of step: they cancel</text>
+      <text x="392" y="66">path 1</text>
+      <line x1="380" y1="80" x2="461.6" y2="80" stroke="#22272a" stroke-width="2" marker-end="url(#ah-n)"/>
+      <line x1="470" y1="80" x2="470" y2="94" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="470" y1="94" x2="394" y2="94" stroke="#22272a" stroke-width="2" marker-end="url(#ah-n)"/>
+      <text x="392" y="118">path 2</text>
+      <circle cx="380" cy="94" r="4" fill="#cc2a41"/>
+      <text x="340" y="146" fill="#cc2a41">sum: back to the start</text>
+      <text x="340" y="164" fill="#6b6b6b">dark: never happens</text>
+    </g>
+    <text x="20" y="352" fill="#6b6b6b">every path adds one arrow;</text>
+    <text x="20" y="368" fill="#6b6b6b">the chance is the square</text>
+    <text x="20" y="384" fill="#6b6b6b">of the sum's length</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole idea of this article. In the quantum world, each way something can happen contributes an <strong>arrow</strong>, not a chance. (Not the qubit's arrow from last time: each amplitude is a little arrow of its own.) To find the chance of an outcome, you lay the arrows for every path head to tail, and square the length of the result. Arrows pointing the same way make the outcome likely. Arrows pointing opposite ways <strong>cancel</strong>, and the outcome never happens at all. That cancelling is called <strong>interference</strong>, and it's the one thing coins can't do.</p>
+
+<p>A quick recap from <a href="../qubit.arrow/">the last article</a>: a qubit is an arrow with two parts, its <strong>amplitudes</strong> for 0 and for 1. Measuring it gives 0 or 1 with chances equal to the squares of those parts, and the arrow is gone. An amplitude can be negative, and, as we saw with circularly polarized light, it can even carry a phase and point sideways. Squaring hides all of that, which is why a single measurement can't tell a qubit from a coin. Two steps in a row can.</p>
+
+<h2 id="two-flips">Flip twice: a coin can't undo itself</h2>
+
+<p>Start with a coin showing 0. Flip it fairly: now it's 0 or 1, half and half. Flip it again: still half and half. However many times you flip, a fair flip only ever <em>adds</em> randomness. You can't flip a coin back into a known state.</p>
+
+<p>The quantum version of a fair flip is the <strong>H</strong> gate from last time (the Hadamard gate), the mirror at 22.5°. Apply it to 0 and measure, and you get 0 or 1, half and half: so far it looks exactly like a coin. Now apply it twice before measuring. Remember it's a mirror, and a mirror applied twice puts everything back.</p>
+
+<figure class="demo" id="flip">
+  <div class="demo-label">Demo 1 · Two coins, flipped twice</div>
+  <canvas id="flip-cv" aria-label="Side by side: a random coin and a quantum coin after zero, one or two flips. Bars show the chances, or for the quantum coin, the amplitudes."></canvas>
+  <div class="btns"><span class="lbl">flips</span><button type="button" class="chip" data-k="0">0</button><button type="button" class="chip" data-k="1">1</button><button type="button" class="chip" data-k="2">2</button><button type="button" class="chip" data-k="3">3</button></div>
+  <div class="btns"><button type="button" class="primary" id="flip-meas">measure ×1,000</button><button type="button" id="flip-reset">reset</button></div>
+  <div class="readout" id="flip-out" aria-live="polite"></div>
+  <figcaption>With <strong>1</strong> flip, press <strong>measure ×1,000</strong>: both coins give about 500 of each. Now pick <strong>2</strong>. What happened to the quantum coin's 1s?</figcaption>
+  <details class="panel" data-math="flip">
+    <summary>∑ Math</summary>
+    <p>A fair flip mixes chances. It sends any coin to half and half, so doing it twice changes nothing:</p>
+    $$C = \begin{bmatrix} \tfrac12 & \tfrac12 \\ \tfrac12 & \tfrac12 \end{bmatrix}, \qquad C\,C = C$$
+    <p>H mixes <em>amplitudes</em>, and one of its entries is negative:</p>
+    $$H = \frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}, \qquad H\,H = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$$
+    <p>Two H's do nothing at all. Right now:</p>
+    <div class="texlive" id="flip-tex"></div>
+  </details>
+  <details class="panel py" data-py="flip">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: flips, how many times both coins are flipped
+C = np.array([[0.5, 0.5], [0.5, 0.5]])          # a fair flip, on chances
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)     # a quantum flip, on amplitudes
+
+coin = np.array([1.0, 0.0])                      # chances: surely 0
+qubit = np.array([1.0, 0.0])                     # amplitudes: surely 0
+for _ in range(flips):
+    coin = C @ coin
+    qubit = H @ qubit
+
+print(f"after {flips} flips")
+print("coin  chances:   ", coin)
+print("qubit amplitudes:", np.round(qubit, 3))
+print("qubit chances:   ", np.round(qubit ** 2, 3))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>After two H's the qubit is back to 0, and a thousand measurements give a thousand 0s. The randomness after one flip was real (measure there and you get a fair 50/50), yet the second flip <strong>removed</strong> it. No coin can do that. Something got cancelled, and the next section finds what.</p>
+
+<h2 id="sum-over-paths">Every path is an arrow: the sum over paths</h2>
+
+<p>Let's draw the two flips as a map of routes. The qubit starts at 0. The first H sends it towards 0 <em>and</em> towards 1, and the second H sends each of those towards 0 and 1 again. So there are four routes: two that end at 0 and two that end at 1.</p>
+
+<p>Each step along a route multiplies in a factor, and a route's amplitude is the product of its factors. Here's the rule that makes quantum different: <strong>to get the amplitude of an outcome, add up the amplitudes of every route that ends there</strong>. Only then square it.</p>
+
+<p>For outcome 0, both routes carry +½, and they add to 1. For outcome 1, one route carries +½ and the other carries −½ (it went through the minus sign in H), and they add to 0. The two routes to 1 cancel. That's where the 1s went.</p>
+
+<p>Remember that amplitudes are <strong>complex numbers</strong>: arrows in a plane, not just numbers on a line. That's how we described circular light last time. A <strong>phase</strong> rotates an arrow without changing its length, so it doesn't change any chance on its own. But it changes how arrows add up later. Let's put a phase on the route through 1 and turn it.</p>
+
+<figure class="demo wide" id="paths">
+  <div class="demo-label">Demo 2 · Routes add as arrows</div>
+  <canvas id="paths-cv" aria-label="Left: the four routes from the start, through 0 or 1, to the two outcomes, with a phase dial on the middle node 1. Right: for each outcome, the two route arrows laid head to tail and their sum."></canvas>
+  <div class="sl"><span>phase φ</span><input type="range" id="paths-phi" min="0" max="360" step="1" value="0" aria-label="phase on the route through 1, in degrees"><output id="paths-phiv">0°</output></div>
+  <div class="btns"><span class="lbl">try</span><button type="button" class="chip" data-p="0">0°</button><button type="button" class="chip" data-p="90">90°</button><button type="button" class="chip" data-p="180">180°</button></div>
+  <div class="readout" id="paths-out" aria-live="polite"></div>
+  <figcaption>Drag <strong>phase φ</strong> and watch the right side: the grey arrow is the route through 0, the dark arrow the route through 1, and the dashed red arrow their sum. At <strong>180°</strong>, which outcome goes dark?</figcaption>
+  <details class="panel" data-math="paths">
+    <summary>∑ Math</summary>
+    <p>A phase multiplies an amplitude by \(e^{i\varphi}\), an arrow of length 1 at angle \(\varphi\). Adding the two routes to each outcome:</p>
+    $$a_0 = \tfrac12 + \tfrac12 e^{i\varphi} \qquad a_1 = \tfrac12 - \tfrac12 e^{i\varphi}$$
+    <p>The chance is the squared length of the sum:</p>
+    $$P(0) = |a_0|^2 = \cos^2\!\tfrac{\varphi}{2} \qquad P(1) = |a_1|^2 = \sin^2\!\tfrac{\varphi}{2}$$
+    <p>Right now:</p>
+    <div class="texlive" id="paths-tex"></div>
+  </details>
+  <details class="panel py" data-py="paths">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: phi, the phase in degrees
+p = np.radians(phi)
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+P = np.diag([1, np.exp(1j * p)])                 # the phase, only on the route through 1
+
+# route by route: start at 0, go through m, end at out
+for out in (0, 1):
+    routes = [H[out, m] * P[m, m] * H[m, 0] for m in (0, 1)]
+    total = sum(routes)
+    print(f"outcome {out}: routes {np.round(routes, 3) + 0j}  sum {np.round(total, 3) + 0j}  chance {abs(total) ** 2:.3f}")
+
+# the same thing as one matrix product
+print("H P H |0> =", np.round(H @ P @ H @ [1, 0], 3) + 0j)
+export = {"phi": (phi + 180) % 360}              # half a turn further: the two outcomes swap
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>At 0° the routes to 1 cancel. At 180° it's the routes to 0 that cancel, and the qubit always lands on 1. At 90° the arrows meet at a right angle, neither cancels, and you're back to a fair 50/50. <strong>A phase you can't see in any single measurement decides which outcome is erased.</strong> Every quantum algorithm is, at heart, a careful way of setting these phases.</p>
+
+<p>A phase of 180° is exactly the <strong>Z</strong> from last time: it flips the sign of the route through 1. So H, Z, H always lands on 1, just like <strong>X</strong>. That trick was this cancellation all along.</p>
+
+<h2 id="the-bench">The physical picture: an interferometer</h2>
+
+<p>This isn't just algebra. Physicists build it on a table with a laser and four pieces of glass, and it's called a <strong>Mach-Zehnder interferometer</strong>. Turn the laser down until it sends out one photon at a time.</p>
+
+<ul>
+  <li>A <strong>beam splitter</strong> is a half-silvered mirror. A photon hitting it is transmitted or reflected, half and half. It plays the role of H. (A real splitter adds a quarter turn to the reflected arrow instead of H's minus sign. That only swaps which detector starts dark, so the demo uses H.)</li>
+  <li>Two ordinary <strong>mirrors</strong> bring the two arms back together at a second beam splitter, which plays the second H.</li>
+  <li>A thin <strong>glass plate</strong> in one arm makes that arm a little longer for the light. That delay is the phase φ.</li>
+  <li>Two <strong>detectors</strong> click, one per photon. Nothing else is ever seen.</li>
+</ul>
+
+<figure class="demo wide" id="bench">
+  <div class="demo-label">Demo 3 · A Mach-Zehnder interferometer, one photon at a time</div>
+  <canvas id="bench-cv" aria-label="A 3D optical table: a source, two beam splitters, two mirrors, a phase plate on one arm and two detectors with click counters. Small arrow diagrams near each detector show the two arms' amplitudes added head to tail. Drag or use the arrow keys to turn the table."></canvas>
+  <div class="bench-row">
+    <div class="sl"><span>phase φ</span><input type="range" id="bench-phi" min="0" max="360" step="1" value="0" aria-label="phase plate, in degrees"><output id="bench-phiv">0°</output></div>
+    <div class="btns"><button type="button" class="primary" id="bench-one">fire 1 photon</button><button type="button" id="bench-stream">▶ stream</button><button type="button" id="bench-many">fire 1,000</button><button type="button" id="bench-clear">clear counts</button></div>
+    <div class="btns"><label class="chk"><input type="checkbox" id="bench-block"> block the arm with the plate</label><button type="button" id="bench-reset">reset</button></div>
+  </div>
+  <div class="readout" id="bench-out" aria-live="polite"></div>
+  <figcaption>Press <strong>▶ stream</strong>, then slowly drag <strong>phase φ</strong>: the clicks move from D0 to D1 and back. Drag the table to look at it from any side. Then tick <strong>block the arm with the plate</strong>, set φ back to 0, and watch D1.</figcaption>
+  <details class="panel" data-math="bench">
+    <summary>∑ Math</summary>
+    <p>Number the arms: 0 for the arm the first splitter transmits, 1 for the arm it reflects. Each beam splitter is H, and the plate multiplies arm 1 by \(e^{i\varphi}\):</p>
+    $$\begin{bmatrix} a_{D0} \\ a_{D1} \end{bmatrix} = H \begin{bmatrix} 1 & 0 \\ 0 & e^{i\varphi} \end{bmatrix} H \begin{bmatrix} 1 \\ 0 \end{bmatrix} \qquad P(D0) = \cos^2\!\tfrac{\varphi}{2}$$
+    <p>Blocking an arm removes its arrow. The photon is absorbed with chance ½, and otherwise the one arrow left reaches each detector with chance ¼, whatever φ is. Right now:</p>
+    <div class="texlive" id="bench-tex"></div>
+  </details>
+  <details class="panel py" data-py="bench">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: phi (degrees), blocked (True if the arm with the plate is blocked)
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+plate = np.diag([1, np.exp(1j * np.radians(phi))])
+block = np.diag([1, 0]) if blocked else np.eye(2)    # the plate's arm is arm 1
+
+a = H @ plate @ block @ H @ np.array([1, 0])
+p = np.abs(a) ** 2
+p_lost = 1 - p.sum()
+print(f"phi = {phi} degrees, blocked = {blocked}")
+print(f"P(D0) = {p[0]:.3f}   P(D1) = {p[1]:.3f}   absorbed = {p_lost:.3f}")
+
+rng = np.random.default_rng()
+probs = np.clip([p[0], p[1], p_lost], 0, 1)          # clip tiny rounding below 0
+counts = rng.multinomial(1000, probs / probs.sum())
+print("1,000 photons:", dict(zip(["D0", "D1", "absorbed"], counts.tolist())))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Each photon arrives as one click at one detector, never half a click. Yet the pattern of clicks depends on the glass plate in an arm the photon "didn't take", whichever one you imagine it took. The only consistent story is the arrows: each photon has an amplitude along <em>both</em> arms, and the two arrows meet at the second splitter.</p>
+
+<p>Now the strangest part. With φ = 0, D1 never clicks. Block one arm, and D1 starts clicking: a quarter of all photons land there. <strong>Taking away a path made an outcome possible.</strong> With only one arrow left, there's nothing for it to cancel against. Any way of finding out which arm the photon took does the same: as soon as the paths can be told apart, their arrows stop adding, and the interference is gone.</p>
+
+<h2 id="one-question">One question instead of two</h2>
+
+<p>So far we've set the phase by hand. What if a black box sets it for us? Here's the oldest quantum trick, found by David Deutsch in 1985 (the always-right version we use came in 1998, from Cleve, Ekert, Macchiavello and Mosca).</p>
+
+<p>A machine takes one bit, 0 or 1, and answers with one bit. There are four possible machines: always 0, always 1, copy the input, or flip it. You want to know one thing: <strong>does the machine give the same answer to both inputs?</strong> A classical computer has to ask twice, once for each input, and compare.</p>
+
+<p>The quantum version puts the machine on the middle step. It turns the machine's answer into a sign: the route through input x gets multiplied by −1 when the machine answers 1. If both answers agree, the two routes get the same sign, and they add up at outcome 0. If they differ, the routes have opposite signs, they cancel at 0, and add up at outcome 1. That's our phase knob at 0° or 180°, set by the machine itself. One run, one question, and the answer is certain. (A real machine can't just flip a sign. It needs a helper qubit, and the <strong>∑ Math</strong> drawer under Demo 5 shows how.)</p>
+
+<figure class="demo" id="deu">
+  <div class="demo-label">Demo 4 · Same answer twice? Ask once</div>
+  <canvas id="deu-cv" aria-label="The two routes' arrows for each outcome, set by the hidden machine's answers, and which outcome the single run gives."></canvas>
+  <div class="btns"><span class="lbl">machine</span><button type="button" class="chip" data-f="00">always 0</button><button type="button" class="chip" data-f="11">always 1</button><button type="button" class="chip" data-f="01">copy</button><button type="button" class="chip" data-f="10">flip</button></div>
+  <div class="btns"><button type="button" id="deu-hide">hide a random machine</button><button type="button" class="primary" id="deu-run">ask once</button><button type="button" id="deu-show">reveal</button></div>
+  <div class="readout" id="deu-out" aria-live="polite"></div>
+  <figcaption>Press <strong>hide a random machine</strong>, then <strong>ask once</strong>: the outcome tells you whether its two answers agree, without knowing either answer. Press <strong>reveal</strong> to check.</figcaption>
+  <details class="panel" data-math="deu">
+    <summary>∑ Math</summary>
+    <p>The machine is a phase on each route: \((-1)^{f(x)}\) on the route through \(x\). After the second H:</p>
+    $$a_0 = \frac{(-1)^{f(0)} + (-1)^{f(1)}}{2} \qquad a_1 = \frac{(-1)^{f(0)} - (-1)^{f(1)}}{2}$$
+    <p>If \(f(0) = f(1)\), then \(a_1 = 0\): the outcome is always 0. If they differ, \(a_0 = 0\): always 1. Right now:</p>
+    <div class="texlive" id="deu-tex"></div>
+  </details>
+  <details class="panel py" data-py="deu">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+machines = {"always 0": (0, 0), "always 1": (1, 1), "copy": (0, 1), "flip": (1, 0)}
+
+for name, f in machines.items():
+    oracle = np.diag([(-1) ** f[0], (-1) ** f[1]])   # the machine, as signs on the routes
+    a = H @ oracle @ H @ np.array([1, 0])
+    same = "same answers" if f[0] == f[1] else "different answers"
+    print(f"{name:9s} f(0),f(1) = {f}   P(0) = {a[0] ** 2:.0f}, P(1) = {a[1] ** 2:.0f}   -> {same}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<h2 id="playground">Playground: race the photon</h2>
+
+<p>Watching it is one thing. Let's play it. The page below hides a machine, and you race the photon to the answer: same or different? On the left you ask the machine the classical way, one input at a time. On the right a single photon goes through the interferometer, with the machine's two answers set as signs on the two arms. Textbooks call a machine with the same answer twice <strong>constant</strong>, and one with different answers <strong>balanced</strong>.</p>
+
+<figure class="demo wide" id="guess">
+  <div class="demo-label">Demo 5 · Guess the hidden machine</div>
+  <canvas id="guess-cv" aria-label="Left: the hidden machine, with its two answers shown as question marks until you ask for them, and how many questions you have asked. Right: a small interferometer whose two arms carry the machine's signs, and two detectors, D0 for same answers and D1 for different answers."></canvas>
+  <div class="btns"><span class="lbl">🧮 you</span><button type="button" id="guess-a0">ask f(0)</button><button type="button" id="guess-a1">ask f(1)</button><button type="button" id="guess-same">say same</button><button type="button" id="guess-diff">say different</button></div>
+  <div class="btns"><span class="lbl">⚛️ photon</span><button type="button" class="primary" id="guess-fire">fire 1 photon</button></div>
+  <div class="btns"><button type="button" id="guess-new">new secret</button><button type="button" id="guess-reset">reset score</button></div>
+  <div class="readout" id="guess-out" aria-live="polite"></div>
+  <figcaption>Ask as few questions as you dare, then say <strong>same</strong> or <strong>different</strong>. Then press <strong>fire 1 photon</strong>: it gets exactly one question. When it lands, the machine is revealed. Play a few rounds and compare the scores.</figcaption>
+  <details class="panel" data-math="guess">
+    <summary>∑ Math</summary>
+    <p>A real quantum machine can't just "multiply a route by −1"; it has to be reversible. The standard way writes the answer into a second qubit: \(|x\rangle|y\rangle \mapsto |x\rangle|y \oplus f(x)\rangle\). Start that second qubit in \(|{-}\rangle = (|0\rangle - |1\rangle)/\sqrt{2}\). Adding \(f(x)\) to it either leaves it alone or swaps its two parts, which is the same as multiplying it by \(-1\):</p>
+    $$|x\rangle|{-}\rangle \mapsto (-1)^{f(x)}\,|x\rangle|{-}\rangle$$
+    <p>The second qubit comes out unchanged, and the sign lands on the route through \(x\). This is called <strong>phase kickback</strong>. So the two arms carry \((-1)^{f(0)}\) and \((-1)^{f(1)}\), and after the second splitter:</p>
+    $$a_0 = \frac{(-1)^{f(0)} + (-1)^{f(1)}}{2} \qquad a_1 = \frac{(-1)^{f(0)} - (-1)^{f(1)}}{2}$$
+    <p>Only the <em>relative</em> sign matters. If the two signs agree, the arrows add at D0 and cancel at D1. If they disagree, it's the other way round. A sign shared by both arms, like the \(-1\) from "always 1", is a global phase: it flips both arrows and changes no chance. That's why one photon can tell "same" from "different" but can't tell "always 0" from "always 1". This round:</p>
+    <div class="texlive" id="guess-tex"></div>
+  </details>
+  <details class="panel py" data-py="guess">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+I = np.eye(2)
+
+def machine(f):
+    """The reversible machine on two qubits: |x, y> -> |x, y xor f(x)>."""
+    U = np.zeros((4, 4))
+    for x in (0, 1):
+        for y in (0, 1):
+            U[2 * x + (y ^ f[x]), 2 * x + y] = 1
+    return U
+
+machines = {"always 0": (0, 0), "always 1": (1, 1), "copy": (0, 1), "flip": (1, 0)}
+
+for name, f in machines.items():
+    psi = np.kron([1, 0], [0, 1])          # |0>|1>
+    psi = np.kron(H, H) @ psi              # |+>|->: both routes, second qubit ready for kickback
+    psi = machine(f) @ psi                 # ONE call to the machine
+    psi = np.kron(H, I) @ psi              # recombine the routes
+    p_same = psi[0] ** 2 + psi[1] ** 2     # first qubit reads 0 -> D0
+    verdict = "same (constant)" if p_same > 0.5 else "different (balanced)"
+    print(f"{name:9s} f = {f}   P(D0) = {p_same:.0f}   -> {verdict}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>To be <em>sure</em>, the classical side always needs both questions. Stop after one and you're flipping a coin: half the time the other answer surprises you. The photon never needs more than one, and it's never wrong.</p>
+
+<p>Saving one question out of two isn't going to change the world. But the pattern is the template for everything that follows: <strong>encode the question in phases, then let the wrong answers cancel</strong>. Grover's search, which finds one key among N in about √N steps, is exactly that: a little interference, repeated until the right key is the only outcome left standing (<a href="../grover.search/">here's how</a>). Shor's factoring algorithm does it with many phases at once.</p>
+
+<h2 id="from-here">From here to real quantum computers</h2>
+
+<p>A qubit in a quantum computer is not a photon on a table, but it follows the same rules. Gates like H split amplitude over routes, phases rotate the arrows, and measurement adds the arrows and squares. What makes the arrows add, instead of chances, is that the routes stay <strong>indistinguishable</strong>: nothing in the world records which one was taken.</p>
+
+<p>That's also the hard part of building one. Any stray atom or photon that bumps into the qubit can record a bit of "which route", and the interference fades. Engineers call it <strong>decoherence</strong>, and fighting it is most of the work. And with more than one qubit, the routes multiply, and something new appears: qubits whose arrows can't be described one qubit at a time. That's <a href="../qubit.entangle/">entanglement</a>, and it's next.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>formula</th><th>in words</th></tr></thead>
+  <tbody>
+    <tr><td>coin flip</td><td>\(C\,C = C\)</td><td>randomness never undoes itself</td></tr>
+    <tr><td>quantum flip</td><td>\(H\,H = I\)</td><td>two H's do nothing at all</td></tr>
+    <tr><td>a route</td><td>product of its factors</td><td>multiply along the way</td></tr>
+    <tr><td>an outcome</td><td>\(a = \sum_{\text{routes}} a_{\text{route}}\)</td><td>add the arrows of every route that ends there</td></tr>
+    <tr><td>chance</td><td>\(P = |a|^2\)</td><td>square the length of the sum</td></tr>
+    <tr><td>phase</td><td>\(a \mapsto e^{i\varphi} a\)</td><td>turns an arrow, keeps its length</td></tr>
+    <tr><td>interferometer</td><td>\(P(D0) = \cos^2(\varphi/2)\)</td><td>the plate moves clicks between detectors</td></tr>
+    <tr><td>one question</td><td>\(a_1 = 0 \iff f(0) = f(1)\)</td><td>a phase set by the machine picks the outcome</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A coin carries chances, and chances only add, so randomness piles up. A qubit carries amplitudes, arrows that can point any way. Every route to an outcome adds its arrow, and the chance is the squared length of the total. When the arrows point the same way they reinforce, and when they point opposite ways they cancel, and that outcome never happens. A phase turns the arrows and decides which outcomes cancel. That's interference, and it's what a quantum computer actually computes with.</p>
+
+<p><strong>Go back to the interferometer, set φ to 180°, and before you press stream, say which detector will stay dark.</strong></p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li>Richard Feynman, <em>QED: The Strange Theory of Light and Matter</em> (1985), the first two chapters: the arrows of this article, explained by the person who made them famous.</li>
+  <li>David Deutsch, <em>Quantum theory, the Church-Turing principle and the universal quantum computer</em> (1985), for the one-question trick.</li>
+  <li>Nielsen and Chuang, <em>Quantum Computation and Quantum Information</em>, section 1.4, for Deutsch's algorithm and why interference is where quantum speedups come from.</li>
+</ul>
+
+<p>Next time someone calls a qubit a spinning coin, ask them to flip it twice. 🌊✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas; the optics bench is drawn in 3D with a small hand-written camera, no WebGL. Every demo computes the amplitudes exactly, and each photon's click is drawn at random with exactly those chances. The 🐍 drawers run real NumPy in your browser with Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time></div>
+  <span><a href="/to.read/w/shor.clocks/">Shor&#39;s algorithm: clocks that find a rhythm</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/grover.search/">Grover&#39;s search, one bar at a time</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-06" itemprop="datePublished">2026-12-06</time></div>
+  <span><a href="/to.read/w/qubit.entangle/">Entanglement and circuits: the state that won&#39;t fit in memory</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-04" itemprop="datePublished">2026-12-04</time></div>
+  <span><a href="/to.read/w/qubit.arrow/">A qubit is an arrow</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#arrows-that-cancel">Arrows that add, arrows that cancel</a></li><li><a href="#two-flips">Flip twice: a coin can&#39;t undo itself</a></li><li><a href="#sum-over-paths">Every path is an arrow: the sum over paths</a></li><li><a href="#the-bench">The physical picture: an interferometer</a></li><li><a href="#one-question">One question instead of two</a></li><li><a href="#playground">Playground: race the photon</a></li><li><a href="#from-here">From here to real quantum computers</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Interference: why quantum isn&#39;t just a fancy coin</a></div>
+      <nav class="toc-nav"><ul><li><a href="#arrows-that-cancel">Arrows that add, arrows that cancel</a></li><li><a href="#two-flips">Flip twice: a coin can&#39;t undo itself</a></li><li><a href="#sum-over-paths">Every path is an arrow: the sum over paths</a></li><li><a href="#the-bench">The physical picture: an interferometer</a></li><li><a href="#one-question">One question instead of two</a></li><li><a href="#playground">Playground: race the photon</a></li><li><a href="#from-here">From here to real quantum computers</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.interference%2F&amp;text=Interference%3A&#43;why&#43;quantum&#43;isn%27t&#43;just&#43;a&#43;fancy&#43;coin" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.interference%2F&amp;t=Interference%3A&#43;why&#43;quantum&#43;isn%27t&#43;just&#43;a&#43;fancy&#43;coin" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.interference%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Interference%3A&#43;why&#43;quantum&#43;isn%27t&#43;just&#43;a&#43;fancy&#43;coin&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.interference%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/qubit.interference/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

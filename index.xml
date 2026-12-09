@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Oliver Nguyen</title>
+    <link>https://olivernguyen.io/to.read/</link>
+    <description>A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</description>
+    <language>en-us</language><lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://olivernguyen.io/to.read/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Looking back across layers: attention residuals</title>
+      <link>https://olivernguyen.io/to.read/w/attention.residuals/</link>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/attention.residuals/</guid>
+      <description>&lt;p&gt;The residual stream adds every layer&amp;#39;s output with weight 1, so deep layers become a whisper in a growing crowd. Attention Residuals give each layer a query and let it pick which earlier layers to read. Measure the dilution on a 16-layer model trained on tiny.gpt&amp;#39;s names, drag a layer&amp;#39;s query yourself, retrain both in your browser, then meet Block AttnRes, Hyper-Connections, mHC and value residuals.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/attention.residuals/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>A memory that doesn&#39;t grow: linear attention</title>
+      <link>https://olivernguyen.io/to.read/w/linear.attention/</link>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/linear.attention/</guid>
+      <description>&lt;p&gt;Drop the softmax and attention becomes a running sum: one small grid of numbers instead of a KV cache that grows with every token. Play the memory game to watch the plain sum smear, the delta rule overwrite and a gate forget, then see how Qwen3-Next and Kimi Linear keep one full-attention layer in four.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/linear.attention/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Reading only what matters: sparse attention</title>
+      <link>https://olivernguyen.io/to.read/w/sparse.attention/</link>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/sparse.attention/</guid>
+      <description>&lt;p&gt;Most of an attention row is almost zero, so why read all of it? Drag k and watch how much attention survives, watch a cheap lightning indexer hunt for a needle in 1,024 tokens, pick blocks instead of tokens like NSA and MoBA, and measure top-k attention on a real pretrained tiny GPT.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/sparse.attention/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Where attention goes to rest: sinks and gates</title>
+      <link>https://olivernguyen.io/to.read/w/attention.sinks/</link>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/attention.sinks/</guid>
+      <description>&lt;p&gt;Why attention heads stare at the first token, and what breaks when a sliding window drops it. Run the real frog-namer from Train a tiny GPT with a window, watch its names fall apart without the 🐸 and recover when the first token stays (StreamingLLM&amp;#39;s trick), then try the two fixes real models use: a sink logit per head and an output gate, retrained and measured in your browser.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/attention.sinks/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Why long context costs so much</title>
+      <link>https://olivernguyen.io/to.read/w/long.context/</link>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/long.context/</guid>
+      <description>&lt;p&gt;Drag the context length and watch attention&amp;#39;s score grid grow as n², type text and watch the KV cache grow one row per token, then see the cache outgrow Llama 3.1 8B&amp;#39;s own weights. Then the fixes: grouped-query attention, sliding windows and FlashAttention&amp;#39;s tiles.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/long.context/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Two heads learn to copy</title>
+      <link>https://olivernguyen.io/to.read/w/induction.heads/</link>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/induction.heads/</guid>
+      <description>&lt;p&gt;Train a tiny two-layer transformer in your browser and watch it suddenly learn to copy: the loss sits flat, then drops off a cliff as two attention heads form at the same moment. Scrub the training run, see where the induction head gets its keys, knock out a head and watch copying break. Every demo shows its numbers, its math and runnable Python.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/induction.heads/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Learning to reason from ✓ and ✗</title>
+      <link>https://olivernguyen.io/to.read/w/reasoning.rl/</link>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/reasoning.rl/</guid>
+      <description>&lt;p&gt;How DeepSeek-R1 and o1 learn to reason from nothing but a checker&amp;#39;s ✓ and ✗. Sample eight answers, grade them on a curve, nudge the model, and see why one number, how much the group disagrees, decides every update. Then train a field of 200 problems and watch RL make the model sure of what it already knew, not teach it what it never tried.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/reasoning.rl/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Build attention, step by step</title>
+      <link>https://olivernguyen.io/to.read/w/attention.workshop/</link>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/attention.workshop/</guid>
+      <description>&lt;p&gt;A hands-on workshop: write attention yourself in Python in the browser (scores, a softmax that never overflows, the causal mask, values, heads), then plug it into a real pretrained GPT and watch it name frogs, or break it by taking the mask away.&lt;/p&gt;&lt;p&gt;This is an interactive workshop: &lt;a href=&#34;https://olivernguyen.io/to.read/w/attention.workshop/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Shor&#39;s algorithm: clocks that find a rhythm</title>
+      <link>https://olivernguyen.io/to.read/w/shor.clocks/</link>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/shor.clocks/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Attention, one token at a time</title>
+      <link>https://olivernguyen.io/to.read/w/attention/</link>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/attention/</guid>
+      <description>&lt;p&gt;Queries and keys as arrows you can drag, softmax as a spotlight, and three tiny matrices you set by hand until a head does what you want. An interactive, from-scratch explanation of attention: dot products, softmax, the √d, the causal mask, multi-head and positions (RoPE). Every demo shows its numbers, its math and runnable Python.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/attention/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Shortening a JSON log line without breaking it</title>
+      <link>https://olivernguyen.io/to.read/w/json.shorten/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/json.shorten/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Grover&#39;s search, one bar at a time</title>
+      <link>https://olivernguyen.io/to.read/w/grover.search/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/grover.search/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Entanglement and circuits: the state that won&#39;t fit in memory</title>
+      <link>https://olivernguyen.io/to.read/w/qubit.entangle/</link>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/qubit.entangle/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>It learned to say no</title>
+      <link>https://olivernguyen.io/to.read/w/dots.boxes/</link>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/dots.boxes/</guid>
+      <description>&lt;p&gt;Solve dots and boxes exactly, then watch a model learn it from nothing by playing itself, until it discovers the sacrifice that beats every greedy player.&lt;/p&gt;&lt;p&gt;This is an interactive article: &lt;a href=&#34;https://olivernguyen.io/to.read/w/dots.boxes/&#34;&gt;open it on the site&lt;/a&gt; to play with it.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Interference: why quantum isn&#39;t just a fancy coin</title>
+      <link>https://olivernguyen.io/to.read/w/qubit.interference/</link>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://olivernguyen.io/to.read/w/qubit.interference/</guid>
+      <description></description>
+    </item>
+  </channel>
+</rss>

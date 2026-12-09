@@ -1,0 +1,24 @@
+.ia #two-cv, .ia #pair-cv { box-shadow: inset 0 0 0 1px var(--line); cursor: grab; }
+.ia #two-cv:focus-visible, .ia #pair-cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .cb-svg { margin: 0.4rem 0 0.6rem; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+.ia .cb-svg svg { display: block; width: 100%; height: auto; touch-action: none; }
+.ia .cb-svg .cell { cursor: pointer; }
+.ia .cb-svg .cell:hover { fill: rgba(204, 42, 65, 0.06); }
+.ia .cb-pal button.gate { min-width: 2.6rem; touch-action: none; cursor: grab; }
+.cb-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%); font: 600 15px 'JetBrains Mono', monospace; padding: 0.3rem 0.6rem; border: 1.5px solid #22272a; border-radius: 6px; background: #f8f7f5; color: #cc2a41; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+.ia #cb-bars { margin-top: 0.4rem; }
+.ia .chsh-grid { margin: 0.5rem 0; overflow-x: auto; }
+.ia .chsh-grid table { border-collapse: collapse; font: 12px var(--mono); width: 100%; }
+.ia .chsh-grid th, .ia .chsh-grid td { border: 1px solid var(--line); padding: 0.3rem 0.35rem; text-align: center; }
+.ia .chsh-grid th { color: var(--muted); font-weight: 500; }
+.ia .chsh-grid td { cursor: pointer; }
+.ia .chsh-grid td.best { background: rgba(86, 124, 119, 0.14); }
+.ia .chsh-grid td.cur { outline: 2px solid var(--fg); outline-offset: -2px; font-weight: 700; }
+.ia .chsh-grid td:hover { background: rgba(204, 42, 65, 0.08); }
+/* on phones the 8-column circuit would shrink its cells below a finger: keep them ~42px and scroll sideways */
+@media (max-width: 520px) {
+  .ia #cb-svg { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ia #cb-svg svg { min-width: 440px; touch-action: pan-x pan-y; }
+}
+.ia .cb-svg .cell:focus { outline: none; }
+.ia .cb-svg .cell:focus-visible { stroke: var(--red); stroke-width: 2; }

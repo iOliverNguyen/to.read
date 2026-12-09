@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A qubit is an arrow | Oliver Nguyen</title>
+  <meta name="description" content="A qubit isn&#39;t &#34;0 and 1 at the same time&#34;. It&#39;s an arrow. An interactive, from-scratch explanation of one qubit: amplitudes as an arrow you can drag, measurement as squared shadows, gates as mirrors …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/qubit.arrow/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="A qubit is an arrow">
+  <meta property="og:description" content="A qubit isn&#39;t &#34;0 and 1 at the same time&#34;. It&#39;s an arrow. An interactive, from-scratch explanation of one qubit: amplitudes as an arrow you can drag, measurement as squared shadows, gates as mirrors …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/qubit.arrow/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base_hu_8dfc81a90ec54c2b.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A qubit is an arrow">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-04T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-04T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base_hu_8dfc81a90ec54c2b.png">
+  <meta name="twitter:title" content="A qubit is an arrow">
+  <meta name="twitter:description" content="A qubit isn&#39;t &#34;0 and 1 at the same time&#34;. It&#39;s an arrow. An interactive, from-scratch explanation of one qubit: amplitudes as an arrow you can drag, measurement as squared shadows, gates as mirrors …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-04T00:00:00Z","datePublished":"2026-12-04T00:00:00Z","description":"A qubit isn\u0026#39;t \u0026#34;0 and 1 at the same time\u0026#34;. It\u0026#39;s an arrow. An interactive, from-scratch explanation of one qubit: amplitudes as an arrow you can drag, measurement as squared shadows, gates as mirrors …","headline":"A qubit is an arrow","image":"https://olivernguyen.io/to.read/og/base_hu_8dfc81a90ec54c2b.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/qubit.arrow/","url":"https://olivernguyen.io/to.read/w/qubit.arrow/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="bloch.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        A qubit is an arrow 🏹
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-04" itemprop="datePublished">2026-12-04</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/quantum/" rel="tag">quantum</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a qubit is "0 and 1 at the same time", nodded along, and come away knowing exactly as much as before? Same. A light switch can't be on and off at once, and saying a qubit can is a riddle, not an explanation.</p>
+<p class="hook">Here's a better picture, and it's the one physicists actually use: <strong>a qubit is an arrow</strong>. Let's drag it, measure it, flip it with mirrors, and finally spin it on a sphere. By the end you'll know what a qubit holds, what you can get out of it, and why the gap between those two is the whole game.</p>
+
+<p class="small">Every figure is live. Under each demo there are drawers: <strong>∑ Math</strong> shows the exact formulas with the demo's current values plugged in, and <strong>🐍 Python</strong> runs real NumPy on the demo's state, in your browser. The main text makes sense with every drawer closed.</p>
+
+<hr>
+
+<h2 id="one-arrow-two-shadows">One arrow, two shadows</h2>
+
+<figure class="demo bigpic">
+<svg data-phone="off" viewBox="0 0 640 250" role="img" aria-label="A unit arrow at angle phi from the |0⟩ axis. Its shadow on the |0⟩ axis is cos phi and on the |1⟩ axis is sin phi. The squares of the shadows are the chances of measuring 0 and 1: 75% and 25% at 30 degrees.">
+  <defs><marker id="qa-ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <path d="M240,210 A150,150 0 0 0 90,60" fill="none" stroke="#d8d2cc" stroke-width="1.2"/>
+    <line x1="90" y1="210" x2="262" y2="210" stroke="#6b6b6b" stroke-width="1.2"/>
+    <line x1="90" y1="210" x2="90" y2="40" stroke="#6b6b6b" stroke-width="1.2"/>
+    <text x="270" y="214">|0⟩</text>
+    <text x="78" y="30">|1⟩</text>
+    <line x1="219.9" y1="135" x2="219.9" y2="210" stroke="#22272a" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="219.9" y1="135" x2="90" y2="135" stroke="#22272a" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="90" y1="210" x2="219.9" y2="210" stroke="#cc2a41" stroke-width="5" opacity="0.45"/>
+    <line x1="90" y1="210" x2="90" y2="135" stroke="#cc2a41" stroke-width="5" opacity="0.45"/>
+    <line x1="90" y1="210" x2="212.6" y2="139.2" stroke="#cc2a41" stroke-width="2.2" marker-end="url(#qa-ah)"/>
+    <path d="M124,210 A34,34 0 0 0 119.4,193" fill="none" stroke="#22272a" stroke-width="1"/>
+    <text x="128" y="203" font-size="12">φ</text>
+    <text x="118" y="236" font-size="12">a₀ = cos φ</text>
+    <text x="14" y="176" font-size="12">a₁ =</text>
+    <text x="14" y="192" font-size="12">sin φ</text>
+
+    <text x="350" y="62" font-weight="600">measure: square each shadow</text>
+    <text x="350" y="104" font-size="12">0</text>
+    <rect x="368" y="90" width="180" height="20" fill="#22272a" opacity="0.72"/>
+    <text x="556" y="105" font-size="12">cos²φ</text>
+    <text x="350" y="144" font-size="12">1</text>
+    <rect x="368" y="130" width="60" height="20" fill="#22272a" opacity="0.72"/>
+    <text x="436" y="145" font-size="12">sin²φ</text>
+    <text x="350" y="190" fill="#6b6b6b" font-size="12">at φ = 30°: 75% and 25%</text>
+    <text x="350" y="210" fill="#6b6b6b" font-size="12">the squares always add up to 1</text>
+  </g>
+</svg>
+<svg viewBox="0 0 320 425" data-phone="only" role="img" aria-label="A unit arrow at angle phi from the |0⟩ axis. Its shadow on the |0⟩ axis is cos phi and on the |1⟩ axis is sin phi. The squares of the shadows are the chances of measuring 0 and 1: 75% and 25% at 30 degrees.">
+  <defs><marker id="qa-ah-n" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <path d="M240,210 A150,150 0 0 0 90,60" fill="none" stroke="#d8d2cc" stroke-width="1.2"/>
+    <line x1="90" y1="210" x2="262" y2="210" stroke="#6b6b6b" stroke-width="1.2"/>
+    <line x1="90" y1="210" x2="90" y2="40" stroke="#6b6b6b" stroke-width="1.2"/>
+    <text x="270" y="214">|0⟩</text>
+    <text x="78" y="30">|1⟩</text>
+    <line x1="219.9" y1="135" x2="219.9" y2="210" stroke="#22272a" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="219.9" y1="135" x2="90" y2="135" stroke="#22272a" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="90" y1="210" x2="219.9" y2="210" stroke="#cc2a41" stroke-width="5" opacity="0.45"/>
+    <line x1="90" y1="210" x2="90" y2="135" stroke="#cc2a41" stroke-width="5" opacity="0.45"/>
+    <line x1="90" y1="210" x2="212.6" y2="139.2" stroke="#cc2a41" stroke-width="2.2" marker-end="url(#qa-ah-n)"/>
+    <path d="M124,210 A34,34 0 0 0 119.4,193" fill="none" stroke="#22272a" stroke-width="1"/>
+    <text x="128" y="203" font-size="12">φ</text>
+    <text x="118" y="236" font-size="12">a₀ = cos φ</text>
+    <text x="14" y="176" font-size="12">a₁ =</text>
+    <text x="14" y="192" font-size="12">sin φ</text>
+    <g transform="translate(-336,200)">
+      <text x="350" y="62" font-weight="600">measure: square each shadow</text>
+      <text x="350" y="104" font-size="12">0</text>
+      <rect x="368" y="90" width="180" height="20" fill="#22272a" opacity="0.72"/>
+      <text x="556" y="105" font-size="12">cos²φ</text>
+      <text x="350" y="144" font-size="12">1</text>
+      <rect x="368" y="130" width="60" height="20" fill="#22272a" opacity="0.72"/>
+      <text x="436" y="145" font-size="12">sin²φ</text>
+      <text x="350" y="190" fill="#6b6b6b" font-size="12">at φ = 30°: 75% and 25%</text>
+      <text x="350" y="210" fill="#6b6b6b" font-size="12">the squares always add up to 1</text>
+    </g>
+  </g>
+</svg>
+</figure>
+
+<p>That's one qubit. The arrow has length 1. Its shadow on the <strong>|0⟩</strong> axis and its shadow on the <strong>|1⟩</strong> axis are two numbers called <strong>amplitudes</strong>. When you measure, you get 0 or 1, and the chance of each is the square of its shadow. The arrow is what the qubit holds; one 0-or-1 is all you get to see.</p>
+
+<h2 id="a-photon">A photon is a qubit you already know</h2>
+
+<p>Let's use something real as our running example: a single photon of light, and its <strong>polarization</strong>, the direction its electric field wiggles. Call horizontal <strong>|0⟩</strong> and vertical <strong>|1⟩</strong>. A photon polarized at any other angle φ is a mix of the two, with amplitudes cos φ and sin φ.</p>
+
+<p>The strange brackets, <code>|0⟩</code>, are just names for the two axes (physicists call them "kets"). Nothing more mysterious than that.</p>
+
+<figure class="demo" id="arrow">
+  <div class="demo-label">Demo 1 · Drag the arrow</div>
+  <div class="grid-plane">
+    <canvas id="arrow-cv" aria-label="A circle with the |0⟩ axis to the right and the |1⟩ axis up. The red arrow is the qubit; its shadows on the two axes are the amplitudes. Drag the arrow, or use the arrow keys to turn it."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">set</span><button type="button" class="chip" data-a="0">|0⟩</button><button type="button" class="chip" data-a="90">|1⟩</button><button type="button" class="chip" data-a="45">45°</button><button type="button" class="chip" data-a="30">30°</button></div>
+      <div class="readout" id="arrow-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Drag the arrow around the circle. Watch the two shadows (the thick red or teal lines) and the chances under them. Can you find an angle where 1 is three times as likely as 0?</figcaption>
+  <details class="panel" data-math="arrow">
+    <summary>∑ Math</summary>
+    <p>A qubit with real amplitudes is \(|\psi\rangle = a_0|0\rangle + a_1|1\rangle\), with \(a_0 = \cos\varphi\) and \(a_1 = \sin\varphi\). The chances of the two outcomes are the squares, and they add up to 1 because \(\cos^2\varphi + \sin^2\varphi = 1\):</p>
+    $$P(0) = a_0^2 = \cos^2\varphi \qquad P(1) = a_1^2 = \sin^2\varphi$$
+    <p>Right now:</p>
+    <div class="texlive" id="arrow-tex"></div>
+  </details>
+  <details class="panel py" data-py="arrow">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: phi, the arrow's angle in degrees
+a = np.array([np.cos(np.radians(phi)), np.sin(np.radians(phi))])   # the two shadows
+print("amplitudes:", np.round(a, 4))
+print("chances:   ", np.round(a**2, 4), " sum:", np.sum(a**2))
+
+# Malus's law: a polarizer passes cos^2 of the light at angle phi
+export = {"phi": phi}    # try a value: where is P(1) three times P(0)?
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>At 0° the photon is horizontal and always comes out 0. At 90° it always comes out 1. Everywhere in between, the outcome is random, and the angle sets the odds. This is "0 and 1 at the same time" said properly: <strong>one arrow, pointing somewhere between two answers</strong>.</p>
+
+<p>For light this rule is old news: it's <em>Malus's law</em> from 1809, which says a polarizing filter passes cos²φ of the light. The quantum part is that it still holds when you send photons one at a time. Each single photon either passes or doesn't, with chance cos²φ.</p>
+
+<h2 id="measuring">Measuring: the arrow snaps</h2>
+
+<p>Here's the catch. Measuring a qubit gives you one bit, 0 or 1, and then the arrow is gone: it <strong>snaps</strong> onto the axis you got. Measure it again and you get the same answer every time. The angle it used to have is lost.</p>
+
+<p>So how could anyone ever know the angle? Only by preparing many photons the same way and measuring each one. One shot tells you almost nothing. A thousand shots tell you the odds, and the odds tell you the angle.</p>
+
+<figure class="demo" id="meas">
+  <div class="demo-label">Demo 2 · A thousand photons</div>
+  <div class="grid-plane">
+    <canvas id="meas-cv" aria-label="The qubit arrow on its circle. Drag it to prepare a new state. After a single measurement it snaps onto the axis that came out."></canvas>
+    <div class="controls">
+      <div class="btns"><button type="button" id="meas-one">measure once</button><button type="button" id="meas-again">prepare again</button></div>
+      <div class="btns"><button type="button" id="meas-10">×10</button><button type="button" class="primary" id="meas-1000">×1,000</button><button type="button" id="meas-clear">clear</button></div>
+      <div class="readout" id="meas-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <canvas id="meas-chart" aria-label="Left: how many shots came out 0 and 1. Right: the fraction of 0s after each shot, with a dashed line at the true chance."></canvas>
+  <figcaption>Press <strong>measure once</strong> and watch the arrow snap; press it again and nothing changes. Then press <strong>×1,000</strong>: every shot uses a freshly prepared photon. Watch the jagged line settle onto the dashed one. Drag the arrow to try another angle.</figcaption>
+  <details class="panel" data-math="meas">
+    <summary>∑ Math</summary>
+    <p>Each fresh shot gives 0 with chance \(p = \cos^2\varphi\). After \(n\) shots, the fraction of 0s, \(\hat p\), wobbles around \(p\) by about</p>
+    $$\sigma = \sqrt{\frac{p(1-p)}{n}}$$
+    <p>so it takes four times as many shots to halve the wobble. Right now:</p>
+    <div class="texlive" id="meas-tex"></div>
+  </details>
+  <details class="panel py" data-py="meas">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: phi (degrees)
+p = np.cos(np.radians(phi)) ** 2          # chance of 0
+rng = np.random.default_rng()
+for n in [10, 100, 1000, 10000, 100000]:
+    shots = rng.random(n) < p              # True means "came out 0"
+    print(f"n = {n:>6}: fraction of 0s {shots.mean():.4f}   (true {p:.4f}, wobble about {np.sqrt(p * (1 - p) / n):.4f})")
+
+# read the angle back from the odds: this is how you learn a qubit
+est = np.degrees(np.arccos(np.sqrt(shots.mean())))           # always lands in 0 to 90 degrees
+folded = np.degrees(np.arccos(abs(np.cos(np.radians(phi)))))  # the true angle, folded the same way
+print(f"angle estimated from 100,000 shots: {est:.2f} degrees (true {phi:.2f}, folded into 0 to 90: {folded:.2f})")
+print(f"the odds can't tell {phi:g} from {-phi:g} or {180 - phi:g}: squaring hides the sign of each shadow")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>After ten shots the fraction can be anywhere. After a thousand it usually sits within two or three percent of cos²φ. That's the deal with qubits: <strong>the arrow is real, but you only ever see it through dice</strong>. And there's no shortcut. You can't copy one unknown photon a thousand times and measure the copies; a theorem from 1982 (the <em>no-cloning theorem</em>) says no machine can do that.</p>
+
+<p>So if a qubit hides its arrow, what's the point? The point is that you can <strong>move</strong> the arrow before you measure. That's what a quantum computer does.</p>
+
+<h2 id="gates">Gates are mirrors and turns</h2>
+
+<p>An operation on a qubit is called a <strong>gate</strong>, and for our arrow, a gate is a move that keeps it on the circle. There are two kinds of such moves: turns and mirrors. The famous gates are all mirrors:</p>
+
+<ul>
+  <li><strong>X</strong> swaps the two amplitudes: a mirror along the 45° line. It turns |0⟩ into |1⟩, the quantum NOT.</li>
+  <li><strong>Z</strong> flips the sign of the |1⟩ amplitude: a mirror along the |0⟩ axis.</li>
+  <li><strong>H</strong>, the Hadamard gate, is a mirror along the 22.5° line. It turns |0⟩ into the 45° arrow, an even mix.</li>
+</ul>
+
+<p>For photons, each of these mirrors is a single piece of plastic: a <em>half-wave plate</em>, turned to 45°, 0° or 22.5°, reflects the polarization exactly like this. A turn is a glass of sugar water, which slowly rotates the polarization of light passing through it.</p>
+
+<figure class="demo" id="gates">
+  <div class="demo-label">Demo 3 · Mirrors and turns</div>
+  <div class="grid-plane">
+    <canvas id="gates-cv" aria-label="The qubit arrow on its full circle, including negative amplitudes. The dashed line is the mirror of the last gate."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">mirrors</span><button type="button" id="g-x">X</button><button type="button" id="g-z">Z</button><button type="button" class="primary" id="g-h">H</button></div>
+      <div class="btns"><span class="lbl">turns</span><button type="button" id="g-l">↺ 15°</button><button type="button" id="g-r">↻ 15°</button><button type="button" id="g-reset">reset to |0⟩</button></div>
+      <div class="readout" id="gates-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Press <strong>H</strong>: the arrow flips across the dashed mirror to 45°. Press <strong>H</strong> again: it's back at |0⟩. Now try <strong>H</strong>, <strong>Z</strong>, <strong>H</strong>. Where does it end up?</figcaption>
+  <details class="panel" data-math="gates">
+    <summary>∑ Math</summary>
+    <p>Each gate is a 2 × 2 matrix acting on the amplitudes \((a_0, a_1)\). A mirror along the line at angle \(\alpha\) is \(\begin{bmatrix}\cos 2\alpha & \sin 2\alpha\\ \sin 2\alpha & -\cos 2\alpha\end{bmatrix}\), and the three famous gates are that matrix at \(\alpha = 45°, 0°, 22.5°\):</p>
+    $$X = \begin{bmatrix}0&1\\1&0\end{bmatrix} \quad Z = \begin{bmatrix}1&0\\0&-1\end{bmatrix} \quad H = \tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$$
+    <p>A turn by \(\beta\) is \(\begin{bmatrix}\cos\beta & -\sin\beta\\ \sin\beta & \cos\beta\end{bmatrix}\) (in the textbooks it's called \(R_y(2\beta)\)). Right now:</p>
+    <div class="texlive" id="gates-tex"></div>
+  </details>
+  <details class="panel py" data-py="gates">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: history, the gates you pressed, oldest first
+def turn(deg):
+    b = np.radians(deg)
+    return np.array([[np.cos(b), -np.sin(b)], [np.sin(b), np.cos(b)]])
+G = {"X": np.array([[0, 1], [1, 0]]), "Z": np.array([[1, 0], [0, -1]]),
+     "H": np.array([[1, 1], [1, -1]]) / np.sqrt(2), "+15": turn(15), "-15": turn(-15)}
+
+a = np.array([1.0, 0.0])                  # start at |0>
+for g in history:
+    a = G[g] @ a                          # each gate is one matrix
+print("gates:", " ".join(history) or "(none)")
+print("amplitudes:", np.round(a, 4) + 0.0, " chances:", np.round(a**2, 4) + 0.0)   # + 0.0 turns -0. into 0.
+
+# H, Z, H in one matrix: which gate is it?
+print(np.round(G["H"] @ G["Z"] @ G["H"], 4) + 0.0)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p><strong>H</strong>, <strong>Z</strong>, <strong>H</strong> lands on |1⟩, every time. Together, those three mirrors act exactly like an <strong>X</strong>. Gates compose, and a quantum program is just a long list of them.</p>
+
+<h2 id="negative">Why an amplitude can be negative</h2>
+
+<p>Look at what happened in the middle of that sequence. After <strong>H</strong>, the arrow pointed at 45°: the even mix (|0⟩ + |1⟩)/√2, which physicists call <strong>|+⟩</strong>. After <strong>Z</strong> it pointed at −45°: (|0⟩ − |1⟩)/√2, called <strong>|−⟩</strong>. One of its shadows is negative.</p>
+
+<p>Measured right away, |+⟩ and |−⟩ are identical: 50/50, because squaring hides the sign. But they are not the same arrow, and one more <strong>H</strong> shows it: |+⟩ goes to |0⟩ and |−⟩ goes to |1⟩. The sign was invisible to the measurement, and it decided the answer anyway.</p>
+
+<p>Don't take my word for it. Here are two sealed boxes of photons. One box sends out |+⟩, light polarized at 45°. The other sends out |−⟩, light at −45°. They're shuffled, and your only tool is a polarizing filter you can turn. A photon either passes it or is blocked. Can you tell which box is which?</p>
+
+<figure class="demo" id="hidden">
+  <div class="demo-label">Demo 4 · Two boxes, one hidden sign</div>
+  <div class="grid-plane">
+    <canvas id="hidden-cv" aria-label="The polarization circle with horizontal |0⟩ to the right and vertical |1⟩ up. The thick line is the filter's pass direction. The two boxes' arrows stay hidden until you guess. Drag on the circle or use the arrow keys to turn the filter."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">filter</span><button type="button" class="chip" data-hb="0">H/V</button><button type="button" class="chip" data-hb="45">diagonal</button></div>
+      <div class="sl"><span>angle β</span><input type="range" id="hid-b" min="0" max="179" step="1" value="0" aria-label="filter angle beta, in degrees from horizontal"><output id="hid-bv"></output></div>
+      <div class="btns"><button type="button" class="primary" id="hid-100">measure 100 from each box</button><button type="button" id="hid-clear">clear</button></div>
+      <div class="readout" id="hidden-out" aria-live="polite"></div>
+      <div class="btns"><span class="lbl">guess</span><button type="button" id="hid-ga">A is |+⟩</button><button type="button" id="hid-gb">B is |+⟩</button><button type="button" id="hid-new">new boxes</button></div>
+      <div class="readout" id="hidden-verdict" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Leave the filter at <strong>H/V</strong> and measure a few hundred photons from each box: you'll get about 50/50 from both, every time. Now press <strong>diagonal</strong> and measure again. Then make your guess, and the arrows appear.</figcaption>
+  <details class="panel" data-math="hidden">
+    <summary>∑ Math</summary>
+    <p>The two boxes hold amplitudes that differ only in one sign:</p>
+    $$|+\rangle = \tfrac{1}{\sqrt2}(1,\ 1) \qquad |-\rangle = \tfrac{1}{\sqrt2}(1,\ -1)$$
+    <p>A filter turned to \(\beta\) passes a photon with chance equal to the square of the arrow's shadow on the filter's direction \((\cos\beta, \sin\beta)\):</p>
+    $$P_\pm(\text{pass}) = \left(\frac{\cos\beta \pm \sin\beta}{\sqrt2}\right)^2 = \frac{1 \pm \sin 2\beta}{2}$$
+    <p>At \(\beta = 0°\) the \(\sin 2\beta\) term vanishes and both boxes give \(\tfrac12\): the sign is squared away. At \(\beta = 45°\) it is \(\pm 1\), so |+⟩ always passes and |−⟩ never does. Right now:</p>
+    <div class="texlive" id="hidden-tex"></div>
+  </details>
+  <details class="panel py" data-py="hidden">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: beta, the filter angle in degrees
+plus = np.array([1, 1]) / np.sqrt(2)      # light at +45 degrees
+minus = np.array([1, -1]) / np.sqrt(2)    # light at -45 degrees: one sign different
+rng = np.random.default_rng()
+
+def pass_rate(state, b, n=10000):
+    f = np.array([np.cos(np.radians(b)), np.sin(np.radians(b))])   # the filter's direction
+    p = (f @ state) ** 2                                             # shadow, squared
+    return p, (rng.random(n) < p).mean()                             # true chance, and n photons
+
+for b in [0, 45, beta]:
+    (pp, sp), (pm, sm) = pass_rate(plus, b), pass_rate(minus, b)
+    print(f"filter at {b:5.1f} deg:  |+> passes {sp:.3f} (true {pp:.3f})   |-> passes {sm:.3f} (true {pm:.3f})")
+
+# the H/V filter only sees the squares, and squares can't tell the signs apart
+print("squared amplitudes:", plus ** 2, minus ** 2)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>At H/V the two boxes are twins, no matter how many photons you spend. Turn the filter to 45° and they become opposites: one box passes everything, the other nothing. The information was always there, in the sign; a measurement in the wrong direction just squares it away. Turning the filter is the same as doing an <strong>H</strong> before measuring, which is what the mirrors did above.</p>
+
+<p>That's the single most important idea in quantum computing, and it's why amplitudes are not probabilities. Probabilities are never negative and can only pile up. Amplitudes can <strong>cancel</strong>. The <a href="../qubit.interference/">next article</a> is all about that.</p>
+
+<h2 id="phase">Phase: the arrow needs a third direction</h2>
+
+<p>Our circle is still missing something. Light can be polarized in a way no angle on the circle describes: <strong>circularly</strong>, with the field spinning around as the photon flies. That's what the lenses of 3D cinema glasses filter. A circular photon measured as horizontal-or-vertical gives 50/50, like |+⟩. But it isn't |+⟩: a diagonal filter passes it only half the time too.</p>
+
+<p>To describe it, each amplitude has to be a <strong>complex number</strong>: a little arrow of its own, with a length and an angle called its <strong>phase</strong>. The chance is still the length squared. The circular photon, for example, is <strong>|i⟩ = (|0⟩ + i|1⟩)/√2</strong>. Here i is the square root of −1: a little arrow of length 1, turned a quarter turn. Both amplitudes have length 1/√2, so the odds are 50/50, but the |1⟩ amplitude is a quarter turn ahead of the |0⟩ one. Two rules make this manageable:</p>
+
+<ul>
+  <li>Turning <em>both</em> amplitudes by the same phase changes nothing you could ever measure. Only the <strong>difference</strong> in phase between them matters.</li>
+  <li>So one qubit needs exactly two numbers: how the length is shared between |0⟩ and |1⟩, and the phase difference.</li>
+</ul>
+
+<p>Two angles are a point on a sphere. This is the <strong>Bloch sphere</strong>, the complete picture of one qubit. |0⟩ sits at the north pole and |1⟩ at the south pole. Our circle from before is one great circle through the poles, with every angle doubled: the 45° arrow |+⟩ lands on the equator, and |−⟩ on the opposite side of it. The circular states, <strong>|i⟩</strong> and <strong>|−i⟩</strong>, sit on the equator a quarter turn away, where the circle couldn't reach.</p>
+
+<p>One change of names. On the sphere, θ is how far down from the north pole the point sits, so our old arrow angle becomes θ/2. From now on, φ is the phase: how far around the equator.</p>
+
+<figure class="demo wide" id="bloch">
+  <div class="demo-label">Demo 5 · The Bloch sphere</div>
+  <div class="bloch-row">
+    <canvas id="bloch-cv" aria-label="The Bloch sphere with |0⟩ at the top and |1⟩ at the bottom, |+⟩ and |−⟩ and |i⟩ and |−i⟩ on the equator. The red arrow is the qubit. The thick line is the measurement axis. Drag or use the arrow keys to turn the view."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">state</span><button type="button" class="chip" data-s="0">|0⟩</button><button type="button" class="chip" data-s="1">|1⟩</button><button type="button" class="chip" data-s="+">|+⟩</button><button type="button" class="chip" data-s="-">|−⟩</button><button type="button" class="chip" data-s="i">|i⟩</button><button type="button" class="chip" data-s="-i">|−i⟩</button></div>
+      <div class="sl"><span>θ down</span><input type="range" id="b-th" min="0" max="180" step="1" value="60" aria-label="polar angle theta, from |0⟩ down"><output id="b-thv"></output></div>
+      <div class="sl"><span>φ around</span><input type="range" id="b-ph" min="0" max="359" step="1" value="30" aria-label="phase angle phi, around the equator"><output id="b-phv"></output></div>
+      <div class="btns"><span class="lbl">gates</span><button type="button" id="b-x">X</button><button type="button" id="b-y">Y</button><button type="button" id="b-z">Z</button><button type="button" class="primary" id="b-h">H</button><button type="button" id="b-s">S</button></div>
+      <div class="btns"><span class="lbl">measure along</span><button type="button" class="chip" data-m="z">Z</button><button type="button" class="chip" data-m="x">X</button><button type="button" class="chip" data-m="y">Y</button></div>
+      <div class="btns"><button type="button" id="b-once">measure once</button><button type="button" class="primary" id="b-1000">×1,000</button></div>
+      <div class="readout" id="bloch-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Drag the sphere to look around. Press a gate: <strong>X</strong>, <strong>Y</strong> and <strong>Z</strong> are half-turns around their axes, <strong>H</strong> a half-turn around the axis between X and Z, <strong>S</strong> a quarter turn around Z. Then pick |i⟩, measure along <strong>Z</strong> ×1,000, and again along <strong>Y</strong>. Same state, different questions, different answers.</figcaption>
+  <details class="panel" data-math="bloch">
+    <summary>∑ Math</summary>
+    <p>Every qubit state can be written, up to a global phase that nothing can measure, as</p>
+    $$|\psi\rangle = \cos\tfrac{\theta}{2}\,|0\rangle + e^{i\varphi}\sin\tfrac{\theta}{2}\,|1\rangle$$
+    <p>Its point on the sphere is \(\vec r = (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)\). The half angles are why the circle's angles double. Besides X, Z and H from before, the demo has two new gates:</p>
+    $$Y = \begin{bmatrix}0&-i\\i&0\end{bmatrix} \qquad S = \begin{bmatrix}1&0\\0&i\end{bmatrix}$$
+    <p>Y is a half-turn around the Y axis. S leaves |0⟩ alone and turns the |1⟩ amplitude's phase by 90°, a quarter turn around Z. A turn of the flat circle by \(\beta\) is \(R_y(2\beta)\): a turn by \(2\beta\) around the Y axis. Measuring along a direction \(\vec n\) gives "+" with chance</p>
+    $$P(+) = \frac{1 + \vec r \cdot \vec n}{2}$$
+    <p>Right now:</p>
+    <div class="texlive" id="bloch-tex"></div>
+  </details>
+  <details class="panel py" data-py="bloch">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: theta, phi (degrees), axis ("z", "x" or "y")
+th, ph = np.radians(theta), np.radians(phi)
+psi = np.array([np.cos(th / 2), np.exp(1j * ph) * np.sin(th / 2)])   # two complex amplitudes
+
+X = np.array([[0, 1], [1, 0]]); Y = np.array([[0, -1j], [1j, 0]]); Z = np.array([[1, 0], [0, -1]])
+r = [np.real(psi.conj() @ P @ psi) for P in (X, Y, Z)]               # the point on the sphere
+print("amplitudes:", np.round(psi, 4))
+print("Bloch vector (x, y, z):", np.round(r, 4))
+
+# chance of "+" along the axis, two ways: the dot-product rule, and squaring the shadow on the "+" state
+A = {"x": X, "y": Y, "z": Z}[axis]
+vals, vecs = np.linalg.eigh(A)
+plus = vecs[:, np.argmax(vals)]
+n = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[axis]
+print(f"P(+ along {axis}): rule {(1 + np.dot(r, n)) / 2:.4f}, shadow {abs(plus.conj() @ psi) ** 2:.4f}")
+
+# apply H and send the new state back to the sphere
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+new = H @ psi
+new = new * np.exp(-1j * np.angle(new[0])) if abs(new[0]) > 1e-9 else new * np.exp(-1j * np.angle(new[1]))
+export = {"theta": float(np.degrees(2 * np.arccos(min(1, abs(new[0]))))),
+          "phi": float(np.degrees(np.angle(new[1])) % 360)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two things to notice. First, gates are now simply <strong>rotations of the sphere</strong>. The mirrors from the flat circle were really half-turns, seen edge-on. And the ↺ turns from Demo 3 are turns around the Y axis by twice the angle: ↺ 15° on the circle is 30° around Y, carrying |0⟩ towards |+⟩. Second, a measurement is a <strong>question with a direction</strong>. Measuring along Z asks "how close to the north pole?" Measuring along Y asks "how close to |i⟩?" A state can be a sure answer to one question and a coin toss for another. |i⟩ is both.</p>
+
+<p class="small">One honest note: most quantum computers can only measure along Z. Measuring "along X" means doing an H first, which turns the X axis into the Z axis, and then measuring Z. The demo skips that step and asks the question directly. For Y the rotation is S† (S run backwards) and then H.</p>
+
+<h2 id="from-here">From one arrow to a computer</h2>
+
+<p>One qubit is a point on a sphere, and that's it. On its own it's not very powerful: you could simulate it with two complex numbers on a pocket calculator. The power shows up in two places:</p>
+
+<ul>
+  <li><strong>Interference.</strong> The sign (and the phase) of an amplitude can make two paths to the same answer cancel out. That's what the H, Z, H trick was doing, and it's the subject of the <a href="../qubit.interference/">next article</a>.</li>
+  <li><strong>Many qubits.</strong> n qubits don't hold n arrows. They hold one arrow in a space with 2<sup>n</sup> directions, one per possible answer. At 50 qubits, just writing them all down takes about 18 petabytes, at 16 bytes per complex amplitude.</li>
+</ul>
+
+<p>Put those together, interference across an enormous space of answers, and you get algorithms like <a href="../grover.search/">Grover's search</a>, which tilts that giant arrow step by step towards the one answer you want.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>formula</th><th>in words</th></tr></thead>
+  <tbody>
+    <tr><td>a qubit</td><td>\(a_0|0\rangle + a_1|1\rangle\)</td><td>an arrow of length 1; its shadows are the amplitudes</td></tr>
+    <tr><td>real arrow</td><td>\(a_0 = \cos\varphi,\ a_1 = \sin\varphi\)</td><td>the angle sets the mix</td></tr>
+    <tr><td>measure</td><td>\(P(0) = |a_0|^2\)</td><td>square the shadow; the arrow snaps to the answer</td></tr>
+    <tr><td>learn the odds</td><td>\(\sigma = \sqrt{p(1-p)/n}\)</td><td>many fresh copies; 4× the shots halves the wobble</td></tr>
+    <tr><td>X, Z, H</td><td>mirrors at 45°, 0°, 22.5°</td><td>swap; flip the sign of |1⟩; even mix</td></tr>
+    <tr><td>a turn</td><td>\(R_y(2\beta) = \left[\begin{smallmatrix}\cos\beta & -\sin\beta\\ \sin\beta & \cos\beta\end{smallmatrix}\right]\)</td><td>turn the arrow by β; on the sphere, 2β around Y</td></tr>
+    <tr><td>|+⟩, |−⟩</td><td>\((|0\rangle \pm |1\rangle)/\sqrt2\)</td><td>same odds, different arrows; H tells them apart</td></tr>
+    <tr><td>Bloch sphere</td><td>\(\cos\tfrac\theta2|0\rangle + e^{i\varphi}\sin\tfrac\theta2|1\rangle\)</td><td>two angles: the whole qubit</td></tr>
+    <tr><td>measure along \(\vec n\)</td><td>\(P(+) = (1 + \vec r\cdot\vec n)/2\)</td><td>a question with a direction</td></tr>
+    <tr><td>Y</td><td>\(\left[\begin{smallmatrix}0 & -i\\ i & 0\end{smallmatrix}\right]\)</td><td>a half-turn around the Y axis</td></tr>
+    <tr><td>S</td><td>\(\left[\begin{smallmatrix}1 & 0\\ 0 & i\end{smallmatrix}\right]\)</td><td>a quarter turn around Z: adds 90° of phase to |1⟩</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A qubit is an arrow. Its shadows on the two answers are the amplitudes, and measuring squares them into odds, gives you one answer, and snaps the arrow onto it. Gates are mirrors and turns that move the arrow before you look. Amplitudes can be negative, and more generally carry a phase, which no single measurement sees but the next gate does. With phase included, the arrow lives on a sphere, gates spin it, and a measurement asks how close it points to one direction.</p>
+
+<p><strong>Go back to the Bloch sphere, start at |0⟩, and find a list of gates that lands exactly on |i⟩.</strong> Then come along to the <a href="../qubit.interference/">next article</a>, where amplitudes cancel and that cancelling starts to compute.</p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li>Nielsen and Chuang, <em>Quantum Computation and Quantum Information</em>, section 1.2, for single qubits and the Bloch sphere.</li>
+  <li>Wootters and Zurek, <em>A single quantum cannot be cloned</em> (Nature, 1982), the no-cloning theorem in one page.</li>
+  <li>Any optics lab manual on half-wave plates, for the mirrors you can hold in your hand.</li>
+</ul>
+
+<p>Next time someone says a qubit is "0 and 1 at the same time", you can show them the arrow. 🏹✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas; the sphere is drawn by hand with a small orbit camera, no 3D library. Every demo computes the qubit's state exactly, and the random outcomes use the browser's random numbers with exactly the quantum odds. The 🐍 drawers run real NumPy in your browser with Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time></div>
+  <span><a href="/to.read/w/shor.clocks/">Shor&#39;s algorithm: clocks that find a rhythm</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/grover.search/">Grover&#39;s search, one bar at a time</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-06" itemprop="datePublished">2026-12-06</time></div>
+  <span><a href="/to.read/w/qubit.entangle/">Entanglement and circuits: the state that won&#39;t fit in memory</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-05" itemprop="datePublished">2026-12-05</time></div>
+  <span><a href="/to.read/w/qubit.interference/">Interference: why quantum isn&#39;t just a fancy coin</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#one-arrow-two-shadows">One arrow, two shadows</a></li><li><a href="#a-photon">A photon is a qubit you already know</a></li><li><a href="#measuring">Measuring: the arrow snaps</a></li><li><a href="#gates">Gates are mirrors and turns</a></li><li><a href="#negative">Why an amplitude can be negative</a></li><li><a href="#phase">Phase: the arrow needs a third direction</a></li><li><a href="#from-here">From one arrow to a computer</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">A qubit is an arrow</a></div>
+      <nav class="toc-nav"><ul><li><a href="#one-arrow-two-shadows">One arrow, two shadows</a></li><li><a href="#a-photon">A photon is a qubit you already know</a></li><li><a href="#measuring">Measuring: the arrow snaps</a></li><li><a href="#gates">Gates are mirrors and turns</a></li><li><a href="#negative">Why an amplitude can be negative</a></li><li><a href="#phase">Phase: the arrow needs a third direction</a></li><li><a href="#from-here">From one arrow to a computer</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.arrow%2F&amp;text=A&#43;qubit&#43;is&#43;an&#43;arrow" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.arrow%2F&amp;t=A&#43;qubit&#43;is&#43;an&#43;arrow" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.arrow%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=A&#43;qubit&#43;is&#43;an&#43;arrow&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.arrow%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/qubit.arrow/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

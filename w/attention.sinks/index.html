@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where attention goes to rest: sinks and gates | Oliver Nguyen</title>
+  <meta name="description" content="Why attention heads stare at the first token, and what breaks when a sliding window drops it. Run the real frog-namer from Train a tiny GPT with a window, watch its names fall apart without the 🐸 and …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/attention.sinks/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Where attention goes to rest: sinks and gates">
+  <meta property="og:description" content="Why attention heads stare at the first token, and what breaks when a sliding window drops it. Run the real frog-namer from Train a tiny GPT with a window, watch its names fall apart without the 🐸 and …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/attention.sinks/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_aab6d28791e1a36e.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Where attention goes to rest: sinks and gates">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-15T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-15T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_aab6d28791e1a36e.png">
+  <meta name="twitter:title" content="Where attention goes to rest: sinks and gates">
+  <meta name="twitter:description" content="Why attention heads stare at the first token, and what breaks when a sliding window drops it. Run the real frog-namer from Train a tiny GPT with a window, watch its names fall apart without the 🐸 and …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-15T00:00:00Z","datePublished":"2026-12-15T00:00:00Z","description":"Why attention heads stare at the first token, and what breaks when a sliding window drops it. Run the real frog-namer from Train a tiny GPT with a window, watch its names fall apart without the 🐸 and …","headline":"Where attention goes to rest: sinks and gates","image":"https://olivernguyen.io/to.read/og/base-white_hu_aab6d28791e1a36e.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/attention.sinks/","url":"https://olivernguyen.io/to.read/w/attention.sinks/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="../tiny.gpt/kit.js"></script>
+<script defer src="../tiny.gpt/tokenizer.js"></script>
+<script defer src="../tiny.gpt/safetensors.js"></script>
+<script defer src="../tiny.gpt/model.js"></script>
+<script defer src="../tiny.gpt/data.js"></script>
+<script defer src="../tiny.gpt/pretrained.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="sinks.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Where attention goes to rest: sinks and gates ⚓
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-15" itemprop="datePublished">2026-12-15</time>
+          &nbsp;·&nbsp; ~25 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that big language models spend a huge share of their attention on the very first token, a token that often means nothing at all? It sounds like a bug. It turns out to be load-bearing: cut that token out of a sliding window and a model that was fine a moment ago starts writing nonsense. Two of the newest tricks in attention, a learned "sink" and an output gate, exist because of it.</p>
+<p class="hook">In <a href="../long.context/">Why long context costs so much</a> we met the sliding window as a cheap fix for long text: each token only looks back <em>W</em> tokens. Let's try it on a real model, the frog-namer we trained in <a href="../tiny.gpt/">Train a tiny GPT</a>, and watch what happens to its names when the 🐸 slides out of view. Then let's work out why, and test the two fixes that real models ship.</p>
+
+<p class="small">Every figure is live, and the frog-namer runs in your browser with the exact weights from the tiny GPT article. Under each figure, <strong>∑ Math</strong> shows the formulas with your numbers in them and <strong>🐍 Python</strong> runs NumPy on the same weights. If queries, keys and softmax are new to you, start with <a href="../attention/">Attention, one token at a time</a>.</p>
+
+<hr>
+
+<h2 id="every-head-has-to-land">Every head has to land somewhere</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 225" role="img" aria-label="Left: a letter's attention always adds up to 100%, so with nothing to find it lands on the 🐸. Middle: a sliding window drops the 🐸 and the weight spills onto the letters. Right: two fixes, a nowhere slot that takes the weight, and a gate that turns the head's output down.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="14" y="20" font-weight="600">1 · weights add up to 100%</text>
+    <text x="14" y="36" fill="#6b6b6b" font-size="11">nothing to find? park on the 🐸</text>
+    <g transform="translate(14,52)">
+      <rect x="0" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#22272a" stroke-dasharray="3 2"/><text x="15" y="20" text-anchor="middle">🐸</text>
+      <rect x="34" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc"/><text x="49" y="20" text-anchor="middle">t</text>
+      <rect x="68" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc"/><text x="83" y="20" text-anchor="middle">a</text>
+      <rect x="102" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc"/><text x="117" y="20" text-anchor="middle">i</text>
+      <rect x="136" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#cc2a41" stroke-width="1.5"/><text x="151" y="20" text-anchor="middle">␣</text>
+      <rect x="0" y="40" width="30" height="96" fill="#cc2a41" opacity="0.75"/>
+      <rect x="34" y="124" width="30" height="12" fill="#cc2a41" opacity="0.35"/>
+      <rect x="68" y="128" width="30" height="8" fill="#cc2a41" opacity="0.35"/>
+      <rect x="102" y="126" width="30" height="10" fill="#cc2a41" opacity="0.35"/>
+      <rect x="136" y="122" width="30" height="14" fill="#cc2a41" opacity="0.35"/>
+      <line x1="-2" y1="136.5" x2="170" y2="136.5" stroke="#22272a"/>
+    </g>
+
+    <text x="226" y="20" font-weight="600">2 · a window drops it</text>
+    <text x="226" y="36" fill="#6b6b6b" font-size="11">its share spills onto letters</text>
+    <g transform="translate(226,52)">
+      <rect x="0" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc" stroke-dasharray="3 2" opacity="0.4"/><text x="15" y="20" text-anchor="middle" opacity="0.35">🐸</text>
+      <rect x="34" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc" opacity="0.4"/><text x="49" y="20" text-anchor="middle" opacity="0.35">t</text>
+      <rect x="68" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc"/><text x="83" y="20" text-anchor="middle">a</text>
+      <rect x="102" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#d8d2cc"/><text x="117" y="20" text-anchor="middle">i</text>
+      <rect x="136" y="0" width="30" height="30" rx="5" fill="#fff" stroke="#cc2a41" stroke-width="1.5"/><text x="151" y="20" text-anchor="middle">␣</text>
+      <rect x="66" y="-4" width="104" height="38" rx="7" fill="none" stroke="#22272a" stroke-dasharray="4 3"/>
+      <rect x="68" y="96" width="30" height="40" fill="#cc2a41" opacity="0.6"/>
+      <rect x="102" y="82" width="30" height="54" fill="#cc2a41" opacity="0.6"/>
+      <rect x="136" y="100" width="30" height="36" fill="#cc2a41" opacity="0.6"/>
+      <line x1="-2" y1="136.5" x2="170" y2="136.5" stroke="#22272a"/>
+      <text x="117" y="160" text-anchor="middle" font-size="11">noise in, nonsense out</text>
+    </g>
+
+    <text x="438" y="20" font-weight="600">3 · two fixes</text>
+    <text x="438" y="36" fill="#6b6b6b" font-size="11">rest without a token</text>
+    <g transform="translate(438,52)">
+      <rect x="0" y="0" width="44" height="30" rx="5" fill="#f8f7f5" stroke="#22272a" stroke-dasharray="2 2"/><text x="22" y="20" text-anchor="middle" font-size="11">none</text>
+      <rect x="0" y="40" width="44" height="60" fill="#567c77" opacity="0.55"/>
+      <line x1="-2" y1="100.5" x2="48" y2="100.5" stroke="#22272a"/>
+      <text x="22" y="120" text-anchor="middle" font-size="11">sink</text>
+      <text x="22" y="135" text-anchor="middle" font-size="11">logit</text>
+      <circle cx="140" cy="60" r="30" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+      <path d="M118,74 A26,26 0 0 1 162,74" fill="none" stroke="#d8d2cc" stroke-width="5"/>
+      <path d="M118,74 A26,26 0 0 1 124,44" fill="none" stroke="#cc2a41" stroke-width="5"/>
+      <line x1="140" y1="62" x2="125" y2="49" stroke="#22272a" stroke-width="2.5" stroke-linecap="round"/><circle cx="140" cy="62" r="3" fill="#22272a"/>
+      <text x="140" y="120" text-anchor="middle" font-size="11">output</text>
+      <text x="140" y="135" text-anchor="middle" font-size="11">gate</text>
+    </g>
+  </g>
+</svg>
+</figure>
+
+<p>A head's weights are a softmax, so for every letter they add up to exactly 100%. That's fine when the letter has something to look for. But often it doesn't: the head that finds "the letter before a space" has nothing useful to do on most letters. It still has to put its 100% somewhere. Trained models settle on a spot: <strong>the first token</strong>, which every letter can see. That spot is called an <strong>attention sink</strong>. A sliding window takes it away, and the spare attention spills onto letters that never asked for it. Real models now fix this two ways: a slot that means "nowhere", or a gate that turns the head down.</p>
+
+<h2 id="softmax-cant-say-nothing">Softmax can't say "nothing": the forced choice</h2>
+
+<p>Let's start small, on a plane like the one in the attention article. Each token of <code>🐸 tai toad</code> holds up a key, an arrow. The letter <code>d</code> asks with its query, the red arrow. Its score for each token is the dot product of the two arrows, and softmax turns the scores into weights.</p>
+
+<figure class="demo wide" id="plane">
+  <div class="demo-label">Demo 1 · Nowhere to look</div>
+  <div class="as-two">
+    <canvas id="p-cv" tabindex="0" aria-label="A plane with one key arrow per token of 🐸 tai toad and a red query arrow. Drag the query, or use the arrow keys."></canvas>
+    <div class="as-side">
+      <div id="p-bars" class="as-bars" aria-live="polite"></div>
+      <div class="btns"><button class="chip" id="p-sink" aria-pressed="false">+ nowhere slot</button><button id="p-reset">↺ reset</button></div>
+      <label class="sl" id="p-bwrap"><span>b</span><input type="range" id="p-b" min="-3" max="4" step="0.1" value="1" aria-label="the nowhere slot's score b" disabled><output>1.0</output></label>
+      <div class="as-stats" id="p-out"></div>
+    </div>
+  </div>
+  <figcaption>Drag the red query into the empty bottom-left, where no key points: the weights spread over everything, and the head's output is a blur of all the letters. Now point it at the long 🐸 key: the weight parks there, and since the 🐸's value is small, the head writes much less. Then press <b>+ nowhere slot</b> and slide <b>b</b>. The keys and values here are hand-picked to show the effect, not taken from a trained model.</figcaption>
+  <details class="panel" data-math="plane">
+    <summary>∑ Math</summary>
+    <p>For the letter \(i\) with query \(q_i\) and the keys \(k_j\) of every token it can see, the score is \(s_{ij} = q_i\cdot k_j/\sqrt{d_k}\) (here \(d_k = 2\)) and the weights are a softmax, so they always add up to 1:</p>
+    <div class="texlive" id="p-tex"></div>
+    <p>The <strong>nowhere slot</strong> adds one more term to the bottom, \(e^{b}\), that belongs to no token and carries no value. Now the weights may add up to less than 1, and the rest, \(e^{b}/(e^{b} + \sum_j e^{s_{ij}})\), is "nothing":</p>
+    <div class="texlive" id="p-tex2"></div>
+  </details>
+  <details class="panel py" data-py="plane">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: tokens, K (each token's key), Vals (each token's value), q (the query), b (None when the slot is off)
+import numpy as np
+
+K, Vals, q = np.array(K), np.array(Vals), np.array(q)
+d_k = 2
+s = K @ q / np.sqrt(d_k)                 # one score per token
+
+def weights(s, b=None):
+    z = s if b is None else np.append(s, b)   # the nowhere slot is one extra score
+    e = np.exp(z - z.max())
+    a = e / e.sum()
+    return a if b is None else a[:-1]         # drop the slot: it has no value to mix
+
+a = weights(s, b)
+y = a @ Vals                                  # what the head writes
+for t, w in zip(tokens, a):
+    print(f"{t:>3} {w:6.1%}")
+print(f"sum {a.sum():.1%}, nowhere {1 - a.sum():.1%}, |y| = {np.linalg.norm(y):.2f}")
+
+# Try it: point the query straight at the 🐸's key and send it back.
+export = {"q": (K[0] / np.linalg.norm(K[0]) * 1.6).tolist()}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>That's the forced choice. With nothing to find, the weights don't go to zero: they spread, and the head writes an average of every letter's value into the stream, a little noise the rest of the model has to ignore. A head can do better by learning one reliable place to dump its weight, a token with a key that's easy to match and a value that adds little. The first token is the natural pick: every letter can see it, and in a causal model it only ever sees itself, so its key and value never depend on the text that follows. In 2023, Xiao and colleagues found that big models do exactly this, and named such tokens <strong>attention sinks</strong>.</p>
+
+<p>The nowhere slot is the cleaner answer: weight that goes to "nothing" and adds nothing. Hold on to it; it's the first fix. But first, let's see if the frog-namer parks on its 🐸, and what happens when we take the 🐸 away.</p>
+
+<h2 id="slide-the-window">Slide the window: the frog-namer loses its place</h2>
+
+<p>A sliding window of size <em>W</em> lets each token look back at itself and the <em>W</em> − 1 tokens before it, nothing older. It's how Mistral 7B and the banded layers of gpt-oss keep their cache small. The frog-namer was trained with full context, 26 tokens, so let's put a window on it after the fact, the way you would when streaming text longer than a model was built for. Then, with <b>keep 🐸</b>, we'll do what StreamingLLM does: keep the first token visible to every letter, whatever the window.</p>
+
+<figure class="demo wide" id="window">
+  <div class="demo-label">Demo 2 · The frog-namer, through a window</div>
+  <div class="btns" role="group" aria-label="name"><span class="lbl">name</span><button id="w-prev" aria-label="previous name">◀</button><span class="as-name" id="w-name"></span><button id="w-next" aria-label="next name">▶</button><button id="w-reset">↺ reset</button></div>
+  <label class="sl as-wsl"><span>W</span><input type="range" id="w-w" min="2" max="26" step="1" value="4" aria-label="window size W"><output id="w-wout">4</output></label>
+  <div class="btns" id="w-mode" role="group" aria-label="the first token"><span class="lbl">first token</span><button class="chip" data-m="drop" aria-pressed="false">drop 🐸</button><button class="chip" data-m="keep" aria-pressed="false">keep 🐸</button></div>
+  <div class="btns" id="w-model" role="group" aria-label="model"><span class="lbl">model</span><button class="chip" data-k="orig" aria-pressed="true">tiny GPT</button><button class="chip" data-k="plain" aria-pressed="false">retrained</button><button class="chip" data-k="sink" aria-pressed="false">+ sink logit</button><button class="chip" data-k="gate" aria-pressed="false">+ output gate</button></div>
+  <div class="as-two">
+    <div>
+      <canvas id="w-map" tabindex="0" aria-label="The attention map of one head for this name, with the window drawn as a band. Use the left and right arrow keys to change the head."></canvas>
+      <div class="btns as-heads" id="w-heads" role="group" aria-label="head"></div>
+    </div>
+    <div class="as-side">
+      <div class="as-strip" id="w-strip"></div>
+      <div class="as-stats" id="w-stats" aria-live="polite"></div>
+      <div class="as-samples" id="w-samples"></div>
+    </div>
+  </div>
+  <canvas id="w-curve" aria-label="Validation loss against the window size, with the 🐸 dropped (red) and kept (dark)"></canvas>
+  <figcaption>Slide <b>W</b> down from 26 with <b>drop 🐸</b> and watch the surprise bars grow and the names it writes fall apart. Then press <b>keep 🐸</b>. The map shows one head (<b>L1 H3</b> first): rows are letters looking back, the band is what the window lets each see. The curve at the bottom is measured on all 999 validation names, so it fills in over a few seconds.</figcaption>
+  <details class="panel" data-math="window">
+    <summary>∑ Math</summary>
+    <p>Without a window, letter \(i\) mixes every token \(j \le i\). A window of size \(W\) shrinks the range of the sum to the last \(W\) tokens, and <b>keep 🐸</b> adds token 0 back, whatever the window:</p>
+    <div class="texlive" id="w-tex"></div>
+    <p>The loss is tiny GPT's: the average surprise \(-\log p\) (the natural log) of each correct next token, over every token of the 999 validation names. Right now:</p>
+    <div class="texlive" id="w-tex2"></div>
+  </details>
+  <details class="panel py" data-py="window">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: W (weights by GPT-2 tensor name), vocab, cfg, val (999 [type_idx, name] rows),
+#           window and keep (the demo's settings), js_loss (the page's loss for them)
+import numpy as np
+
+d, H, L = cfg["d"], cfg["H"], cfg["L"]; hs = d // H; T = 26
+stoi = {s: i for i, s in enumerate(vocab)}
+
+def layer_norm(x, w, b):
+    m = x.mean(-1, keepdims=True); v = x.var(-1, keepdims=True)
+    return (x - m) / np.sqrt(v + 1e-5) * w + b
+
+def gelu(x): return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+# every name at once, padded to T tokens: X = inputs, Y = next tokens (-1 = padding)
+X = np.zeros((len(val), T), dtype=int); Y = -np.ones((len(val), T), dtype=int)
+for r, (ti, name) in enumerate(val):
+    ids = [1 + ti] + [stoi[c] for c in name] + [0]
+    X[r, :len(ids) - 1] = ids[:-1]; Y[r, :len(ids) - 1] = ids[1:]
+
+i, j = np.arange(T)[:, None], np.arange(T)[None, :]
+visible = (j <= i) & (i - j < window)        # look back, never ahead, and only W tokens
+if keep: visible |= (j == 0)                 # StreamingLLM: the first token stays
+
+x = W["wte.weight"][X] + W["wpe.weight"][:T]
+for l in range(L):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    q, k, v = [a.reshape(len(X), T, H, hs).transpose(0, 2, 1, 3) for a in (q, k, v)]
+    att = softmax(np.where(visible, q @ k.transpose(0, 1, 3, 2) / np.sqrt(hs), -np.inf))
+    y = (att @ v).transpose(0, 2, 1, 3).reshape(len(X), T, d)
+    x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+logits = layer_norm(x, W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]
+
+logp = logits - logits.max(-1, keepdims=True)
+logp = logp - np.log(np.exp(logp).sum(-1, keepdims=True))
+mask = Y >= 0
+surprise = -np.take_along_axis(logp, np.maximum(Y, 0)[..., None], -1)[..., 0]
+loss = surprise[mask].mean()
+print(f"window {window}, keep 🐸 {keep}: loss {loss:.4f}")
+if js_loss is not None:                       # the page measures it in the background
+    print(f"largest difference from the page's loss: {abs(loss - js_loss):.1e}")
+
+export = {"window": window, "keep": keep}   # try {"window": 6, "keep": False}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>That's the signature result, and it isn't subtle even at 26 tokens. With the full context, the frog-namer's loss on its validation names is <strong>1.45</strong>. At <em>W</em> = 4 with the 🐸 dropped it jumps to <strong>2.21</strong>, two thirds of the way to the 2.59 of the counting model in the tiny GPT article, and the names it writes drift into snakes, cats and "gass". Keep the 🐸 in view and the loss falls back to <strong>1.56</strong>, with names that sound like frogs again. At <em>W</em> = 8, keeping the 🐸 brings it to 1.45, the full-context number, while dropping it leaves 2.02. One token, out of 26, decides it.</p>
+
+<p>StreamingLLM saw the same thing at scale: models like Llama 2 collapse under a plain sliding window, "even just evicting the KV of the first token", and keeping the first four tokens' keys and values brings them back, enough to stream 4 million tokens and more. But our toy has a catch that big models don't: here the first token isn't any token. It's the prompt. It says <em>frog</em>.</p>
+
+<h2 id="frog-or-parking-spot">Frog or parking spot? splitting the damage</h2>
+
+<p>When the 🐸 leaves the window, two things go missing. The <strong>information</strong>: which of the 8 categories this name is. And the <strong>parking spot</strong>: a place for the heads' spare attention. To pull them apart, let's give the model an emoji that says nothing: the average of the 8 emoji rows of its embedding table. Every name starts with the same blank token, so it can't tell a frog from a fish, but the heads still have their usual spot to land on.</p>
+
+<figure class="demo wide" id="split">
+  <div class="demo-label">Demo 3 · What the first token is worth</div>
+  <div class="btns" id="s-w" role="group" aria-label="window size"><span class="lbl">W</span><button class="chip" data-w="3">3</button><button class="chip" data-w="4" aria-pressed="true">4</button><button class="chip" data-w="6">6</button><button class="chip" data-w="8">8</button></div>
+  <div id="s-bars" class="as-split" aria-live="polite"></div>
+  <figcaption>Pick a window size. In the <b>blank emoji</b> group nothing knows the category, yet the dark <b>keep it</b> bar is still shorter than the red <b>drop it</b> bar. That gap is the parking spot, measured.</figcaption>
+  <details class="panel" data-math="split">
+    <summary>∑ Math</summary>
+    <p>The blank emoji is the average of the 8 emoji rows of <code>wte.weight</code>, plus position 0's row as usual:</p>
+    <div class="texlive" id="s-tex"></div>
+    <p>Then the damage splits in two. With the real 🐸, keeping it saves both the category and the parking spot; with the blank one, only the parking spot:</p>
+    <div class="texlive" id="s-tex2"></div>
+  </details>
+  <details class="panel py" data-py="split">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: W (weights by GPT-2 tensor name), vocab, cfg, val, window (the demo's W)
+import numpy as np
+
+d, H, L = cfg["d"], cfg["H"], cfg["L"]; hs = d // H; T = 26
+stoi = {s: i for i, s in enumerate(vocab)}
+def layer_norm(x, w, b):
+    m = x.mean(-1, keepdims=True); v = x.var(-1, keepdims=True)
+    return (x - m) / np.sqrt(v + 1e-5) * w + b
+def gelu(x): return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
+
+X = np.zeros((len(val), T), dtype=int); Y = -np.ones((len(val), T), dtype=int)
+for r, (ti, name) in enumerate(val):
+    ids = [1 + ti] + [stoi[c] for c in name] + [0]
+    X[r, :len(ids) - 1] = ids[:-1]; Y[r, :len(ids) - 1] = ids[1:]
+
+blank_row = W["wte.weight"][1:9].mean(0)      # the 8 emoji rows, averaged
+
+def loss(window, keep, blank):
+    i, j = np.arange(T)[:, None], np.arange(T)[None, :]
+    visible = (j <= i) & (i - j < window)
+    if keep: visible |= (j == 0)
+    x = W["wte.weight"][X] + W["wpe.weight"][:T]
+    if blank: x[:, 0] = blank_row + W["wpe.weight"][0]
+    for l in range(L):
+        p = f"h.{l}."
+        h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+        q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+        q, k, v = [a.reshape(len(X), T, H, hs).transpose(0, 2, 1, 3) for a in (q, k, v)]
+        att = softmax(np.where(visible, q @ k.transpose(0, 1, 3, 2) / np.sqrt(hs), -np.inf))
+        x = x + (att @ v).transpose(0, 2, 1, 3).reshape(len(X), T, d) @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+        h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+        x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+    z = layer_norm(x, W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]
+    z = z - z.max(-1, keepdims=True); logp = z - np.log(np.exp(z).sum(-1, keepdims=True))
+    s = -np.take_along_axis(logp, np.maximum(Y, 0)[..., None], -1)[..., 0]
+    return s[Y >= 0].mean()
+
+for blank in (False, True):
+    drop, keep = loss(window, False, blank), loss(window, True, blank)
+    print(f"{'blank' if blank else 'real '} emoji, W={window}: drop {drop:.3f}  keep {keep:.3f}  saved {drop - keep:.3f}")
+
+export = {"window": window}   # try another size, like 5 or 12, and the bars above measure it too
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With the blank emoji and the full context, the loss is <strong>1.89</strong> instead of 1.45: that 0.44 is what knowing "frog" is worth. Now the window. At <em>W</em> = 4, dropping the blank token gives 2.22, about the same as dropping the real 🐸 (2.21): once it's out of view, the category is gone either way. Keeping the blank token gives <strong>1.97</strong>. Nothing in that token says frog, yet it saves 0.25. That's the parking spot. So at <em>W</em> = 4 the real 🐸 is worth 0.65 of loss, and roughly 0.25 of it is just being somewhere to put attention.</p>
+
+<p>Which heads use it as what? Let's look inside.</p>
+
+<h2 id="reading-or-resting">Back to the 🐸 head: reading or resting?</h2>
+
+<p>The tiny GPT article found one head, head 3 of layer 1, that puts a big share of the letters' attention on the 🐸. In <a href="../attention/">Attention, one token at a time</a>, puzzle ① asked you to build exactly that head by hand, "look at the start". So is it a sink, or is it reading? We can measure three things for each of the 8 heads, over every letter of the 999 validation names: how much of its attention lands on the first token, how big the first token's value is next to the letters' values (a sink's value tends to be small, so parking there adds little), and how much the loss rises when <em>only that head</em> can't see the first token.</p>
+
+<figure class="demo wide" id="heads">
+  <div class="demo-label">Demo 4 · Who rests where</div>
+  <div class="btns" id="h-model" role="group" aria-label="model"><span class="lbl">model</span><button class="chip" data-k="orig" aria-pressed="true">tiny GPT</button><button class="chip" data-k="plain" aria-pressed="false">retrained</button><button class="chip" data-k="sink" aria-pressed="false">+ sink logit</button><button class="chip" data-k="gate" aria-pressed="false">+ output gate</button></div>
+  <div class="as-scroll"><table class="as-t" id="h-table"></table></div>
+  <div class="small" id="h-status" aria-live="polite"></div>
+  <figcaption>Read across a row. A head that puts a lot on the first token <em>and</em> costs a lot without it is <b>reading</b> it; one with a small value that costs little without it is <b>resting</b> there. Switch models to compare. An even spread over the tokens a letter can see would put <span id="h-even">15%</span> on the first token, on average.</figcaption>
+  <details class="panel" data-math="heads">
+    <summary>∑ Math</summary>
+    <p>For head \(h\), the share on the first token averages \(a_{i0}\) over every letter \(i \ge 1\) of every validation name (\(n\) letters in all). The value ratio compares the average size of the first token's value \(v_0\) with the letters' values:</p>
+    <div class="texlive" id="h-tex"></div>
+    <p>An even spread would give letter \(i\) a share \(1/(i+1)\); averaged over the same letters that's the figure in the caption.</p>
+  </details>
+  <details class="panel py" data-py="heads">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: W (weights by GPT-2 tensor name), vocab, cfg, val, js_first (the page's shares, layer by layer)
+import numpy as np
+
+d, H, L = cfg["d"], cfg["H"], cfg["L"]; hs = d // H; T = 26
+stoi = {s: i for i, s in enumerate(vocab)}
+def layer_norm(x, w, b):
+    m = x.mean(-1, keepdims=True); v = x.var(-1, keepdims=True)
+    return (x - m) / np.sqrt(v + 1e-5) * w + b
+def gelu(x): return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x ** 3)))
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
+
+X = np.zeros((len(val), T), dtype=int); n = np.zeros(len(val), dtype=int)
+for r, (ti, name) in enumerate(val):
+    ids = [1 + ti] + [stoi[c] for c in name]
+    X[r, :len(ids)] = ids; n[r] = len(ids)
+letters = (np.arange(T)[None, :] >= 1) & (np.arange(T)[None, :] < n[:, None])   # every letter i >= 1
+causal = np.tril(np.ones((T, T), dtype=bool))    # look back, never ahead
+
+x = W["wte.weight"][X] + W["wpe.weight"][:T]
+first, ratio = np.zeros((L, H)), np.zeros((L, H))
+for l in range(L):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    q, k, v = [a.reshape(len(X), T, H, hs).transpose(0, 2, 1, 3) for a in (q, k, v)]
+    att = softmax(np.where(causal, q @ k.transpose(0, 1, 3, 2) / np.sqrt(hs), -np.inf))
+    first[l] = att[:, :, :, 0].transpose(0, 2, 1)[letters].mean(0)        # share on token 0
+    size = np.linalg.norm(v, axis=-1).transpose(0, 2, 1)                  # (names, T, H)
+    ratio[l] = size[:, 0].mean(0) / size[letters].mean(0)
+    x = x + (att @ v).transpose(0, 2, 1, 3).reshape(len(X), T, d) @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+
+for l in range(L):
+    for hd in range(H):
+        print(f"layer {l + 1}, head {hd + 1}: {first[l, hd]:5.1%} on the first token, value size x{ratio[l, hd]:.2f}")
+if js_first is not None:
+    print(f"largest difference from the page's shares: {np.abs(first - np.array(js_first)).max():.1e}")
+show("share on the first token", first, rows=["layer 1", "layer 2"], cols=["head 1", "head 2", "head 3", "head 4"])
+l, hd = np.unravel_index(first.argmax(), first.shape)
+export = {"layer": int(l), "head": int(hd)}   # the head that looks at the first token most, counted from 0
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>For the tiny GPT, the answer is mostly <strong>reading</strong>. Head 3 of layer 1 puts <strong>40%</strong> of a letter's attention on the 🐸 (an even spread gives 15%), and cutting the 🐸 from that one head raises the loss by <strong>0.35</strong>, more than any other head. That's the head carrying "frog" into the letters. The layer 2 heads look like rest stops: their share on the 🐸 is close to even, the 🐸's value is about a third the size of a letter's, and cutting it costs almost nothing. So puzzle ①'s head is real, and here it's useful. In big models, the balance tips the other way: the Gated Attention paper measured a baseline that puts <strong>46.7%</strong> of its attention on the first token, averaged across layers, and <strong>83%</strong> in one layer. No head needs to read one token that much.</p>
+
+<h2 id="room-for-nothing-a-sink-logit">Room for nothing: a sink logit per head</h2>
+
+<p>If heads need a parking spot, why not build one in? That's the nowhere slot from Demo 1: each head gets one learned number \(b\), a <strong>sink logit</strong>, that joins the softmax as an extra score with no value attached. A head with nothing to find can send its weight to \(b\) and write nothing. It costs 8 numbers in the frog-namer, one per head. OpenAI's gpt-oss models ship exactly this: "Each attention head has a learned bias in the denominator of the softmax", which "enables the attention mechanism to pay no attention to any tokens." They also use a sliding window of 128 tokens in every other layer, which is where a sink earns its keep.</p>
+
+<p>A sink logit has to be learned along with the rest, so I retrained the frog-namer from scratch three times with tiny GPT's recipe (4,000 steps, 32 names per step, seed 1): once plain, as a fair baseline, once with a sink logit per head, and once with the output gate from the next section. Pick them in Demo 2 and Demo 4 with the <b>model</b> chips.</p>
+
+<ul>
+  <li><strong>It uses the slot.</strong> The sink model sends <strong>13% to 35%</strong> of each head's attention to nowhere, the most in layer 2.</li>
+  <li><strong>The 🐸 stops being a parking spot.</strong> Layer 2's shares on the 🐸 drop to <strong>7% to 13%</strong>, below an even spread, against 13% to 22% for the plain retrained model.</li>
+  <li><strong>The window hurts a little less.</strong> At <em>W</em> = 4 with the 🐸 dropped, its loss is <strong>2.10</strong> against the plain model's 2.18; keeping the 🐸, they're level (1.58 and 1.59).</li>
+</ul>
+
+<p>A little less, not a lot. The sink took over the parking job, but no sink can bring back the category once the 🐸 leaves the window, and in our toy the category is most of the damage. (I trained a second seed offline to check the direction; it agreed.) In a big model, where the first token is a sink and little else, the parking job is most of the story, and that's why StreamingLLM found that a model pretrained with one dedicated, learnable sink token streams fine with only that token kept.</p>
+
+<h2 id="or-let-it-say-less-the-output-gate">Or let the head say less: the output gate</h2>
+
+<p>The second fix goes after the same problem from the other end. Let the head attend wherever softmax sends it, then multiply what it writes by a <strong>gate</strong>: a number between 0 and 1 for each output number, computed from the current token's own layer-normed input \(h_i\):</p>
+
+<div class="as-eq">\[ y_i' = y_i \odot \sigma(h_i W_G + b_G) \]</div>
+
+<p>Here \(y_i\) is the head's mix of values, \(\sigma\) is the sigmoid that squashes any number into 0 to 1, and \(\odot\) multiplies number by number. A head with nothing to say can close its gate instead of finding a token to park on. In a paper that won a NeurIPS 2025 Best Paper award, Qiu and colleagues at Qwen compared 30 variants of 15B mixture-of-experts and 1.7B dense models trained on 3.5 trillion tokens; a sigmoid gate on the output of attention worked best. In its one-gate-per-output-number form it cut the first-token share from <strong>46.7%</strong> to <strong>4.8%</strong>, and it is "used in the Qwen3-Next models".</p>
+
+<p>On our frog-namer, honestly, the gate does little. The gated retrain still has one layer-1 head with about a third of its attention on the 🐸 (reading the category, like before), its loss at <em>W</em> = 4 with the 🐸 dropped is 2.18, level with the plain model, and a second seed I trained offline went the other way on some numbers. That's not a contradiction of the paper: at 107,000 weights and 26 tokens the model hasn't grown big sinks to remove. Treat the 46.7% → 4.8% as the paper's result, not ours.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<ul>
+  <li><strong>StreamingLLM</strong> (Xiao et al., 2023) keeps "four initial tokens as attention sinks" plus a sliding window of recent tokens, and gives positions "within the cache rather than those in the original text". With that, Llama 2, MPT, Falcon and Pythia model text stably "with up to 4 million tokens and more", up to 22.2× faster than recomputing a sliding window from scratch.</li>
+  <li><strong>gpt-oss</strong> (OpenAI, 2025) alternates banded layers with a 128-token window and fully dense layers, and gives each head a learned sink logit in the softmax's denominator.</li>
+  <li><strong>Qwen3-Next</strong> uses Gated Attention's output gate.</li>
+  <li>The mirror image of our blank-emoji test: StreamingLLM replaced the first four tokens with line breaks and the model "still significantly emphasizes" them: "the absolute position of the starting tokens, rather than their semantic value, holds greater significance." In a big model the first token is mostly a parking spot; in our frog-namer it's also the prompt.</li>
+</ul>
+
+<p>Every long-context trick in the next pieces, reading only some tokens or squeezing the past into a fixed memory, has to answer the same question: where does a head put its attention when there's nothing worth reading? Now you know why that question matters.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Xiao, Tian, Chen, Han and Lewis, <a href="https://arxiv.org/abs/2309.17453">Efficient Streaming Language Models with Attention Sinks</a> (2023, ICLR 2024). Quoted: "the model collapses once the sequence length exceeds the cache size, i.e., even just evicting the KV of the first token"; on the first four tokens replaced by line breaks, "the model still significantly emphasizes these initial linebreak tokens" and "the absolute position of the starting tokens, rather than their semantic value, holds greater significance"; "we default to using four initial tokens as attention sinks"; "the Softmax operation, which requires attention scores to sum up to one for all contextual tokens"; "StreamingLLM focuses on positions within the cache rather than those in the original text"; "with up to 4 million tokens and more"; "up to 22.2× speedup"; on pretraining 160M-parameter models with a learnable sink token, "stable streaming perplexity with only the sink token added".</li>
+    <li>Qiu et al. (Qwen), <a href="https://arxiv.org/abs/2505.06708">Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free</a> (2025, NeurIPS 2025 oral and Best Paper award, one of 4 out of 5,290 accepted papers, as announced in the authors' <a href="https://github.com/qiuzh20/gated_attention">repository</a> and on <a href="https://www.alibabacloud.com/blog/602708">Alibaba Cloud's blog</a>). Quoted: "30 variants of 15B Mixture-of-Experts (MoE) models and 1.7B dense models trained on a 3.5 trillion token dataset"; the baseline's "average of 46.7% of attention scores across layers directed towards the first token", "reducing the proportion to 4.8%" with the gate (Figure 2), and its layer 21 at 83%; the gate \(Y' = Y \odot \sigma(XW_\theta)\) after scaled dot-product attention; "the most effective SDPA output gating is used in the Qwen3-Next models" (NeurIPS abstract).</li>
+    <li>OpenAI, <a href="https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf">gpt-oss-120b &amp; gpt-oss-20b Model Card</a> (2025-08-05), section 2: "attention blocks alternate between banded window and fully dense patterns, where the bandwidth is 128 tokens"; "Each attention head has a learned bias in the denominator of the softmax, similar to off-by-one attention and attention sinks, which enables the attention mechanism to pay no attention to any tokens."</li>
+    <li>The frog-namer, its weights, its 999 validation names and its loss of 1.45: <a href="../tiny.gpt/">Train a tiny GPT</a>.</li>
+  </ul>
+  <p>Measured here, in your browser, not quoted: every loss, share, value ratio and sampled name on this page. The three retrained models were trained offline in PyTorch with tiny GPT's recipe (AdamW, learning rate warmed to 0.003 over 100 steps then cosine to 0.0003, 4,000 steps of 32 names, seed 1), saved in 16-bit like the original, and are measured here like the original. The "second seed" remarks are from an offline run that isn't on this page.</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>idea</th><th>formula</th><th>in words</th></tr>
+  <tr><td>softmax weights</td><td>\(a_{ij} = e^{s_{ij}} / \sum_{j' \le i} e^{s_{ij'}}\)</td><td>always add up to 100%: a head must land somewhere</td></tr>
+  <tr><td>attention sink</td><td>large \(a_{i0}\), small \(v_0\)</td><td>a token where spare attention parks, adding little</td></tr>
+  <tr><td>sliding window</td><td>\(i - W &lt; j \le i\)</td><td>look back \(W\) tokens only; old tokens, the sink included, drop out</td></tr>
+  <tr><td>StreamingLLM</td><td>\(j = 0\) or \(i - W &lt; j \le i\)</td><td>keep the first tokens in view, always</td></tr>
+  <tr><td>sink logit</td><td>\(a_{ij} = e^{s_{ij}} / (e^{b} + \sum_{j'} e^{s_{ij'}})\)</td><td>a "nowhere" slot per head: weights may add up to less than 1</td></tr>
+  <tr><td>output gate</td><td>\(y_i' = y_i \odot \sigma(h_i W_G + b_G)\)</td><td>the head can turn down its own output instead of parking</td></tr>
+  <tr><td>blank emoji</td><td>\(\tfrac18 \sum_{c=1}^{8}\) <code>wte</code>\([c]\)</td><td>our test: a first token that says nothing</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Softmax gives every head 100% to spend on every token, even when there is nothing to find. Trained models deal with it by parking the spare attention on the first token, which every token can see. That's harmless until a sliding window takes the first token away: then the spare attention lands on random recent tokens, and the frog-namer's loss goes from 1.45 to 2.21 at <em>W</em> = 4. Keep that one token in view, as StreamingLLM does, and the names come back. In our toy, part of the damage is that the 🐸 also carries the category; the blank-emoji test shows the rest is pure parking. Real models now build the parking spot in, as a sink logit per head (gpt-oss), or let heads turn themselves down with an output gate (Qwen3-Next).</p>
+
+<p><strong>Try it yourself:</strong> in Demo 2, find the smallest window where keeping the 🐸 gives back the full-context loss, then switch to <b>+ sink logit</b> and see how far dropping it now hurts.</p>
+
+<p>If you want to go further: read StreamingLLM's section on why the first tokens and not others become sinks, look at the Gated Attention paper's attention maps with and without the gate, and read the architecture section of the gpt-oss model card. Next in the series: what to do when even a window is too much, and a model should read only the tokens that matter. Happy resting! ⚓🐸✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. The frog-namer is tiny GPT's own pretrained model, loaded from that article; the three retrained models were trained offline with the same recipe and are measured here, live, on all 999 validation names.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/reasoning.rl/"><small>← previous</small>Learning to reason from ✓ and ✗</a><a class="next" href="/to.read/w/sparse.attention/"><small>next →</small>Reading only what matters: sparse attention</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#every-head-has-to-land">Every head has to land somewhere</a></li><li><a href="#softmax-cant-say-nothing">Softmax can&#39;t say &#34;nothing&#34;: the forced choice</a></li><li><a href="#slide-the-window">Slide the window: the frog-namer loses its place</a></li><li><a href="#frog-or-parking-spot">Frog or parking spot? splitting the damage</a></li><li><a href="#reading-or-resting">Back to the 🐸 head: reading or resting?</a></li><li><a href="#room-for-nothing-a-sink-logit">Room for nothing: a sink logit per head</a></li><li><a href="#or-let-it-say-less-the-output-gate">Or let the head say less: the output gate</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Where attention goes to rest: sinks and gates</a></div>
+      <nav class="toc-nav"><ul><li><a href="#every-head-has-to-land">Every head has to land somewhere</a></li><li><a href="#softmax-cant-say-nothing">Softmax can&#39;t say &#34;nothing&#34;: the forced choice</a></li><li><a href="#slide-the-window">Slide the window: the frog-namer loses its place</a></li><li><a href="#frog-or-parking-spot">Frog or parking spot? splitting the damage</a></li><li><a href="#reading-or-resting">Back to the 🐸 head: reading or resting?</a></li><li><a href="#room-for-nothing-a-sink-logit">Room for nothing: a sink logit per head</a></li><li><a href="#or-let-it-say-less-the-output-gate">Or let the head say less: the output gate</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.sinks%2F&amp;text=Where&#43;attention&#43;goes&#43;to&#43;rest%3A&#43;sinks&#43;and&#43;gates" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.sinks%2F&amp;t=Where&#43;attention&#43;goes&#43;to&#43;rest%3A&#43;sinks&#43;and&#43;gates" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.sinks%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Where&#43;attention&#43;goes&#43;to&#43;rest%3A&#43;sinks&#43;and&#43;gates&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention.sinks%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/attention.sinks/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

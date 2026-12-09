@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention, one token at a time | Oliver Nguyen</title>
+  <meta name="description" content="Queries and keys as arrows you can drag, softmax as a spotlight, and three tiny matrices you set by hand until a head does what you want. An interactive, from-scratch explanation of attention: dot …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/attention/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Attention, one token at a time">
+  <meta property="og:description" content="Queries and keys as arrows you can drag, softmax as a spotlight, and three tiny matrices you set by hand until a head does what you want. An interactive, from-scratch explanation of attention: dot …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/attention/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_12afd60801e7c8f.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Attention, one token at a time">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-08T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-08T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_12afd60801e7c8f.png">
+  <meta name="twitter:title" content="Attention, one token at a time">
+  <meta name="twitter:description" content="Queries and keys as arrows you can drag, softmax as a spotlight, and three tiny matrices you set by hand until a head does what you want. An interactive, from-scratch explanation of attention: dot …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-08T00:00:00Z","datePublished":"2026-12-08T00:00:00Z","description":"Queries and keys as arrows you can drag, softmax as a spotlight, and three tiny matrices you set by hand until a head does what you want. An interactive, from-scratch explanation of attention: dot …","headline":"Attention, one token at a time","image":"https://olivernguyen.io/to.read/og/base-white_hu_12afd60801e7c8f.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/attention/","url":"https://olivernguyen.io/to.read/w/attention/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="head.js"></script>
+<script defer src="more.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a><a href="/to.read/w/attention.workshop/">workshop</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Attention, one token at a time 🔦
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time>
+          &nbsp;·&nbsp; ~35 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that attention lets each word "focus on the relevant parts of the sentence", met three letters Q, K and V and a formula with a softmax and a square root in it, nodded along, and come away unable to say what any of it actually does?</p>
+<p class="hook">Let's fix that. In this article every token is an arrow you can drag, every score is a number you can watch change, and softmax is a spotlight you can aim. By the end you'll set three tiny matrices by hand until a head does exactly what you want, and you'll know why it works. Under each demo there are drawers: <strong>▦ Numbers</strong> with the current values, <strong>∑ Math</strong> with the exact formulas, and <strong>🐍 Python</strong> with NumPy code you can edit and run right here. What the Python finds flows back into the picture. 🔦</p>
+
+<p class="small">About the 🐍 drawers: once the page has loaded, it downloads <a href="https://pyodide.org">Pyodide</a> (CPython compiled to WebAssembly) and NumPy in the background, about 10 MB, so Python is usually ready by the time you open one. Your code runs entirely in your browser.</p>
+
+<hr>
+
+<h2 id="ask-match-mix">Ask, match, mix</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 230" role="img" aria-label="The last token, d, sends out a question. Every earlier token holds up a label. The labels that match the question best get the widest beams, and their contents are mixed into a new version of o.">
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+  <marker id="ahr1" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <!-- beams from the asking token to the keys -->
+    <path d="M560,150 L42,70 L42,94 Z" fill="rgba(204,42,65,0.10)"/>
+    <path d="M560,150 L106,72 L106,112 Z" fill="rgba(204,42,65,0.14)"/>
+    <path d="M560,150 L298,68 L298,116 Z" fill="rgba(204,42,65,0.28)"/>
+    <path d="M560,150 L426,84 L426,100 Z" fill="rgba(204,42,65,0.08)"/>
+    <!-- tokens -->
+    <g text-anchor="middle">
+      <rect x="20" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="42" y="155">🐸</text>
+      <rect x="84" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="106" y="155">t</text>
+      <rect x="148" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="170" y="155">a</text>
+      <rect x="212" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="234" y="155">i</text>
+      <rect x="276" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="298" y="155">␣</text>
+      <rect x="340" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="362" y="155">t</text>
+      <rect x="404" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="426" y="155">o</text>
+      <rect x="468" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#22272a"/><text x="490" y="155">a</text>
+      <rect x="538" y="130" width="44" height="40" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2.5"/><text x="560" y="155" fill="#cc2a41" font-weight="600">d</text>
+    </g>
+    <!-- keys held up -->
+    <g font-size="11" fill="#6b6b6b" text-anchor="middle">
+      <line x1="42" y1="128" x2="42" y2="92" stroke="#22272a"/><rect x="24" y="72" width="36" height="20" rx="4" fill="#fff" stroke="#22272a"/><text x="42" y="86">key</text>
+      <line x1="106" y1="128" x2="106" y2="102" stroke="#22272a"/><rect x="88" y="82" width="36" height="20" rx="4" fill="#fff" stroke="#22272a"/><text x="106" y="96">key</text>
+      <line x1="298" y1="128" x2="298" y2="102" stroke="#22272a"/><rect x="280" y="82" width="36" height="20" rx="4" fill="#fff" stroke="#22272a"/><text x="298" y="96">key</text>
+      <line x1="426" y1="128" x2="426" y2="102" stroke="#22272a"/><rect x="408" y="82" width="36" height="20" rx="4" fill="#fff" stroke="#22272a"/><text x="426" y="96">key</text>
+    </g>
+    <text x="560" y="118" text-anchor="middle" fill="#cc2a41" font-size="11">query</text>
+    <text x="330" y="30" text-anchor="middle" fill="#cc2a41" font-size="12">beam width = how well each key matches the question</text>
+    <!-- values flow back -->
+    <path d="M298,172 C298,215 536.1,215 548.8,189.5 L552.2,182.8" fill="none" stroke="#cc2a41" stroke-width="2.2" marker-end="url(#ahr1)"/>
+    <path d="M106,172 C110,222 540,222 552,176" fill="none" stroke="#cc2a41" stroke-width="1" opacity="0.6"/>
+    <text x="330" y="226" text-anchor="middle" font-size="11.5" fill="#22272a">their values, mixed by those widths, become the new d</text>
+  </g>
+</svg>
+</figure>
+
+<p>Every token in a sentence does the same three things at once. It <strong>asks</strong> a question (its <em>query</em>), it <strong>holds up a label</strong> describing itself (its <em>key</em>), and it <strong>offers some contents</strong> to anyone who's interested (its <em>value</em>). A token compares its question with every earlier token's label, turns the matches into shares that add up to 100%, and takes that mix of the contents. That's attention. The rest of this article is about the three questions hiding in that paragraph:</p>
+
+<ol>
+  <li><strong>How do you compare a question with a label?</strong> The dot product.</li>
+  <li><strong>How do matches become shares?</strong> Softmax, the spotlight.</li>
+  <li><strong>Where do questions, labels and contents come from?</strong> Three small matrices, which you'll set by hand.</li>
+</ol>
+
+<p>Our running example is an old friend: <strong>🐸 tai toad</strong>, one of the frog names <a href="../tiny.gpt/">Train a tiny GPT</a> trained on, with the 🐸 in front. That's 10 tokens: the 🐸, 8 characters <code>t a i ␣ t o a d</code> and the end. The model never reads the end, only predicts it, so the demos show the 9 tokens a head reads. It has repeated letters (two t's, two a's), which will matter.</p>
+
+<h2 id="averaging-forgets-everything-a-bag-of-words">Averaging forgets everything: a bag of words</h2>
+
+<p>A model reads tokens one at a time, but a token alone means little. "bank" by a river, "bank" with a loan. So each token needs to gather information from the tokens around it. The simplest possible way: <strong>average them</strong>. Every word is an arrow of numbers (an <em>embedding</em>, as in <a href="../tiny.gpt/">the tiny GPT article</a>), so add the arrows up and divide by how many there are.</p>
+
+<p>Let's try it on a sentence where order matters. Linh pays Minh, or Minh pays Linh? Ask Linh which one she prefers.</p>
+
+<figure class="demo" id="bag">
+  <div class="demo-label">Demo 1 · The average of a sentence</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="bag-cv" aria-label="Three word arrows and their average. Drag an arrow's tip to change that word."></canvas>
+    <div class="controls">
+      <div class="strip" id="bag-strip"></div>
+      <div class="btns"><button type="button" class="primary" id="bag-swap">⇄ swap Linh and Minh</button><button type="button" id="bag-shuf">shuffle</button><button type="button" id="bag-reset">reset</button></div>
+      <div class="readout small" id="bag-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Press <strong>⇄ swap</strong> or <strong>shuffle</strong> and watch the dashed average arrow. It doesn't move. Drag the tip of any word to change what it means: the average moves, but swapping still doesn't.</figcaption>
+  <details class="panel" data-mat="bag">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="bag">
+    <summary>∑ Math</summary>
+    <p>With \(n\) word arrows \(x_1, \dots, x_n\), the average gives every word the same share, \(1/n\):</p>
+    $$\bar{x} = \frac{1}{n}\sum_{j=1}^{n} x_j$$
+    <p>Addition doesn't care about order (\(a + b = b + a\)), so any reordering of the words gives the same \(\bar x\). Right now:</p>
+    <div class="texlive" id="bag-tex"></div>
+  </details>
+  <details class="panel py" data-py="bag">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+from itertools import permutations
+
+# injected: words (the sentence, in its current order), arrows (word -> [x, y])
+for order in permutations(words):
+    X = np.array([arrows[w] for w in order])   # one row per word
+    avg = X.mean(axis=0)                        # same share for everyone: 1/n
+    print(f"{' '.join(order):16s} average = ({avg[0]:+.3f}, {avg[1]:+.3f})")
+
+show("X", np.array([arrows[w] for w in words]), rows=words, cols=["x", "y"])
+export = {"order": ["Minh", "pays", "Linh"]}   # the demo shows this order
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: all six orders of the three words give <strong>exactly the same average</strong>, to the last digit. An average is a <em>bag of words</em>: it knows what's in the bag, not who did what to whom. And it treats every word as equally important, when "pays" obviously needs to know who's paying more than it needs to know about itself.</p>
+
+<p>So we want a <em>weighted</em> average, where each token picks its own weights, depending on what it is and what the others are. To pick weights, a token needs a way to say what it's looking for. That's a lookup, which brings us to dictionaries.</p>
+
+<h2 id="a-dictionary-that-s-allowed-to-be-fuzzy-keys-and-values">A dictionary that's allowed to be fuzzy: keys and values</h2>
+
+<p>A Python dictionary is an exact lookup. Say it holds, for each kind of name in the tiny GPT's training list, how long those names are on average. <code>lengths["🐸"]</code> returns the frogs' number, and <code>lengths["slimy and green"]</code> crashes. Each entry has a <strong>key</strong> (what you match against) and a <strong>value</strong> (what you get back).</p>
+
+<p>Now let's make it fuzzy. Put four of the tiny GPT's kinds of name on a map: right means animal, left means plant, up means it lives in or near water, down means dry land. I placed them by hand, roughly. The key of each kind is its arrow on that map. Your question is an arrow too, the <strong>query</strong>. Instead of demanding an exact match, score how well the query lines up with every key, and give back a blend of all the values, mostly from the keys that match best.</p>
+
+<figure class="demo" id="dict">
+  <div class="demo-label">Demo 2 · A fuzzy dictionary</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="dict-cv" aria-label="Four kinds of name from the tiny GPT (fish, frogs, snakes, trees) as key arrows, and a red query arrow. Drag anywhere to move the query. Arrow keys rotate it."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">lookup</span><button type="button" data-m="hard">exact</button><button type="button" data-m="soft" class="on">fuzzy</button></div>
+      <div id="dict-rows"></div>
+      <div class="readout" id="dict-out" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="dict-reset">reset</button></div>
+    </div>
+  </div>
+  <figcaption>Drag anywhere on the map to aim your question (the red arrow). Switch between <strong>exact</strong>, which takes the single best match, and <strong>fuzzy</strong>, which blends. Each value is the average length of that kind's names in the tiny GPT's training list, in characters (spaces and hyphens count, since the model writes them too).</figcaption>
+  <details class="panel" data-mat="dict">
+    <summary>▦ Numbers</summary>
+    <p class="small">The values <b>v</b> are computed from the tiny GPT's training names (<code>TG.DATA.train</code> in its <code>data.js</code>): 1,350 fish, 1,350 frogs, 1,350 snakes and 822 trees. The key positions are hand-picked.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="dict">
+    <summary>∑ Math</summary>
+    <p>Query \(q\), keys \(k_j\), values \(v_j\). Score every key, turn the scores into weights \(a_j\) that add up to 1, and blend the values:</p>
+    $$s_j = q \cdot k_j \qquad a_j = \frac{e^{s_j}}{\sum_{j'} e^{s_{j'}}} \qquad \text{answer} = \sum_j a_j\, v_j$$
+    <p>The exact lookup is the same formula with all the weight on the best score: \(a_j = 1\) for the largest \(s_j\), 0 elsewhere. The next two sections take \(s_j\) and \(a_j\) apart. Right now:</p>
+    <div class="texlive" id="dict-tex"></div>
+  </details>
+  <details class="panel py" data-py="dict">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import json
+import numpy as np
+from pyodide.http import pyfetch
+
+# injected: kinds, keys (one [x, y] per kind, hand-placed), values, query
+# recompute the values from the tiny GPT's own training list
+text = await (await pyfetch("../tiny.gpt/data.js")).string()
+data, _ = json.JSONDecoder().raw_decode(text[text.index("TG.DATA = ") + 10:])
+labels = [t["emoji"] + " " + t["label"] for t in data["types"]]
+for kind, given in zip(kinds, values):
+    names = [n for t, n in data["train"] if labels[t] == kind]
+    print(f"{kind:8s} {len(names):5d} names, average length {np.mean([len(n) for n in names]):.2f} (demo: {given:.2f})")
+
+K = np.array(keys)                 # (4, 2) the labels
+v = np.array(values)               # (4,)   the contents
+q = np.array(query)                # your question
+# q = np.array([2.0, -0.5])        # try: an animal on dry land
+
+s = K @ q                          # one score per key: how well it lines up
+a = np.exp(s - s.max())            # softmax (minus the max keeps exp small)
+a = a / a.sum()
+for kind, si, ai, vi in zip(kinds, s, a, v):
+    print(f"{kind:8s} score {si:+.2f}  weight {ai:6.1%}  value {vi:.2f}")
+print(f"exact: {v[s.argmax()]:.2f}   fuzzy: {a @ v:.2f}")
+show("weights", a, rows=kinds)
+export = {"query": q.tolist()}     # the demo moves the query here
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the query starts between 🐸 frogs and 🐟 fish. In <strong>exact</strong> mode the answer is the frogs' <span id="dict-exact">18.3</span> characters, and it jumps to the fish's 15.7 the moment you sweep the query past the boundary between them. In <strong>fuzzy</strong> mode it's <span id="dict-fuzzy">17.3</span>, a blend of the two, and it slides smoothly as you move. That smoothness is the whole point. A model learns by nudging its numbers a little and checking whether the answer improved (as in the <a href="../neural.network/">neural network article</a>), and a jump gives it nothing to nudge. <strong>Attention is a fuzzy dictionary lookup that every token does at once</strong>, with its own query, over every earlier token's key and value.</p>
+
+<p>The demo used two operations without explaining them: a score for "how well does the query line up with this key", and a recipe that turns scores into weights. Let's take the score first.</p>
+
+<h2 id="pointing-the-same-way-the-dot-product">Pointing the same way: the dot product</h2>
+
+<p>To score a query against a key, multiply their matching numbers and add up the results. For two-number arrows that's \(q_1k_1 + q_2k_2\). It's called the <strong>dot product</strong>, and it's the whole of attention's "matching".</p>
+
+<figure class="demo" id="dot">
+  <div class="demo-label">Demo 3 · The dot product</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="dot-cv" aria-label="A red query arrow and a dark key arrow. Drag either tip. The shadow of the key on the query is drawn."></canvas>
+    <div class="controls">
+      <div class="readout" id="dot-out" aria-live="polite"></div>
+      <div class="btns"><button type="button" data-p="same">same way</button><button type="button" data-p="right">right angle</button><button type="button" data-p="opp">opposite</button><button type="button" data-p="long">longer key</button><button type="button" id="dot-reset">reset</button></div>
+    </div>
+  </div>
+  <figcaption>Drag the tip of the red query or the dark key. The thick line along the query is the key's shadow on it. Try the buttons: pointing the same way, at a right angle, opposite, and the same direction with a longer key.</figcaption>
+  <details class="panel" data-mat="dot">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="dot">
+    <summary>∑ Math</summary>
+    <p>Two ways to compute the same number. Multiply and add, or multiply the lengths by the cosine of the angle \(\theta\) between the arrows:</p>
+    $$q\cdot k = q_1k_1 + q_2k_2 = \lVert q\rVert\,\lVert k\rVert\cos\theta$$
+    <p>\(\cos\theta\) is 1 when they point the same way, 0 at a right angle and −1 when opposite. The same formula works with any number of entries: real heads use 64 or 128 (16 in the tiny GPT). Right now:</p>
+    <div class="texlive" id="dot-tex"></div>
+  </details>
+  <details class="panel py" data-py="dot">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: q, k (two arrows)
+q, k = np.array(q), np.array(k)
+print("multiply and add:", q[0] * k[0] + q[1] * k[1])
+print("numpy q @ k:     ", q @ k)
+cos = q @ k / (np.linalg.norm(q) * np.linalg.norm(k))
+print(f"angle: {np.degrees(np.arccos(np.clip(cos, -1, 1))):.1f} degrees, cos = {cos:.3f}")
+
+# the same rule with 64 numbers per arrow: random arrows are nearly at right angles
+rng = np.random.default_rng(0)
+a, b = rng.normal(size=64), rng.normal(size=64)
+print(f"two random 64-number arrows: cos = {a @ b / np.linalg.norm(a) / np.linalg.norm(b):+.3f}")
+
+export = {"q": q.tolist(), "k": (-k).tolist()}   # flip the key: the score flips sign
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the score is <strong>big and positive when the arrows point the same way</strong>, zero at a right angle, and negative when they point apart. It also grows with length: the <strong>longer key</strong> button doubles the score without changing the direction. So "matching" in attention is a mix of "pointing the same way" and "being long". Keep the second part in mind, it comes back twice.</p>
+
+<p>Scores can be any number, positive or negative. To blend values we need weights that are positive and add up to 1. That's the spotlight's job.</p>
+
+<h2 id="the-spotlight-softmax">The spotlight: softmax</h2>
+
+<p>Softmax takes a list of scores, raises \(e\) to each one (so every result is positive and bigger scores win by a lot), and divides by the total (so they add up to 1). Here it is aiming at the tokens of <code>🐸 tai toad</code>. Each token's key is an arrow: the six letters fan out to the right, 30° apart, and the 🐸 points left. Your query is the red arrow, and the beams are as wide as the weights.</p>
+
+<figure class="demo wide" id="spot">
+  <div class="demo-label">Demo 4 · The spotlight</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="spot-cv" aria-label="The key arrows of the tokens of tai toad and a red query. Drag anywhere to aim the query; beams show the softmax weights. Arrow keys rotate the query, plus and minus change its length."></canvas>
+    <div class="controls">
+      <div class="strip" id="spot-strip"></div>
+      <label class="sl"><span>temperature</span><input type="range" min="-1.5" max="1.5" step="0.05" value="0" id="spot-t" aria-label="temperature, logarithmic"><output id="spot-to"></output></label>
+      <div class="readout small" id="spot-out" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="spot-reset">reset</button></div>
+    </div>
+  </div>
+  <figcaption>Drag anywhere to aim the query. Sweep it slowly around the circle and watch the spotlight hand over from one letter to the next. Then drag the tip further out, or turn the <strong>temperature</strong> down: the beam narrows onto one letter. Turn it up and the light spreads evenly. Both t's share one arrow, and so do both a's.</figcaption>
+  <details class="panel" data-mat="spot">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="spot">
+    <summary>∑ Math</summary>
+    <p>For scores \(s_j = q\cdot k_j\) and a temperature \(\tau\):</p>
+    $$a_j = \operatorname{softmax}(s/\tau)_j = \frac{e^{s_j/\tau}}{\sum_{j'} e^{s_{j'}/\tau}}$$
+    <p>Only differences between scores matter: adding the same number to every \(s_j\) multiplies every \(e^{s_j}\) by the same factor, which the division cancels. That's why code subtracts the largest score first (it keeps \(e^{s}\) from overflowing). Doubling the query's length doubles every score, which is the same as halving \(\tau\). Right now:</p>
+    <div class="texlive" id="spot-tex"></div>
+  </details>
+  <details class="panel py" data-py="spot">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, K (one key arrow per token), query, tau (the temperature τ)
+K, q = np.array(K), np.array(query)
+
+def softmax(s):
+    e = np.exp(s - s.max())          # subtracting the max changes nothing but keeps e small
+    return e / e.sum()
+
+s = K @ q
+for t in [4.0, 1.0, 0.25, tau]:
+    a = softmax(s / t)
+    print(f"tau = {t:5.2f}   biggest weight {a.max():6.1%} on {tokens[a.argmax()]!r}")
+
+show("scores", s, rows=tokens)
+show("weights", softmax(s / tau), rows=tokens)
+export = {"query": (2 * q).tolist(), "tau": tau}   # twice as long: like halving tau
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: <strong>the spotlight's sharpness depends on the query's length</strong>, not only its direction. A short query lights everything almost evenly; a long one in the same direction locks onto one letter. Temperature does the same thing from the outside. And a query pointing left lights up the 🐸, since it's the only key pointing that way. Hold on to that one too.</p>
+
+<p>There's a catch, and it's why the attention formula has a square root in it. Our arrows have 2 numbers. Real heads use 64 or 128 (the tiny GPT uses 16), and a dot product adds up one product per number. With more numbers, scores get bigger, and big scores make a very sharp spotlight.</p>
+
+<figure class="demo" id="sqrtd">
+  <div class="demo-label">Demo 5 · Why divide by √d<sub>k</sub></div>
+  <div class="btns"><span class="lbl">head size d<sub>k</sub></span><span id="sq-d"></span></div>
+  <div class="btns"><span class="lbl">scores</span><button type="button" data-s="raw">q·k</button><button type="button" data-s="scaled" class="on">q·k / √d<sub>k</sub></button><button type="button" id="sq-new">new draw</button><button type="button" id="sq-reset">reset</button></div>
+  <div class="bars" id="sq-bars" aria-live="polite"></div>
+  <div class="readout small" id="sq-out"></div>
+  <figcaption>One random query and 8 random keys, every number drawn from the same bell curve. Pick a bigger head size <strong>d<sub>k</sub></strong> (the numbers in each query and key) with raw scores <strong>q·k</strong> and watch one bar take everything. Switch to <strong>q·k / √d<sub>k</sub></strong> and the spread stays the same at every size. Press <strong>new draw</strong> for other random arrows.</figcaption>
+  <details class="panel" data-mat="sqrtd">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="sqrtd">
+    <summary>∑ Math</summary>
+    <p>If the \(d_k\) numbers of \(q\) and \(k\) are independent with mean 0 and variance 1, each product \(q_mk_m\) has mean 0 and variance 1, and a sum of \(d_k\) of them has variance \(d_k\):</p>
+    $$\operatorname{Var}(q\cdot k) = \sum_{m=1}^{d_k}\operatorname{Var}(q_mk_m) = d_k \qquad\Rightarrow\qquad \operatorname{Var}\!\left(\frac{q\cdot k}{\sqrt{d_k}}\right) = 1$$
+    <p>So the typical score grows like \(\sqrt{d_k}\), and dividing by \(\sqrt{d_k}\) brings it back to about 1 at any size. This is the "scaled" in <em>scaled dot-product attention</em>. Right now:</p>
+    <div class="texlive" id="sq-tex"></div>
+  </details>
+  <details class="panel py" data-py="sqrtd">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: d_k (the selected head size)
+rng = np.random.default_rng(1)
+
+def softmax(s):
+    e = np.exp(s - s.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+print("  d_k   score spread   biggest weight (raw)   biggest weight (/ sqrt d_k)")
+for dk in [2, 8, 32, 128, 512]:
+    q = rng.normal(size=(2000, 1, dk))           # 2000 trials, 1 query each
+    k = rng.normal(size=(2000, 8, dk))           # 8 keys each
+    s = (q * k).sum(-1)                          # (2000, 8) dot products
+    raw = softmax(s).max(-1).mean()
+    scaled = softmax(s / np.sqrt(dk)).max(-1).mean()
+    print(f"{dk:5d}   {s.std():10.1f}   {raw:20.1%}   {scaled:24.1%}")
+
+export = {"d_k": 512}                            # the demo jumps to d_k = 512
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: with raw scores, the spread of the scores grows like \(\sqrt{d_k}\) (about 22 at \(d_k = 512\)), and the biggest of 8 weights averages 96% over 300 draws: one key takes nearly everything. A spotlight that sharp is a problem when learning: the weights barely change when the scores change a little, so the head gets almost no signal about which way to improve. Dividing by \(\sqrt{d_k}\) keeps the spotlight equally soft at every size. That one division is why the 2017 paper that introduced the transformer, <em>Attention Is All You Need</em>, called its version <strong>scaled dot-product attention</strong>.</p>
+
+<p>From here on, every score is \(q\cdot k / \sqrt 2\), since our heads have \(d_k = 2\). Now: where do the queries and keys come from?</p>
+
+<h2 id="asking-labelling-answering-w-q-w-k-w-v">Asking, labelling, answering: W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></h2>
+
+<p>In the spotlight demo you aimed the query by hand. In a real model, each token has one arrow, and it needs three different ones: a query (what am I looking for?), a key (what do I have?) and a value (what do I pass on?). The trick is cheap. Multiply the token's arrow by three small matrices:</p>
+
+<div class="eq">q = x <span class="hl">W<sub>Q</sub></span> &nbsp;&nbsp; k = x <span class="hl">W<sub>K</sub></span> &nbsp;&nbsp; v = x <span class="hl">W<sub>V</sub></span></div>
+
+<p>A 2 × 2 matrix moves arrows around: it can stretch them, flip them, rotate them or squash them flat. We write the arrow as a row on the left, \(xW\), the way code does: the first row of the matrix says where it sends the arrow pointing right, and the second where it sends the arrow pointing up. <strong>W<sub>Q</sub> and W<sub>K</sub> together decide who looks at whom; W<sub>V</sub> decides what gets passed along.</strong> A training run finds these numbers by gradient descent. Here, you're the training run.</p>
+
+<p>One more thing before you start. A real token's arrow has many more numbers (64 in the tiny GPT, thousands in big models), enough room to say both <em>which letter</em> it is and <em>where</em> it sits. Ours have two, so the queries and keys read one or the other. In the <strong>letters</strong> view, each token's arrow is its letter's arrow from the spotlight demo. In the <strong>positions</strong> view, each token's arrow is a clock hand that turns 40° per position, the same for every word. Values always carry the letter.</p>
+
+<figure class="demo wide" id="head">
+  <div class="demo-label">Demo 6 · Be the head</div>
+  <div class="btns" id="hd-puz" role="group" aria-label="puzzle"><span class="lbl">puzzle</span></div>
+  <div class="goal" id="hd-goal" aria-live="polite"></div>
+  <div class="headgrid">
+    <div>
+      <canvas class="plane" id="hd-cv" aria-label="The asking token's query (red) and every key it can see, with spotlight beams. Tap a token below to pick who asks."></canvas>
+    </div>
+    <div class="controls">
+      <div class="btns"><span class="lbl">q, k read</span><button type="button" data-v="letters">letters</button><button type="button" data-v="positions">positions</button></div>
+      <div class="btns"><span class="lbl">word</span><input type="text" class="wordin" id="hd-word" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="the word, using the letters a d i o t and space"></div>
+      <div class="hint small" id="hd-wmsg"></div>
+      <div class="mats3">
+        <div id="hd-wq"></div>
+        <div id="hd-wk"></div>
+        <div id="hd-wv"></div>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="hd-strip"></div>
+  <div class="readout small" id="hd-out" aria-live="polite"></div>
+  <div class="btns"><button type="button" id="hd-link">copy link to this head</button><button type="button" id="hd-show">show a solution</button><button type="button" id="hd-reset">reset</button><span class="small" id="hd-linkmsg" aria-live="polite"></span></div>
+  <details class="ch-hint panel" id="hd-hint"><summary>hint</summary><div id="hd-hinttext"></div></details>
+  <figcaption>Pick a puzzle, then change <strong>W<sub>Q</sub></strong> and <strong>W<sub>K</sub></strong> until every letter shows a ✓. Drag a number sideways to change it, tap it to type, or use the buttons under each matrix (⟲ and ⟳ rotate what it outputs by 40°). Tap a token in the strip to see the head through its eyes. When you solve one, the link to your head is in the address bar: send it to someone.</figcaption>
+  <details class="panel" data-mat="head">
+    <summary>▦ Numbers</summary>
+    <p class="small">One row per token. <b>Q</b>, <b>K</b>, <b>V</b> are the arrows after the matrices; <b>A</b> is the attention: row = who asks, column = who is looked at, masked cells are empty.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="head">
+    <summary>∑ Math</summary>
+    <p>Token \(i\)'s arrow is \(x_i\) (a letter or a position, depending on the view) and its letter arrow is \(\ell_i\). With \(d_k = 2\):</p>
+    $$q_i = x_i W_Q \qquad k_j = x_j W_K \qquad v_j = \ell_j W_V \qquad s_{ij} = \frac{q_i\cdot k_j}{\sqrt 2} \qquad a_{ij} = \frac{e^{s_{ij}}}{\sum_{j'\le i} e^{s_{ij'}}} \qquad y_i = \sum_{j\le i} a_{ij}\,v_j$$
+    <p>Note \(q_i\cdot k_j = x_i W_Q W_K^\top x_j^\top\): only the product \(W_Q W_K^\top\) matters for the pattern, which is why many different pairs of matrices solve the same puzzle. The tiny GPT does the same with two extras: it adds a bias to each (\(x_iW_Q + b_Q\)), and its \(x_i\) is the token's arrow after layer norm. For the asking token right now:</p>
+    <div class="texlive" id="hd-tex"></div>
+    <div class="texlive" id="hd-tex2"></div>
+  </details>
+  <details class="panel py" data-py="head">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, X (each token's arrow in the current view), puzzle,
+# WQ, WK (your matrices), PASS (the share each letter needs)
+X, n = np.array(X), len(tokens)
+causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+
+def attention(WQ, WK):
+    Q, K = X @ WQ, X @ WK                        # q_i = x_i W_Q, for every row at once
+    S = Q @ K.T / np.sqrt(2)
+    S = np.where(causal, S, -np.inf)
+    A = np.exp(S - S.max(1, keepdims=True))
+    return A / A.sum(1, keepdims=True)
+
+def shares(A):                                   # each letter's share on its target
+    if puzzle == "start": return A[1:, 0]
+    if puzzle == "prev":  return np.array([A[i, i - 1] for i in range(1, n)])
+    return np.array([sum(A[i, j] for j in range(i + 1) if tokens[j] == tokens[i]) for i in range(1, n)])
+
+print("your head: worst letter gets", f"{shares(attention(np.array(WQ), np.array(WK))).min():.0%}")
+
+# let Python play: start random, keep any small change that helps the worst letter
+rng = np.random.default_rng(0)
+best = rng.uniform(-5, 5, 8)
+score = lambda m: shares(attention(m[:4].reshape(2, 2), m[4:].reshape(2, 2))).min()
+for step in range(1500):
+    cand = np.clip(best + rng.normal(0, 2.5 if step < 300 else 0.4, 8), -5, 5).round(1)
+    if score(cand) > score(best):
+        best = cand
+print("search found a head whose worst letter gets", f"{score(best):.0%}")
+show("A", attention(best[:4].reshape(2, 2), best[4:].reshape(2, 2)), rows=tokens, cols=tokens)
+export = {"WQ": best[:4].reshape(2, 2).tolist(), "WK": best[4:].reshape(2, 2).tolist()}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice, once you've had a go (spoilers in this paragraph). <strong>Look at the start</strong> is solved by keeping only the left-right part of the arrows and flipping the key's sign: every letter points right, so every query points right, and the only key that then points right too is the 🐸's. <strong>Look one back</strong> is a rotation: turn every query back by one clock step (⟳ on W<sub>Q</sub>), so each position's question points exactly at the position before it. <strong>Find your twin</strong> is the identity, made long: then each letter's query is its own key, and long arrows make a sharp spotlight.</p>
+
+<p>Look at the twin puzzle's answer for the second <code>t</code>: it splits its attention between itself and the first <code>t</code>, about half each. It has to. In the letters view the two t's have identical arrows, so no matrix can tell "me" from "an earlier me". That needs positions, and we'll get there. Notice too what Python's search exports: rarely the tidy answer above, yet it works. Many matrices make the same head, because only \(W_Q^\top W_K\) matters.</p>
+
+<p>Real models really do grow heads like these. Heads that look at the previous token are common in trained transformers, and heads that park their spare attention on the very first token are so common that they have a name, <strong>attention sinks</strong>. But we skipped something. In every puzzle, the letters only looked back. Why?</p>
+
+<h2 id="no-peeking-the-causal-mask">No peeking: the causal mask</h2>
+
+<p>A GPT is trained to guess the next token. During training it reads a whole name at once and makes a guess at every position in parallel: after <code>t</code> guess <code>a</code>, after <code>ta</code> guess <code>i</code>, and so on. If the token at position 3 could look at position 4, it could just copy the answer. Let's build that cheater: the <strong>look one ahead</strong> head is "look one back" with the rotation turned the other way.</p>
+
+<figure class="demo" id="mask">
+  <div class="demo-label">Demo 7 · Who can see whom</div>
+  <div class="btns" id="mk-heads" role="group" aria-label="head"><span class="lbl">head</span></div>
+  <div class="btns"><label class="chk"><input type="checkbox" id="mk-on" checked> causal mask</label><button type="button" id="mk-reset">reset</button></div>
+  <div class="heatwrap" id="mk-grid"></div>
+  <div class="readout small" id="mk-out" aria-live="polite"></div>
+  <figcaption>Each row is a token asking; each column is a token it looks at. Pick <strong>look one ahead</strong>, then untick <strong>causal mask</strong>: the red diagonal moves above the line. Tap a row to read it.</figcaption>
+  <details class="panel" data-mat="mask">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="mask">
+    <summary>∑ Math</summary>
+    <p>The mask sets every score above the diagonal to \(-\infty\) before the softmax, and \(e^{-\infty} = 0\). It's the same as summing only over \(j' \le i\), as the tiny GPT article writes it:</p>
+    $$s_{ij} \leftarrow \begin{cases} s_{ij} & j \le i \\ -\infty & j > i\end{cases} \qquad\Rightarrow\qquad a_{ij} = 0 \text{ for } j > i$$
+    <p>The weights that would have gone ahead are shared out among the tokens that remain, in proportion to their \(e^{s}\). Right now, for the selected row:</p>
+    <div class="texlive" id="mk-tex"></div>
+  </details>
+  <details class="panel py" data-py="mask">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, S (the head's scores, before any mask), mask (the checkbox)
+S, n = np.array(S), len(tokens)
+causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+print(causal.astype(int))                       # 1 = allowed, 0 = the future
+
+def softmax_rows(S):
+    A = np.exp(S - S.max(1, keepdims=True))
+    return A / A.sum(1, keepdims=True)
+
+open_A = softmax_rows(S)
+masked_A = softmax_rows(np.where(causal, S, -np.inf))
+peek = [open_A[i, i + 1] for i in range(1, n - 1)]   # the share on the answer itself
+print(f"no mask: on average {np.mean(peek):.0%} of each letter's attention is on the next letter")
+print(f"mask:    {masked_A[~causal].sum():.0f} total attention on the future")
+show("A (masked)", masked_A, rows=tokens, cols=tokens)
+export = {"mask": True}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: without the mask, the cheater puts <strong id="mk-claim">almost all</strong> of each letter's attention on the very letter it's supposed to guess. Training would happily learn that, and the model would be useless the moment it has to write something new, when the next letter doesn't exist yet. With the mask on, the same head can't see ahead: the light falls back on the token itself, the best match it has left. <strong>The mask makes training honest</strong>, and it's why one pass over a name trains every position at once. It's also why a chatbot reads your whole prompt in one go but writes its answer one token at a time.</p>
+
+<p>Each head we've built answers one question. A letter usually needs several answers at once.</p>
+
+<h2 id="several-questions-at-once-multi-head">Several questions at once: multi-head</h2>
+
+<p>Run several heads side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>, then glue their outputs together. Here are the three heads from the puzzles, solved, looking at <code>🐸 tai toad</code> together.</p>
+
+<figure class="demo wide" id="multi">
+  <div class="demo-label">Demo 8 · Three heads, one token</div>
+  <div class="strip" id="mh-strip"></div>
+  <div class="mh3" id="mh-planes">
+    <div><div class="mhname">head 1 · look at the start</div><canvas class="plane" aria-label="head 1, look at the start"></canvas></div>
+    <div><div class="mhname">head 2 · look one back</div><canvas class="plane" aria-label="head 2, look one back"></canvas></div>
+    <div><div class="mhname">head 3 · find your twin</div><canvas class="plane" aria-label="head 3, find your twin"></canvas></div>
+  </div>
+  <div class="readout" id="mh-out" aria-live="polite"></div>
+  <div class="btns"><button type="button" id="mh-reset">reset</button></div>
+  <figcaption>Tap a token in the strip: all three heads ask on its behalf at once. The line below says what each head brings back, read as the closest letter. Try the second <code>a</code>.</figcaption>
+  <details class="panel" data-mat="multi">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="multi">
+    <summary>∑ Math</summary>
+    <p>With \(h\) heads, each computes its own output \(y^{(1)}_i, \dots, y^{(h)}_i\); the layer glues them side by side into one longer arrow and mixes them with one more matrix \(W_O\) (the tiny GPT calls it <code>attn.c_proj</code>):</p>
+    $$\text{MultiHead}(x)_i = \begin{bmatrix} y^{(1)}_i & \cdots & y^{(h)}_i\end{bmatrix} W_O$$
+    <p>Here \(h = 3\) heads of 2 numbers make 6; in the tiny GPT, 4 heads of 16 make 64, the size of the token's own arrow. Right now, for the selected token:</p>
+    <div class="texlive" id="mh-tex"></div>
+  </details>
+  <details class="panel py" data-py="multi">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, letters (each token's letter arrow), positions (each token's clock hand),
+# heads (a list of {name, view, WQ, WK}); values are the letter arrows (WV = identity)
+n, L = len(tokens), np.array(letters)
+causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+
+def head(h):
+    X = L if h["view"] == "letters" else np.array(positions)
+    Q, K = X @ np.array(h["WQ"]), X @ np.array(h["WK"])
+    S = np.where(causal, Q @ K.T / np.sqrt(2), -np.inf)
+    A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
+    return A @ L                                  # (n, 2): each token's mix of letters
+
+out = np.concatenate([head(h) for h in heads], axis=1)   # (n, 6): three heads glued together
+# out[:, 0:2] is head 1, out[:, 2:4] head 2, out[:, 4:6] head 3 (Python counts from 0)
+names = ["🐸", *"tai␣od"]
+def closest(v):
+    sims = [v @ L[tokens.index(t)] if t in tokens else -9 for t in names]
+    return names[int(np.argmax(sims))]
+for i, t in enumerate(tokens):
+    print(f"{i} {t!r:4s} ->", "  ".join(closest(out[i, 2 * k:2 * k + 2]) for k in range(3)))
+show("concat", out, rows=tokens, cols=["h1 x", "h1 y", "h2 x", "h2 y", "h3 x", "h3 y"])
+export = {"token": n - 2}                         # the demo selects the second-to-last token
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: for the second <code>a</code>, head 1 brings back the 🐸, head 2 brings back <code>o</code>, the letter just before it, and head 3 brings back <code>a</code>. After this one layer, that token's arrow knows <strong>"I'm in a frog name, an o came right before me, and I'm an a that has appeared earlier in this word"</strong>, which it couldn't know alone. Heads don't talk to each other inside a layer, but the next layer reads all their answers. That's how heads build on each other: a "previous letter" head in one layer and a head in the next layer that uses its answer form a pair called an <em>induction head</em>, which lets a model copy patterns it has seen earlier in its prompt.</p>
+
+<p>One thing has been bothering us since the bag of words. In the letters view, how would a head know the order of the letters at all?</p>
+
+<h2 id="where-am-i-positions">Where am I? positions</h2>
+
+<p>Take the last letter of a word and shuffle the letters before it. A head reading only letter arrows sees the same keys and values, just in different seats, so it computes <strong>the same weights per letter and the same output</strong>. To attention, <code>tai toad</code> and <code>ota tiad</code> look identical from the end. That's the bag of words again, wearing a nicer suit.</p>
+
+<p>The fix is to mix position into the arrows. The tiny GPT does it the classic way: it adds a learned arrow for each position to the token's arrow (its <code>wpe.weight</code> table). Most big models today do something prettier, called <strong>RoPE</strong> (rotary position embedding, 2021): <strong>rotate each query and key by an angle that grows with its position</strong>. Let's try both.</p>
+
+<figure class="demo wide" id="rope">
+  <div class="demo-label">Demo 9 · Positions: added or rotated</div>
+  <div class="btns" id="rp-mode" role="group" aria-label="positions"><span class="lbl">positions</span><button type="button" data-m="none" class="on">none</button><button type="button" data-m="add">added</button><button type="button" data-m="rope">rotated (RoPE)</button></div>
+  <div class="grid-plane">
+    <canvas class="plane" id="rp-cv" aria-label="The last token's query and the keys it sees, after positions are applied. Dashed arrows are the keys before rotation."></canvas>
+    <div class="controls">
+      <div class="strip" id="rp-strip"></div>
+      <label class="sl"><span>θ per step</span><input type="range" min="0" max="40" step="1" value="20" id="rp-th" aria-label="degrees of rotation per position"><output id="rp-tho"></output></label>
+      <div class="btns"><button type="button" class="primary" id="rp-shuf">shuffle the middle</button><button type="button" id="rp-shift">shift right by 1</button><button type="button" id="rp-reset">reset</button></div>
+      <div class="readout small" id="rp-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>With positions <strong>none</strong>, press <strong>shuffle the middle</strong> a few times: the output of the last letter doesn't change. Switch to <strong>added</strong> or <strong>rotated</strong> and shuffle again. Then press <strong>shift right by 1</strong>, which slides the whole word one seat along (as if something came before it), and compare: with RoPE the whole fan of arrows turns together and the weights stay put.</figcaption>
+  <details class="panel" data-mat="rope">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="rope">
+    <summary>∑ Math</summary>
+    <p>Write \(x\,R(\alpha)\) for the arrow \(x\) turned by angle \(\alpha\) (a row times a rotation matrix, as everywhere in this article). RoPE rotates the query at position \(i\) by \(i\theta\) and the key at position \(j\) by \(j\theta\). Rotating both arrows of a dot product by the same angle doesn't change it, so only the difference survives:</p>
+    $$\big(q\,R(i\theta)\big)\cdot\big(k\,R(j\theta)\big) = q\cdot \big(k\,R((j-i)\theta)\big)$$
+    <p>The score depends on how far apart the tokens are, \(j - i\), never on where the word starts. Added positions instead use \(x_i = \ell_i + p_{i}\), so moving the word changes every arrow. Big models do RoPE on many pairs of numbers at once, each pair turning at its own speed. Right now, for the last token and the selected key:</p>
+    <div class="texlive" id="rp-tex"></div>
+  </details>
+  <details class="panel py" data-py="rope">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, letters (letter arrows), theta (degrees per step), W (the head's matrix)
+L, W = np.array(letters), np.array(W)
+
+def R(deg):
+    a = np.radians(deg)
+    return np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+
+def weights(L, shift):
+    n = len(L)
+    Q = np.array([R(theta * (i + shift)) @ (L[i] @ W) for i in range(n)])   # x_i W, then rotate
+    K = np.array([R(theta * (j + shift)) @ (L[j] @ W) for j in range(n)])
+    s = K @ Q[-1] / np.sqrt(2)                   # the last token asks
+    a = np.exp(s - s.max())
+    return a / a.sum()
+
+for shift in [0, 1, 5, 100]:
+    print(f"shift {shift:3d}: weights", np.round(weights(L, shift), 3))
+
+mid = np.r_[0, np.arange(len(L) - 2, 0, -1), len(L) - 1]   # reverse the middle
+print("reversed middle, output:", np.round(weights(L[mid], 0) @ L[mid], 3), " original:", np.round(weights(L, 0) @ L, 3))
+export = {"theta": float(theta) / 2}                # the demo halves the angle
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: with <strong>no positions</strong>, shuffling never changes the last letter's output. With <strong>added</strong> positions it does, but shifting the word also changes the weights: the same word reads differently depending on where it starts. With <strong>RoPE</strong>, shuffling changes the output, and shifting changes nothing at all: the arrows all turn by the same angle, and angles between them are all a dot product sees. <strong>RoPE gives attention a sense of distance, not of address</strong>, which is what you want when the same sentence can appear anywhere in a long document. And with positions in the arrows, the twin puzzle's problem goes away: "an earlier me" now has a different arrow from "me".</p>
+
+<h2 id="back-to-the-frogs-the-🐸-head-again">Back to the frogs: the 🐸 head again</h2>
+
+<p>In the <a href="../tiny.gpt/">tiny GPT article</a> we looked inside a real model that invents names of plants and animals, prompted by an emoji. It has 2 layers of 4 heads, each head with queries and keys of 16 numbers, and we found that head 3 of layer 1 puts on average 55% of the attention of the letters of "frog" on the 🐸 at the start, where an even spread would give each token 6%. Now you can say what that head is: <strong>it's your first puzzle, "look at the start", solved by gradient descent instead of by you</strong>. Same prompt, same job: in puzzle ① you made every letter of <code>tai toad</code> look at the 🐸, and that head found its way to the same behaviour on its own, with 55% where yours reached <span class="nowrap" id="fr-start">99%</span>. In our words: its W<sub>Q</sub> and W<sub>K</sub> are set so that the 🐸's label answers almost every letter's question, the way it did in your puzzle. Whatever its W<sub>V</sub> takes from the 🐸 then reaches every letter, which is how, as we saw there, the emoji keeps steering until the name ends.</p>
+
+<p>The difference is size. Its arrows have 64 numbers, so it can read letter and position at once, instead of our either-or. Go back to <a href="../tiny.gpt/#attention">its attention explorer</a> with the new words in your head: every row of those 8 small maps is a softmax over one query's dot products with the keys, masked above the diagonal.</p>
+
+<h2 id="playground-build-a-layer">Playground: build a layer</h2>
+
+<p>Everything at once: up to three heads, each reading letters or positions, with optional RoPE, on your own word. The grid shows every head's full attention pattern; the plane shows one head through one token's eyes.</p>
+
+<figure class="demo wide" id="pg">
+  <div class="demo-label">Demo 10 · Playground</div>
+  <div class="btns"><span class="lbl">word</span><input type="text" class="wordin" id="pg-word" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="the word, using the letters a d i o t and space"><label class="chk"><input type="checkbox" id="pg-mask" checked> causal mask</label></div>
+  <label class="sl"><span>RoPE θ</span><input type="range" min="0" max="40" step="1" value="0" id="pg-rope" aria-label="RoPE degrees per step"><output id="pg-ropeo"></output></label>
+  <div class="hint small" id="pg-wmsg"></div>
+  <div class="pgheads" id="pg-heads"></div>
+  <div class="headgrid">
+    <div><canvas class="plane" id="pg-cv" aria-label="The selected head through the selected token's eyes."></canvas></div>
+    <div>
+      <div class="strip" id="pg-strip"></div>
+      <div class="readout small" id="pg-out" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="pg-reset">reset</button></div>
+    </div>
+  </div>
+  <figcaption>Tap a head's grid to show it on the plane, and a row (or a token in the strip) to pick who asks. Each head has its own <strong>W<sub>Q</sub></strong> and <strong>W<sub>K</sub></strong>, a view, and presets to start from.</figcaption>
+  <details class="panel" data-mat="pg">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="pg">
+    <summary>∑ Math</summary>
+    <p>For each head \(h\), with its view \(x^{(h)}\), RoPE angle \(\theta\) and the mask:</p>
+    $$q^{(h)}_i = x^{(h)}_i W^{(h)}_Q\,R(i\theta) \qquad k^{(h)}_j = x^{(h)}_j W^{(h)}_K\,R(j\theta) \qquad a^{(h)}_{ij} = \operatorname{softmax}_{j\le i}\!\left(\frac{q^{(h)}_i\cdot k^{(h)}_j}{\sqrt 2}\right) \qquad y^{(h)}_i = \sum_{j\le i} a^{(h)}_{ij}\,\ell_j$$
+    <p>For the selected head and token:</p>
+    <div class="texlive" id="pg-tex"></div>
+  </details>
+  <details class="panel py" data-py="pg">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: tokens, letters, positions, rope (degrees per step), mask (bool),
+# heads (a list of {view, WQ, WK})
+n, L = len(tokens), np.array(letters)
+causal = np.tril(np.ones((n, n), dtype=bool))  # look back, never ahead
+
+def R(deg):
+    a = np.radians(deg)
+    return np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+
+def attend(h):
+    X = L if h["view"] == "letters" else np.array(positions)
+    Q = np.array([R(rope * i) @ (X[i] @ np.array(h["WQ"])) for i in range(n)])   # x_i W_Q, then rotate
+    K = np.array([R(rope * j) @ (X[j] @ np.array(h["WK"])) for j in range(n)])
+    S = Q @ K.T / np.sqrt(2)
+    if mask:
+        S = np.where(causal, S, -np.inf)
+    A = np.exp(S - S.max(1, keepdims=True))
+    return A / A.sum(1, keepdims=True)
+
+for k, h in enumerate(heads):                    # k = 0 is head 1 (Python counts from 0)
+    A = attend(h)
+    show(f"head {k + 1}", A, rows=tokens, cols=tokens)
+    print(f"head {k + 1}: each token's favourite:", " ".join(tokens[j] for j in A.argmax(1)))
+
+heads[0]["WQ"] = (-np.array(heads[0]["WQ"])).tolist()   # heads[0] is head 1: flip its queries
+export = {"heads": heads}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Some experiments worth running:</p>
+<ol class="todo">
+  <li><strong>Untick the mask</strong> with the "look one back" head, then press ⟲ twice on its W<sub>Q</sub>: it becomes a cheater that looks one ahead.</li>
+  <li><strong>Turn up RoPE θ</strong> with all heads on: which patterns survive? The positions view already rotates by 40° per step, so RoPE adds to that rotation.</li>
+  <li><strong>Type <code>ta ta ta</code></strong>: the twin head now has three copies of each letter to share its light between.</li>
+  <li><strong>Set a head's W<sub>Q</sub> to 0</strong>: every query becomes the zero arrow, every score 0, and the head averages everything it can see. That's the bag of words, as a special case of attention.</li>
+</ol>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>Our heads have arrows of 2 numbers and words of 8 letters. What changes in a model like GPT-2 or Llama?</p>
+
+<p><strong>What stays exactly the same:</strong> queries, keys and values made by multiplying each token's arrow by matrices; dot products divided by \(\sqrt{d_k}\); the causal mask; a softmax per row; a weighted sum of values; several heads glued together and mixed by \(W_O\). The formula you've been poking at is the formula. Really.</p>
+
+<p><strong>What changes:</strong></p>
+<ul>
+  <li><strong>Size.</strong> GPT-2 small (2019) has 12 layers of 12 heads, each with 64 numbers per query and key, on arrows of 768. Llama 3.1 8B has 32 layers of 32 heads, each of 128 numbers, on arrows of 4,096. Nobody sets these by hand: training finds them, like the tiny GPT's.</li>
+  <li><strong>Positions.</strong> GPT-2 adds a learned position arrow, like the tiny GPT. Llama uses RoPE, rotating 64 pairs of numbers per head, each at its own speed.</li>
+  <li><strong>Sharing keys and values.</strong> Llama 3.1 8B's 32 query heads share 8 sets of keys and values (grouped-query attention), to save memory.</li>
+  <li><strong>The cost.</strong> Every token scores every earlier token, so a text of \(n\) tokens needs about \(n^2/2\) dot products per head per layer. At 8 letters that's nothing. At 100,000 tokens it's the main reason long context is expensive.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Term</th><th>Formula</th><th>In plain words</th><th>Where you touched it</th></tr>
+  <tr><td>bag of words</td><td>\(\bar x = \frac1n\sum_j x_j\)</td><td>an average; forgets order and treats everyone the same</td><td>Demo 1</td></tr>
+  <tr><td>query, key, value</td><td>\(q, k_j, v_j\)</td><td>what I'm looking for, what I have, what I pass on</td><td>Demos 2, 6</td></tr>
+  <tr><td>dot product</td><td>\(q\cdot k = \sum_i q_ik_i\)</td><td>big when the arrows point the same way, and when they're long</td><td>Demo 3</td></tr>
+  <tr><td>softmax</td><td>\(a_j = e^{s_j}/\sum_{j'} e^{s_{j'}}\)</td><td>scores to positive weights that add up to 1: the spotlight</td><td>Demo 4</td></tr>
+  <tr><td>temperature</td><td>\(\operatorname{softmax}(s/\tau)\)</td><td>low = narrow beam, high = even spread</td><td>Demo 4</td></tr>
+  <tr><td>scaling</td><td>\(s = q\cdot k/\sqrt{d_k}\)</td><td>keeps the spotlight equally soft at any arrow size</td><td>Demo 5</td></tr>
+  <tr><td>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></td><td>\(q = xW_Q,\ k = xW_K,\ v = xW_V\)</td><td>one arrow, three roles; only \(W_QW_K^\top\) shapes the pattern</td><td>Demo 6</td></tr>
+  <tr><td>attention</td><td>\(y_i = \sum_{j\le i} a_{ij}v_j\)</td><td>a fuzzy dictionary lookup, done by every token at once</td><td>Demos 2, 6</td></tr>
+  <tr><td>causal mask</td><td>\(s_{ij} = -\infty\) for \(j &gt; i\)</td><td>no looking ahead, so training stays honest</td><td>Demo 7</td></tr>
+  <tr><td>multi-head</td><td>\([y^{(1)}\ \cdots\ y^{(h)}]\,W_O\)</td><td>several questions at once, answers glued together</td><td>Demo 8</td></tr>
+  <tr><td>RoPE</td><td>\(qR(i\theta)\cdot kR(j\theta) = q\cdot kR((j-i)\theta)\)</td><td>rotate by position; scores depend on distance only</td><td>Demo 9</td></tr>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Attention is a fuzzy dictionary lookup that every token does at the same time. Each token turns its arrow into a question, a label and some contents with three small matrices. It scores its question against every earlier label with a dot product, divides by \(\sqrt{d_k}\) so the scores stay sane, turns them into a spotlight with softmax, and takes the mix of contents the light falls on. A mask keeps it from looking ahead, several heads ask several questions at once, and rotating the arrows by position lets it tell an anagram from the original. That's the whole mechanism inside every GPT, and you've set its numbers by hand.</p>
+
+<p><strong>Ready to build it yourself?</strong> The companion <a href="../attention.workshop/">attention workshop</a> walks you through writing it step by step in Python, from the dot product to multi-head, with checks on every step.</p>
+
+<p>If you want to go further: <a href="../induction.heads/">Two heads learn to copy</a> trains a tiny attention-only model in your browser and catches a "look one back" head and an induction head forming at the same moment. And <a href="../long.context/">Why long context costs so much</a> follows the \(n^2\) from the last section all the way to the memory of your GPU. Happy attending, and may your spotlight always find the right token! 🔦✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. Every number on this page is computed live in your browser.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/dots.boxes/"><small>← previous</small>It learned to say no</a><a class="next" href="/to.read/w/attention.workshop/"><small>next →</small>Build attention, step by step</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#ask-match-mix">Ask, match, mix</a></li><li><a href="#averaging-forgets-everything-a-bag-of-words">Averaging forgets everything: a bag of words</a></li><li><a href="#a-dictionary-that-s-allowed-to-be-fuzzy-keys-and-values">A dictionary that&#39;s allowed to be fuzzy: keys and values</a></li><li><a href="#pointing-the-same-way-the-dot-product">Pointing the same way: the dot product</a></li><li><a href="#the-spotlight-softmax">The spotlight: softmax</a></li><li><a href="#asking-labelling-answering-w-q-w-k-w-v">Asking, labelling, answering: WQ, WK, WV</a></li><li><a href="#no-peeking-the-causal-mask">No peeking: the causal mask</a></li><li><a href="#several-questions-at-once-multi-head">Several questions at once: multi-head</a></li><li><a href="#where-am-i-positions">Where am I? positions</a></li><li><a href="#back-to-the-frogs-the-🐸-head-again">Back to the frogs: the 🐸 head again</a></li><li><a href="#playground-build-a-layer">Playground: build a layer</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Attention, one token at a time</a></div>
+      <nav class="toc-nav"><ul><li><a href="#ask-match-mix">Ask, match, mix</a></li><li><a href="#averaging-forgets-everything-a-bag-of-words">Averaging forgets everything: a bag of words</a></li><li><a href="#a-dictionary-that-s-allowed-to-be-fuzzy-keys-and-values">A dictionary that&#39;s allowed to be fuzzy: keys and values</a></li><li><a href="#pointing-the-same-way-the-dot-product">Pointing the same way: the dot product</a></li><li><a href="#the-spotlight-softmax">The spotlight: softmax</a></li><li><a href="#asking-labelling-answering-w-q-w-k-w-v">Asking, labelling, answering: WQ, WK, WV</a></li><li><a href="#no-peeking-the-causal-mask">No peeking: the causal mask</a></li><li><a href="#several-questions-at-once-multi-head">Several questions at once: multi-head</a></li><li><a href="#where-am-i-positions">Where am I? positions</a></li><li><a href="#back-to-the-frogs-the-🐸-head-again">Back to the frogs: the 🐸 head again</a></li><li><a href="#playground-build-a-layer">Playground: build a layer</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention%2F&amp;text=Attention%2C&#43;one&#43;token&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention%2F&amp;t=Attention%2C&#43;one&#43;token&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Attention%2C&#43;one&#43;token&#43;at&#43;a&#43;time&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fattention%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/attention/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

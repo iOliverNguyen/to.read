@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grover&#39;s search, one bar at a time | Oliver Nguyen</title>
+  <meta name="description" content="A quantum computer doesn&#39;t try every key at once. An interactive, from-scratch walk through Grover&#39;s search: amplitudes as bars you can drag, an oracle that only flips a sign, a reflection around the …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/grover.search/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Grover&#39;s search, one bar at a time">
+  <meta property="og:description" content="A quantum computer doesn&#39;t try every key at once. An interactive, from-scratch walk through Grover&#39;s search: amplitudes as bars you can drag, an oracle that only flips a sign, a reflection around the …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/grover.search/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base_hu_7accb0a4e7d589a.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Grover&#39;s search, one bar at a time">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-07T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-07T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base_hu_7accb0a4e7d589a.png">
+  <meta name="twitter:title" content="Grover&#39;s search, one bar at a time">
+  <meta name="twitter:description" content="A quantum computer doesn&#39;t try every key at once. An interactive, from-scratch walk through Grover&#39;s search: amplitudes as bars you can drag, an oracle that only flips a sign, a reflection around the …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-07T00:00:00Z","datePublished":"2026-12-07T00:00:00Z","description":"A quantum computer doesn\u0026#39;t try every key at once. An interactive, from-scratch walk through Grover\u0026#39;s search: amplitudes as bars you can drag, an oracle that only flips a sign, a reflection around the …","headline":"Grover's search, one bar at a time","image":"https://olivernguyen.io/to.read/og/base_hu_7accb0a4e7d589a.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/grover.search/","url":"https://olivernguyen.io/to.read/w/grover.search/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="space.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Grover: finding one key in √N tries 🔑
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/quantum/" rel="tag">quantum</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a quantum computer "tries every answer at the same time", nodded along, and then wondered: if it tries them all, why doesn't it just tell you the right one? You're right to wonder. It doesn't work that way, and the real trick is much more interesting.</p>
+<p class="hook">Let's take one famous quantum algorithm, Grover's search, and run it by hand. Two buttons, a row of bars, and by the end you'll know exactly why it needs about √N steps to find one key among N: not 1 step, and not N.</p>
+
+<p class="small">This is the fourth article in a series. If amplitudes are new to you, start with <a href="../qubit.arrow/">a qubit is an arrow</a>, then <a href="../qubit.interference/">interference</a> and <a href="../qubit.entangle/">entanglement</a>; this page recaps what it needs as it goes.</p>
+
+<p class="small">Every figure is live. Under most demos there are drawers: <strong>∑ Math</strong> shows the exact formulas with the demo's current values plugged in, and <strong>🐍 Python</strong> runs real NumPy on the demo's state, in your browser. The main text makes sense with every drawer closed.</p>
+
+<hr>
+
+<h2 id="flip-then-flip-around">Flip, then flip around the average</h2>
+
+<figure class="demo bigpic">
+<svg data-phone="off" viewBox="0 0 640 200" role="img" aria-label="Three bar charts of eight amplitudes. First, all bars are equal. Second, the oracle flips the key's bar below zero. Third, every bar is reflected around the average, and the key's bar becomes much taller than the rest.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="28" font-weight="600">1 · start: all equal</text>
+    <text x="236" y="28" font-weight="600">2 · oracle flips the key</text>
+    <text x="452" y="28" font-weight="600">3 · flip around average</text>
+
+    <g stroke="#d8d2cc" stroke-width="1">
+      <line x1="22" y1="120" x2="186" y2="120"/>
+      <line x1="238" y1="120" x2="402" y2="120"/>
+      <line x1="454" y1="120" x2="618" y2="120"/>
+    </g>
+
+    <!-- panel 1: 8 equal bars, 0.354 each -->
+    <g fill="#cc2a41" opacity="0.7">
+      <rect x="27" y="98.8" width="14" height="21.2"/><rect x="47" y="98.8" width="14" height="21.2"/>
+      <rect x="67" y="98.8" width="14" height="21.2"/><rect x="87" y="98.8" width="14" height="21.2"/>
+      <rect x="107" y="98.8" width="14" height="21.2"/><rect x="127" y="98.8" width="14" height="21.2"/>
+      <rect x="147" y="98.8" width="14" height="21.2"/><rect x="167" y="98.8" width="14" height="21.2"/>
+    </g>
+
+    <!-- panel 2: the key (index 5) is flipped to -0.354 -->
+    <g fill="#cc2a41" opacity="0.7">
+      <rect x="243" y="98.8" width="14" height="21.2"/><rect x="263" y="98.8" width="14" height="21.2"/>
+      <rect x="283" y="98.8" width="14" height="21.2"/><rect x="303" y="98.8" width="14" height="21.2"/>
+      <rect x="323" y="98.8" width="14" height="21.2"/>
+      <rect x="363" y="98.8" width="14" height="21.2"/><rect x="383" y="98.8" width="14" height="21.2"/>
+    </g>
+    <rect x="343" y="120" width="14" height="21.2" fill="#567c77"/>
+    <line x1="238" y1="104.1" x2="402" y2="104.1" stroke="#22272a" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <!-- panel 3: others 0.177, key 0.884 -->
+    <g fill="#cc2a41" opacity="0.7">
+      <rect x="459" y="109.4" width="14" height="10.6"/><rect x="479" y="109.4" width="14" height="10.6"/>
+      <rect x="499" y="109.4" width="14" height="10.6"/><rect x="519" y="109.4" width="14" height="10.6"/>
+      <rect x="539" y="109.4" width="14" height="10.6"/>
+      <rect x="579" y="109.4" width="14" height="10.6"/><rect x="599" y="109.4" width="14" height="10.6"/>
+    </g>
+    <rect x="559" y="67" width="14" height="53" fill="#cc2a41"/>
+    <line x1="454" y1="104.1" x2="618" y2="104.1" stroke="#22272a" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <text x="205" y="114" font-size="18" fill="#6b6b6b">→</text>
+    <text x="421" y="114" font-size="18" fill="#6b6b6b">→</text>
+
+    <text x="129" y="164" font-size="13">🔑</text>
+    <text x="345" y="164" font-size="13">🔑</text>
+    <text x="561" y="164" font-size="13">🔑</text>
+
+    <text x="20" y="192" fill="#6b6b6b" font-size="11">dashed: the average · repeat steps 2 and 3 about √N times, then measure</text>
+  </g>
+</svg>
+<svg viewBox="-18 30 260 490" data-phone="only" role="img" aria-label="Three bar charts of eight amplitudes. First, all bars are equal. Second, the oracle flips the key's bar below zero. Third, every bar is reflected around the average, and the key's bar becomes much taller than the rest.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <g transform="translate(0,0)">
+      <text x="20" y="50" font-weight="600">1 · start: all equal</text>
+      <g stroke="#d8d2cc" stroke-width="1"><line x1="22" y1="120" x2="186" y2="120"/></g>
+      <!-- panel 1: 8 equal bars, 0.354 each -->
+      <g fill="#cc2a41" opacity="0.7">
+        <rect x="27" y="98.8" width="14" height="21.2"/><rect x="47" y="98.8" width="14" height="21.2"/>
+        <rect x="67" y="98.8" width="14" height="21.2"/><rect x="87" y="98.8" width="14" height="21.2"/>
+        <rect x="107" y="98.8" width="14" height="21.2"/><rect x="127" y="98.8" width="14" height="21.2"/>
+        <rect x="147" y="98.8" width="14" height="21.2"/><rect x="167" y="98.8" width="14" height="21.2"/>
+      </g>
+      <text x="129" y="164" font-size="13">🔑</text>
+    </g>
+    <g transform="translate(-216,140)">
+      <text x="236" y="50" font-weight="600">2 · oracle flips the key</text>
+      <g stroke="#d8d2cc" stroke-width="1"><line x1="238" y1="120" x2="402" y2="120"/></g>
+      <!-- panel 2: the key (index 5) is flipped to -0.354 -->
+      <g fill="#cc2a41" opacity="0.7">
+        <rect x="243" y="98.8" width="14" height="21.2"/><rect x="263" y="98.8" width="14" height="21.2"/>
+        <rect x="283" y="98.8" width="14" height="21.2"/><rect x="303" y="98.8" width="14" height="21.2"/>
+        <rect x="323" y="98.8" width="14" height="21.2"/>
+        <rect x="363" y="98.8" width="14" height="21.2"/><rect x="383" y="98.8" width="14" height="21.2"/>
+      </g>
+      <rect x="343" y="120" width="14" height="21.2" fill="#567c77"/>
+      <line x1="238" y1="104.1" x2="402" y2="104.1" stroke="#22272a" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="345" y="164" font-size="13">🔑</text>
+    </g>
+    <g transform="translate(-432,280)">
+      <text x="452" y="50" font-weight="600">3 · flip around average</text>
+      <g stroke="#d8d2cc" stroke-width="1"><line x1="454" y1="120" x2="618" y2="120"/></g>
+      <!-- panel 3: others 0.177, key 0.884 -->
+      <g fill="#cc2a41" opacity="0.7">
+        <rect x="459" y="109.4" width="14" height="10.6"/><rect x="479" y="109.4" width="14" height="10.6"/>
+        <rect x="499" y="109.4" width="14" height="10.6"/><rect x="519" y="109.4" width="14" height="10.6"/>
+        <rect x="539" y="109.4" width="14" height="10.6"/>
+        <rect x="579" y="109.4" width="14" height="10.6"/><rect x="599" y="109.4" width="14" height="10.6"/>
+      </g>
+      <rect x="559" y="67" width="14" height="53" fill="#cc2a41"/>
+      <line x1="454" y1="104.1" x2="618" y2="104.1" stroke="#22272a" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="561" y="164" font-size="13">🔑</text>
+    </g>
+    <text x="20" y="476" fill="#6b6b6b" font-size="11">dashed: the average</text>
+    <text x="20" y="492" fill="#6b6b6b" font-size="11">repeat steps 2 and 3 about √N</text>
+    <text x="20" y="508" fill="#6b6b6b" font-size="11">times, then measure</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole algorithm. Each bar is one possible answer. A step has two moves: the <strong>oracle</strong> flips the right answer's bar upside down, and the <strong>diffusion</strong> flips every bar around the average. Repeat, and the right bar grows while the others shrink. The rest of this page is about why those two moves work, and why you have to stop at the right moment.</p>
+
+<h2 id="the-key-ring">The key ring: searching without a map</h2>
+
+<p>You have a ring of N keys and one locked door. Exactly one key opens it. The keys are not labelled, not sorted, and there's no pattern to which one works. All you can do is try a key and see whether the door opens.</p>
+
+<p>Computer scientists call this <strong>unstructured search</strong>. The "try a key" step is the <strong>oracle</strong>: a black box that answers yes or no for one key. It could be a password check, a puzzle checker, or a test like "does this setting make the circuit pass?". The cost of a search is how many times you ask the oracle.</p>
+
+<figure class="demo" id="ring">
+  <div class="demo-label">Demo 1 · Try keys one by one</div>
+  <div class="grid-plane">
+    <canvas id="ring-cv" aria-label="A ring of keys drawn as circles. Tried keys turn teal; the key that opens the door turns red."></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">keys</span><button type="button" class="chip" data-n="16">16</button><button type="button" class="chip" data-n="64">64</button><button type="button" class="chip" data-n="256">256</button></div>
+      <div class="btns"><button type="button" class="primary" id="ring-try">try a key</button><button type="button" id="ring-find">find it</button><button type="button" id="ring-new">new door</button></div>
+      <div class="btns"><button type="button" id="ring-many">1,000 searches</button></div>
+      <div class="readout" id="ring-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Press <strong>try a key</strong> a few times, or click a key on the ring. Then press <strong>1,000 searches</strong> to see how many tries a search takes on average, and switch between 16, 64 and 256 keys.</figcaption>
+  <details class="panel" data-math="ring">
+    <summary>∑ Math</summary>
+    <p>The key is equally likely to be in any of the \(N\) places, and you find it on try \(k\) if it's in the \(k\)-th place you check. So the average number of tries is the average of \(1, 2, \dots, N\):</p>
+    $$\mathbb{E}[\text{tries}] = \frac{1}{N}\sum_{k=1}^{N} k = \frac{N+1}{2}$$
+    <p>Right now:</p>
+    <div class="texlive" id="ring-tex"></div>
+  </details>
+  <details class="panel py" data-py="ring">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: N, the number of keys
+rng = np.random.default_rng()
+runs = 100_000
+where = rng.integers(N, size=runs)   # where the right key hides, in each search
+tries = where + 1                     # we check keys in order, so that's how many tries
+
+print(f"{runs:,} searches over {N} keys")
+print(f"average tries: {tries.mean():.2f}   (N+1)/2 = {(N + 1) / 2}")
+print(f"worst case:    {tries.max()}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>On average you need about <strong>half the keys</strong>, and sometimes all of them. There's no cleverness to add: without structure, every untried key is equally likely, so no classical strategy beats (N+1)/2 on average. A million keys means half a million tries.</p>
+
+<p>Grover's algorithm, found by Lov Grover in 1996, does it with about <strong>√N</strong> oracle calls. For a million keys, that's about 785 instead of 500,000. To see how, we first need to replace "chances" with something stranger.</p>
+
+<h2 id="amplitudes">Arrows instead of chances: amplitudes</h2>
+
+<p>A classical computer holding an unknown key holds <em>one</em> key; you just don't know which. A quantum computer with n qubits holds a list of N = 2<sup>n</sup> numbers, one per possible key, called <strong>amplitudes</strong>. Ten qubits, 1,024 amplitudes. Forty qubits, about a trillion.</p>
+
+<p>You can't read the list. You can only <strong>measure</strong>, and measuring gives you one key at random, picked with probability equal to the <strong>square</strong> of its amplitude. After that, the list is gone. Two rules follow:</p>
+
+<ul>
+  <li>The squares always add up to 1, because some key always comes out.</li>
+  <li>An amplitude can be <strong>negative</strong>. Squaring hides the sign, so −0.5 and +0.5 come out equally often.</li>
+</ul>
+
+<p class="small">In general, amplitudes are complex numbers: little arrows with a <a href="../qubit.arrow/#phase">phase</a>, as we saw in the first article. Grover's search only ever needs real ones, positive or negative, so this page sticks to those.</p>
+
+<figure class="demo" id="amp">
+  <div class="demo-label">Demo 2 · Amplitudes you can drag</div>
+  <canvas id="amp-cv" aria-label="Eight amplitude bars above and below a zero line, and under them the probability of measuring each key. Drag a bar up or down to change it. Arrow keys change the selected bar."></canvas>
+  <div class="btns"><button type="button" id="amp-eq">all equal</button><button type="button" id="amp-flip">flip the selected sign</button><button type="button" class="primary" id="amp-meas">measure ×1,000</button></div>
+  <div class="readout" id="amp-out" aria-live="polite"></div>
+  <figcaption>Drag any bar up or down; the grey strip below shows each key's chance of coming out. Click a bar to select it and press <strong>measure ×1,000</strong>. Then press <strong>flip the selected sign</strong> and measure again. Did anything change?</figcaption>
+  <details class="panel" data-math="amp">
+    <summary>∑ Math</summary>
+    <p>The state is a list of amplitudes \(a_0, \dots, a_{N-1}\). Measuring gives key \(x\) with probability</p>
+    $$P(x) = \frac{a_x^2}{\sum_y a_y^2}$$
+    <p>A real quantum state is always kept at \(\sum_y a_y^2 = 1\). Here you can drag the bars anywhere, so the demo divides by the total for you. The sign of \(a_x\) disappears in the square. Right now:</p>
+    <div class="texlive" id="amp-tex"></div>
+  </details>
+  <details class="panel py" data-py="amp">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: amps, the eight bars as you left them
+a = np.array(amps, dtype=float)
+total = np.sum(a**2)
+if total == 0:
+    print("every bar is at zero, so no key can come out: drag one up first")
+else:
+    p = a**2 / total                 # square, then scale so they add up to 1
+    rng = np.random.default_rng()
+    shots = rng.choice(len(a), size=1000, p=p)
+    counts = np.bincount(shots.astype(np.intp), minlength=len(a))
+    show("measured", [counts], rows=["count"], cols=[str(i) for i in range(len(a))])
+    # try: flip every sign. The counts don't care.
+    export = {"amps": list(a / np.sqrt(total))}   # sends the normalized bars back
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Press <strong>all equal</strong> and measure: every key is equally likely, 1/N each. This is the "all answers at once" state, and it's easy to make: one gate per qubit (the Hadamard gate) puts n qubits into it. But it's useless on its own. Measuring it is exactly as good as picking a random key, a 1-in-N chance.</p>
+
+<p>So "trying everything at once" is not the trick. The trick is to <strong>move amplitude</strong> from the wrong keys to the right one before you measure. The signs, which measurement ignores, are what let us do it.</p>
+
+<h2 id="the-oracle">Marking the key: the oracle flips a sign</h2>
+
+<p>A quantum oracle can't shout "it's key 11!". If it could, we'd be done. What it does instead is quieter: it acts on every amplitude in the list in one call, but it tells you nothing. For the key that opens the door, it <strong>flips the sign</strong> of that key's amplitude. Every other amplitude stays the same.</p>
+
+<p>Look at what that does to the measurement: nothing. With 16 keys, the key's bar goes from +0.25 to −0.25, and its square is still 0.0625. You can try it on the bars above: select one, press <strong>measure ×1,000</strong>, then <strong>flip the selected sign</strong> and measure again. If you measured now, you'd learn nothing. The information is in the state, but it's hidden in a sign. We need a second move that turns a sign difference into a size difference.</p>
+
+<h2 id="the-machine">Flip around the average: diffusion</h2>
+
+<p>The second move is called <strong>diffusion</strong>, or <em>inversion about the mean</em>. Take the average of all the amplitudes. Then reflect every bar around it: a bar that sits a little above the average ends up a little below it, and a bar far below ends up far above.</p>
+
+<p>After the oracle, almost every bar is positive and equal, and one bar is negative. The negative bar drags the average down a little, so it sits just under the crowd. The crowd flips to just under the average: slightly smaller. The flipped key is far below the average, so it lands far above it: much bigger. That's the whole engine, and it's a few lines of arithmetic.</p>
+
+<p>It's also the <a href="../qubit.interference/">interference</a> we met in the second article. Each new amplitude is a sum of contributions from all the old ones. On the key they add up, and on every other key the flipped sign makes them partly cancel. One step is a little interference; Grover's search is that, repeated.</p>
+
+<figure class="demo wide" id="gm">
+  <div class="demo-label">Demo 3 · The Grover machine</div>
+  <canvas id="gm-cv" aria-label="Amplitude bars for every key, with a dashed line at the average. The key's bar is marked. Click a bar, or press the left and right arrow keys, to hide the key elsewhere."></canvas>
+  <div class="gm-row">
+    <div class="controls">
+      <div class="btns"><span class="lbl">keys</span><button type="button" class="chip" data-n="4">4</button><button type="button" class="chip" data-n="8">8</button><button type="button" class="chip" data-n="16">16</button><button type="button" class="chip" data-n="64">64</button></div>
+      <div class="btns"><button type="button" id="gm-or">oracle</button><button type="button" id="gm-df">diffuse</button><button type="button" class="primary" id="gm-step">step</button><button type="button" id="gm-play">▶ play</button></div>
+      <div class="btns"><button type="button" id="gm-meas">measure</button><button type="button" id="gm-reset">reset</button></div>
+      <div class="readout" id="gm-out" aria-live="polite"></div>
+    </div>
+    <canvas id="gm-tr" aria-label="Chance of measuring the key after each step, with the ideal curve in grey."></canvas>
+  </div>
+  <figcaption>Press <strong>oracle</strong>, then <strong>diffuse</strong>, and watch the key's bar. <strong>step</strong> does both. Keep stepping past the best point: what happens to the key? Press <strong>measure</strong> to get one key out; that uses up the bars, so press <strong>reset</strong> to go again. Click any bar (or use the arrow keys) to hide the key somewhere else.</figcaption>
+  <details class="panel" data-math="gm">
+    <summary>∑ Math</summary>
+    <p>Start with every amplitude at \(1/\sqrt{N}\). One Grover step is two moves. The oracle flips the key \(k\):</p>
+    $$a_k \leftarrow -a_k$$
+    <p>The diffusion reflects every amplitude around the average \(\bar a = \tfrac1N \sum_x a_x\):</p>
+    $$a_x \leftarrow 2\bar a - a_x$$
+    <p>Both moves keep \(\sum_x a_x^2 = 1\), as every quantum operation must. Right now:</p>
+    <div class="texlive" id="gm-tex"></div>
+  </details>
+  <details class="panel py" data-py="gm">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: N (number of keys), key (where it hides), steps (how many you've done)
+a = np.full(N, 1 / np.sqrt(N))      # all equal
+history = [a[key] ** 2]
+T = max(2 * steps + 4, 2 * int(np.pi / 4 * np.sqrt(N)) + 2)   # always run past the best step
+for t in range(T):
+    a[key] *= -1                     # oracle: flip the key's sign
+    a = 2 * a.mean() - a             # diffusion: reflect around the average
+    history.append(a[key] ** 2)
+
+show("P(key) after t steps", [history], rows=["P"], cols=[str(t) for t in range(len(history))])
+best = int(np.argmax(history))
+print(f"best: {best} steps, P(key) = {history[best]:.3f}")
+export = {"steps": best}             # the demo jumps to the best step
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With 16 keys, one step lifts the key's chance from 6% to 47%. Three steps get it to <strong>96%</strong>. And then, if you keep going, it falls: 58% after four steps, 13% after five, 2% after six. The bars don't stop at the top. They swing.</p>
+
+<p>That swing is the part most explanations skip, and it matters: Grover's search is not "more steps, better answer". There is a right number of steps, and overshooting it is as bad as stopping early. With 4 keys, the right number is exactly one step, and the key comes out every time.</p>
+
+<p class="small">One honest note: on a real quantum computer you can't watch the bars. The demo shows them because it's a simulation on an ordinary computer, keeping all N numbers. The quantum computer keeps them in n qubits and only ever hands you one measurement.</p>
+
+<h2 id="the-city">More keys: a city of amplitudes</h2>
+
+<p>Sixteen bars in a row is easy to read. A thousand is not. So let's lay the keys out on a square, one tower per key, with each tower's height set by its amplitude. The average becomes a sheet of glass floating over the city.</p>
+
+<p>Now the two moves are easy to see. The oracle pushes one tower underground. The diffusion flips the whole city through the glass: every tower that was a little above the sheet ends up a little below it, and the one buried tower shoots up into the sky.</p>
+
+<figure class="demo wide" id="city">
+  <div class="demo-label">Demo 4 · A city of amplitudes</div>
+  <canvas id="city-cv" aria-label="A square grid of towers, one per key, with heights set by the amplitudes, and a dashed glass sheet at the average height. Drag or use the arrow keys to turn the view."></canvas>
+  <div class="btns"><span class="lbl">keys</span><button type="button" class="chip" data-n="16">16</button><button type="button" class="chip" data-n="64">64</button><button type="button" class="chip" data-n="256">256</button><button type="button" class="chip" data-n="1024">1,024</button></div>
+  <div class="btns"><button type="button" id="city-or">oracle</button><button type="button" id="city-df">diffuse</button><button type="button" class="primary" id="city-step">step</button><button type="button" id="city-play">▶ play</button><button type="button" id="city-new">move the key</button><button type="button" id="city-reset">reset</button></div>
+  <div class="readout" id="city-out" aria-live="polite"></div>
+  <figcaption>Press <strong>oracle</strong> and watch one tower sink below the floor, then <strong>diffuse</strong>. Drag to look from the side, then press <strong>▶ play</strong> on 1,024 keys: it stops at the best step, 25. A classical search would need 512.5 tries on average.</figcaption>
+  <details class="panel py" data-py="city">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: N, key, steps
+g = int(round(np.sqrt(N)))
+a = np.full(N, 1 / np.sqrt(N))
+for t in range(steps):
+    a[key] *= -1
+    a = 2 * a.mean() - a
+
+city = a.reshape(g, g)                      # the towers, as the grid you see
+r, c = divmod(key, g)
+print(f"{N} keys after {steps} steps: key tower {a[key]:.3f}, every other tower {a[(key + 1) % N]:.4f}")
+print(f"the sheet (average): {a.mean():.4f}")
+lo, hi = max(0, r - 2), min(g, r + 3)
+cl, ch = max(0, c - 2), min(g, c + 3)
+show("towers around the key", city[lo:hi, cl:ch], rows=[str(i) for i in range(lo, hi)], cols=[str(j) for j in range(cl, ch)])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With 1,024 keys, every tower starts about 3% tall: flat tiles. Each step takes a little height from 1,023 towers and gives it to one. After 25 steps the key's tower stands at almost full height, and the chance of measuring it is 99.9%.</p>
+
+<h2 id="why-root-n">Why √N: it's a rotation</h2>
+
+<p>The swing is a clue. Something that goes up, peaks and comes back down is usually something going round in a circle. Let's find the circle, starting with the whole space.</p>
+
+<p>Take just three keys. The state is three amplitudes whose squares add up to 1, which is exactly the rule for a point on a sphere of radius 1. So every possible state of three keys is a point on a ball, and we can draw it. Let key 2 be the right one, and point it up: the higher the point, the likelier the key.</p>
+
+<figure class="demo wide" id="sph">
+  <div class="demo-label">Demo 5 · Three keys: the state lives on a sphere</div>
+  <canvas id="sph-cv" aria-label="A sphere with three axes, one per key; key 2 points up. The red arrow is the state. A teal disc is the oracle's mirror and a dashed line is the diffusion's axis. Drag or use the arrow keys to turn the view."></canvas>
+  <div class="btns"><button type="button" id="sph-or">oracle</button><button type="button" id="sph-df">diffuse</button><button type="button" class="primary" id="sph-step">step</button><button type="button" id="sph-reset">reset</button><label class="chk"><input type="checkbox" id="sph-circ" checked> show the circle</label></div>
+  <div class="readout" id="sph-out" aria-live="polite"></div>
+  <figcaption>Press <strong>oracle</strong>: the arrow is mirrored through the teal disc, from above it to below. Press <strong>diffuse</strong>: it is mirrored across the dashed line and lands high above the disc. Drag to turn the sphere. Does the arrow ever leave the red circle?</figcaption>
+  <details class="panel" data-math="sph">
+    <summary>∑ Math</summary>
+    <p>The oracle flips the key's amplitude, which is a mirror through the plane \(a_2 = 0\) (the teal disc). The diffusion \(a \mapsto 2\bar a - a\) can be written with the starting direction \(s = \tfrac{1}{\sqrt 3}(1,1,1)\):</p>
+    $$a \;\mapsto\; 2\,(s \cdot a)\,s - a$$
+    <p>That keeps the part of \(a\) along \(s\) and flips the rest: a half-turn (180°) around the line through \(s\). Both moves keep the plane through \(s\) and the key axis in place, which is why the state never leaves that plane's circle. Inside that plane, the half-turn ends exactly where a mirror across the dashed line would, so the demo draws both moves as mirrors: the arrow slides straight across and stays on the circle. Right now:</p>
+    <div class="texlive" id="sph-tex"></div>
+  </details>
+  <details class="panel py" data-py="sph">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: v, the current state (three amplitudes)
+s = np.ones(3) / np.sqrt(3)
+O = np.diag([1.0, 1.0, -1.0])              # oracle: flip key 2
+D = 2 * np.outer(s, s) - np.eye(3)         # diffusion: reflect around the average
+
+# check: the diffusion is a half-turn around s (Rodrigues' formula with angle pi)
+K = np.array([[0, -s[2], s[1]], [s[2], 0, -s[0]], [-s[1], s[0], 0]])
+R = np.eye(3) + np.sin(np.pi) * K + (1 - np.cos(np.pi)) * K @ K
+print("diffusion == half-turn around s:", np.allclose(D, R))
+
+# one step, seen inside the plane of s and the key axis
+key = np.array([0.0, 0.0, 1.0])
+w = key - (key @ s) * s; w /= np.linalg.norm(w)
+G = D @ O
+turn = np.degrees(np.arctan2(w @ G @ s, s @ G @ s))
+print(f"one step turns the state by {turn:.2f} degrees in that plane; 2*theta = {2 * np.degrees(np.arcsin(1 / np.sqrt(3))):.2f}")
+print("next state:", np.round(G @ np.array(v), 3))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>It never leaves the red circle. Both moves leave one flat slice of the sphere in place: the slice through the start and the key's axis. So no matter how many keys there are, the whole algorithm happens in one plane. With three keys, one step already gets the key to 93%. It can't reach 100%, because the turn per step doesn't divide 90° evenly.</p>
+
+<p>With N keys the sphere has N dimensions, which nobody can draw. But the plane is still a plane. Here it is, flattened out.</p>
+
+<p>Since all the wrong keys always share one value, the state only ever needs two numbers: how much is on the <strong>key</strong>, and how much is spread over the <strong>rest</strong>. Draw those as the two axes of a plane, and the state is an arrow of length 1. At the start, almost all of it points along "rest": the angle above the axis, called θ, is tiny, with sin θ = 1/√N.</p>
+
+<p>Now the two moves are two mirrors. The oracle flips the key part, which reflects the arrow across the "rest" axis. The diffusion reflects it across the starting direction. Two reflections in a row make a <strong>rotation</strong>, by twice the angle between the mirrors: 2θ, every step.</p>
+
+<figure class="demo" id="rot">
+  <div class="demo-label">Demo 6 · Two mirrors make a rotation</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="rot-cv" aria-label="A unit circle with axes 'rest' and 'key'. The red arrow is the state; the dashed line is the starting direction."></canvas>
+    <div class="controls">
+      <div class="sl"><span>keys N</span><input type="range" id="rot-n" min="1" max="12" step="1" value="4" aria-label="number of keys, as a power of two"><output id="rot-nv">16</output></div>
+      <div class="btns"><button type="button" id="rot-or">oracle</button><button type="button" id="rot-df">diffuse</button><button type="button" class="primary" id="rot-step">step</button><button type="button" id="rot-reset">reset</button></div>
+      <div class="readout" id="rot-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Press <strong>oracle</strong>: the arrow flips below the "rest" axis. Press <strong>diffuse</strong>: it flips across the dashed line and lands higher than it started. Then drag the slider to more keys: θ gets smaller, so it takes more steps to reach the top.</figcaption>
+  <details class="panel" data-math="rot">
+    <summary>∑ Math</summary>
+    <p>Write the state as \(\cos\varphi\,|\text{rest}\rangle + \sin\varphi\,|\text{key}\rangle\) (the ket notation from <a href="../qubit.arrow/">the first article</a>: \(|\text{key}\rangle\) is the direction of the key axis, \(|\text{rest}\rangle\) the "rest" axis). It starts at \(\varphi = \theta\), where</p>
+    $$\sin\theta = \frac{1}{\sqrt N}$$
+    <p>Each step adds \(2\theta\), so after \(t\) steps \(\varphi = (2t+1)\theta\) and</p>
+    $$P(\text{key}) = \sin^2\big((2t+1)\theta\big)$$
+    <p>It's highest when \((2t+1)\theta \approx 90°\). For large \(N\), \(\theta \approx 1/\sqrt N\), so the best \(t\) is about</p>
+    $$t^\ast \approx \frac{\pi}{4}\sqrt N$$
+    <p>Right now:</p>
+    <div class="texlive" id="rot-tex"></div>
+  </details>
+  <details class="panel py" data-py="rot">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: N
+theta = np.arcsin(1 / np.sqrt(N))
+best = int(np.floor(np.pi / (4 * theta)))
+print(f"N = {N}: theta = {np.degrees(theta):.3f} degrees, best = {best} steps")
+
+rows = []
+for n in [16, 256, 4096, 2**20, 2**40]:
+    th = np.arcsin(1 / np.sqrt(n))
+    t = int(np.floor(np.pi / (4 * th)))
+    rows.append([n, (n + 1) / 2, t, np.sin((2 * t + 1) * th) ** 2])
+show("classical vs Grover", rows, rows=[f"N={r[0]:,}" for r in rows],
+     cols=["N", "classical avg", "Grover steps", "P(key)"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Now the √N is no mystery. The arrow has to turn about 90°, it turns 2θ per step, and θ is about 1/√N. So it needs about (π/4)·√N steps. Quadruple the keys and you only double the steps.</p>
+
+<p>And it's not just a good trick, it's the best possible. In 1997, Bennett, Bernstein, Brassard and Vazirani proved that no quantum algorithm can search without structure in fewer than about √N oracle calls. Grover's search is optimal, up to a constant factor (Christof Zalka showed in 1999 that even the constant, π/4, can't be beaten).</p>
+
+<h2 id="playground">Playground: a race against the classical search</h2>
+
+<p>Everything together, at any size. You can also hide <strong>M</strong> keys that all open the door. More right answers make θ bigger (sin θ = √(M/N)), so the arrow reaches the top sooner.</p>
+
+<figure class="demo wide" id="pg">
+  <div class="demo-label">Playground · Grover vs trying keys</div>
+  <div class="grid2">
+    <div class="controls">
+      <div class="sl"><span>keys N</span><input type="range" id="pg-n" min="2" max="40" step="1" value="10" aria-label="number of keys, as a power of two"><output id="pg-nv"></output></div>
+      <div class="sl"><span>right keys M</span><input type="range" id="pg-m" min="1" max="16" step="1" value="1" aria-label="number of keys that open the door"><output id="pg-mv"></output></div>
+      <div class="sl"><span>steps t</span><input type="range" id="pg-t" min="0" max="100" step="1" value="0" aria-label="number of Grover steps before measuring"><output id="pg-tv"></output></div>
+      <div class="btns"><button type="button" id="pg-best">best t</button><button type="button" class="primary" id="pg-race">race ×1,000</button><button type="button" id="pg-reset">reset</button></div>
+      <div class="readout" id="pg-out" aria-live="polite"></div>
+    </div>
+    <canvas id="pg-cv" aria-label="Chance of measuring a right key after t steps, for t from 0 to past the best point. The chosen t is marked."></canvas>
+  </div>
+  <figcaption>Drag <strong>keys N</strong> up to a trillion and press <strong>best t</strong>. Then move <strong>steps t</strong> off the best value and press <strong>race ×1,000</strong>: if a measurement gives a wrong key, Grover has to start over. How much does a bad t cost?</figcaption>
+  <details class="panel" data-math="pg">
+    <summary>∑ Math</summary>
+    <p>With \(M\) right keys among \(N\), \(\sin\theta = \sqrt{M/N}\) and after \(t\) steps a measurement gives a right key with probability \(p = \sin^2((2t+1)\theta)\). One attempt costs \(t\) oracle calls, plus one more to check the key it measured. Attempts repeat until one succeeds, so on average</p>
+    $$\text{Grover calls} = \frac{t+1}{p} \qquad \text{classical tries} = \frac{N+1}{M+1}$$
+    <p>Right now:</p>
+    <div class="texlive" id="pg-tex"></div>
+  </details>
+  <details class="panel py" data-py="pg">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: N, M, t from the sliders
+# check the formula against the step-by-step simulation (on a smaller N if needed)
+if N <= 4096:
+    n, m, ts = N, M, t
+else:
+    n = 1024                                     # a trillion numbers won't fit: simulate a smaller search
+    m = min(M, n // 2)
+    ts = int(np.floor(np.pi / (4 * np.arcsin(np.sqrt(m / n)))))   # and use its own best t
+    print(f"N={N:,} is too big to simulate: checking N={n}, M={m} at its best t={ts} instead")
+a = np.full(n, 1 / np.sqrt(n))
+right = np.zeros(n, bool); right[:m] = True    # which keys open the door
+for step in range(ts):
+    a[right] *= -1                               # oracle
+    a = 2 * a.mean() - a                         # diffusion
+p_sim = np.sum(a[right] ** 2)
+theta = np.arcsin(np.sqrt(m / n))
+p_formula = np.sin((2 * ts + 1) * theta) ** 2
+print(f"N={n}, M={m}, t={ts}: simulated {p_sim:.6f}, formula {p_formula:.6f}")
+
+best = int(np.floor(np.pi / (4 * np.arcsin(np.sqrt(M / N)))))
+export = {"t": best}                             # the demo jumps to the best t for your N, M
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p class="small">For big N the playground uses the formula instead of keeping a trillion numbers. The 🐍 drawer checks the formula against the step-by-step simulation. The race uses random numbers drawn with exactly those probabilities.</p>
+
+<h2 id="from-here">From here to real quantum computers</h2>
+
+<p>A quadratic speedup sounds like it should break every password and every cipher. It doesn't, for three reasons worth knowing.</p>
+
+<ul>
+  <li><strong>The oracle is a circuit.</strong> "Flip the sign of the right key's amplitude in one call" means building the whole key check (say, a full AES encryption) out of quantum gates, and running it forwards and backwards once per step. One step can be millions of gates.</li>
+  <li><strong>The steps can't be shared out.</strong> Each step needs the one before it. Splitting the search over K machines only speeds it up by √K, not by K.</li>
+  <li><strong>Every gate has to survive noise.</strong> Real qubits make errors, so each useful (logical) qubit is built from many physical ones with error correction, and the expensive gates get much more expensive.</li>
+</ul>
+
+<p>So searching 2<sup>128</sup> AES keys would take about 2<sup>64</sup> very long, very careful steps, one after another. That's why cryptographers suggest doubling key sizes (AES-256) rather than panicking. Grover's search is still a big deal: it's the template for <em>amplitude amplification</em>, which speeds up many other quantum algorithms the same way, by rotating towards the answers you want.</p>
+
+<p>That third point, what each step <em>costs</em> in gates and qubits, is where much of today's research goes: building the oracle and the diffusion from fewer, cheaper gates, so the √N steps fit on real hardware.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>formula</th><th>in words</th></tr></thead>
+  <tbody>
+    <tr><td>start</td><td>\(a_x = 1/\sqrt N\)</td><td>every key equally likely</td></tr>
+    <tr><td>measure</td><td>\(P(x) = a_x^2\)</td><td>the square of the bar; the sign is invisible</td></tr>
+    <tr><td>oracle</td><td>\(a_k \leftarrow -a_k\)</td><td>flip the right key's sign, nothing else</td></tr>
+    <tr><td>diffusion</td><td>\(a_x \leftarrow 2\bar a - a_x\)</td><td>reflect every bar around the average</td></tr>
+    <tr><td>angle</td><td>\(\sin\theta = \sqrt{M/N}\)</td><td>how far from "rest" the state starts</td></tr>
+    <tr><td>after t steps</td><td>\(P = \sin^2((2t+1)\theta)\)</td><td>each step turns the state by 2θ</td></tr>
+    <tr><td>best t</td><td>\(t^\ast \approx \tfrac{\pi}{4}\sqrt{N/M}\)</td><td>stop near 90°; more steps swing back down</td></tr>
+    <tr><td>classical</td><td>\((N+1)/(M+1)\)</td><td>average tries, one key at a time</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>This is where the series comes together. In the <a href="../qubit.arrow/">first article</a> we saw that a qubit is an arrow, measuring squares its shadows into chances, and an amplitude can be negative. In the <a href="../qubit.interference/">second</a>, we saw that amplitudes add like arrows, so they can reinforce or cancel. In the <a href="../qubit.entangle/">third</a>, n qubits held 2<sup>n</sup> amplitudes at once, and gates on wires built circuits. Grover's search uses all of it. The n qubits hold one amplitude per key, all equal at the start. The oracle, a circuit, flips the right key's sign, which no measurement can see. The diffusion reflects everything around the average, and interference turns that hidden sign into a taller bar: the amplitudes add on the key and cancel on the rest. Together the two moves rotate one giant arrow towards the answer by a small, fixed angle, and after about √N steps the answer is almost certain. Then you measure, once.</p>
+
+<p><strong>Go back to the Grover machine, pick 64 keys, and find the best step by hand before you check it with the 🐍 drawer.</strong></p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li>Lov Grover's original paper, <em>A fast quantum mechanical algorithm for database search</em> (1996).</li>
+  <li>Bennett, Bernstein, Brassard and Vazirani, <em>Strengths and weaknesses of quantum computing</em> (1997), for why √N is the limit, and Christof Zalka, <em>Grover's quantum searching algorithm is optimal</em> (1999), for the exact constant.</li>
+  <li>Nielsen and Chuang, <em>Quantum Computation and Quantum Information</em>, chapter 6, for the circuit version and amplitude amplification.</li>
+</ul>
+
+<p>Grover's search gives a square-root speedup on a problem with no structure at all. The <a href="../shor.clocks/">next article</a> looks for a problem that does have structure, a hidden rhythm, and gets a far bigger speedup from the same interference: Shor's algorithm for factoring.</p>
+
+<p>Next time you read "it tries every answer at once", you'll know it's really one arrow, two mirrors and a lot of patience. 🔑✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Every demo simulates the quantum state exactly, with one number per key, which is only possible because the examples are small; the playground uses the closed-form formula for large N. The 🐍 drawers run real NumPy in your browser with Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time></div>
+  <span><a href="/to.read/w/shor.clocks/">Shor&#39;s algorithm: clocks that find a rhythm</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-06" itemprop="datePublished">2026-12-06</time></div>
+  <span><a href="/to.read/w/qubit.entangle/">Entanglement and circuits: the state that won&#39;t fit in memory</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-05" itemprop="datePublished">2026-12-05</time></div>
+  <span><a href="/to.read/w/qubit.interference/">Interference: why quantum isn&#39;t just a fancy coin</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-04" itemprop="datePublished">2026-12-04</time></div>
+  <span><a href="/to.read/w/qubit.arrow/">A qubit is an arrow</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#flip-then-flip-around">Flip, then flip around the average</a></li><li><a href="#the-key-ring">The key ring: searching without a map</a></li><li><a href="#amplitudes">Arrows instead of chances: amplitudes</a></li><li><a href="#the-oracle">Marking the key: the oracle flips a sign</a></li><li><a href="#the-machine">Flip around the average: diffusion</a></li><li><a href="#the-city">More keys: a city of amplitudes</a></li><li><a href="#why-root-n">Why √N: it&#39;s a rotation</a></li><li><a href="#playground">Playground: a race against the classical search</a></li><li><a href="#from-here">From here to real quantum computers</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Grover&#39;s search, one bar at a time</a></div>
+      <nav class="toc-nav"><ul><li><a href="#flip-then-flip-around">Flip, then flip around the average</a></li><li><a href="#the-key-ring">The key ring: searching without a map</a></li><li><a href="#amplitudes">Arrows instead of chances: amplitudes</a></li><li><a href="#the-oracle">Marking the key: the oracle flips a sign</a></li><li><a href="#the-machine">Flip around the average: diffusion</a></li><li><a href="#the-city">More keys: a city of amplitudes</a></li><li><a href="#why-root-n">Why √N: it&#39;s a rotation</a></li><li><a href="#playground">Playground: a race against the classical search</a></li><li><a href="#from-here">From here to real quantum computers</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgrover.search%2F&amp;text=Grover%27s&#43;search%2C&#43;one&#43;bar&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgrover.search%2F&amp;t=Grover%27s&#43;search%2C&#43;one&#43;bar&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgrover.search%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Grover%27s&#43;search%2C&#43;one&#43;bar&#43;at&#43;a&#43;time&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgrover.search%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/grover.search/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

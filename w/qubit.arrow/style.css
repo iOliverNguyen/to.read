@@ -1,0 +1,7 @@
+.ia #arrow-cv, .ia #meas-cv, .ia #gates-cv, .ia #hidden-cv { max-width: 360px; cursor: grab; box-shadow: inset 0 0 0 1px var(--line); }
+.ia #meas-chart { box-shadow: inset 0 0 0 1px var(--line); margin-top: 0.8rem; }
+.ia #bloch-cv { box-shadow: inset 0 0 0 1px var(--line); cursor: grab; }
+.ia #arrow-cv:focus-visible, .ia #meas-cv:focus-visible, .ia #gates-cv:focus-visible, .ia #hidden-cv:focus-visible, .ia #bloch-cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .bloch-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 680px) { .ia .bloch-row { grid-template-columns: minmax(0, 1fr); } }
+#hidden-verdict:empty { display: none; }

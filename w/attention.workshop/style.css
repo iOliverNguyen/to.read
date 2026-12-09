@@ -1,0 +1,30 @@
+/* attention.workshop: the pictures only this workshop draws (attention maps, names side by side, reading strips) */
+.ia .vpanel-attn, .ia .vpanel-frogs, .ia .vpanel-reading { flex-basis: 300px; }
+.ia .atmap { font-family: var(--mono); font-size: 12px; max-width: 26rem; }
+.ia .atmap.small { max-width: 17rem; font-size: 11px; }
+.ia .vpanel-attn:has(.atmap.small) { flex: 1 1 220px; }
+.ia .atmap.dense { max-width: none; }
+.ia .atgrid { display: grid; gap: 1px; background: #fff; }
+.ia .atgrid > span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
+.ia .atgrid .atc { color: var(--muted); padding-bottom: 2px; }
+.ia .atgrid .atr { color: var(--muted); justify-content: flex-end; padding-right: 4px; }
+.ia .atgrid .atx { aspect-ratio: 1; background: #fbfaf8; font-size: 11px; color: var(--fg); }
+.ia .atmap.nums .atx { aspect-ratio: auto; min-height: 1.9em; }
+.ia .atmap.dense .atx { aspect-ratio: auto; height: 7px; }
+.ia .atgrid .atx.dark { color: #fff; }
+.ia .atgrid .atx.masked { background: repeating-linear-gradient(135deg, #ece8e3 0 3px, #f8f7f5 3px 6px); }
+.ia .atfrogs table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 14px; background: #fff; }
+.ia .atfrogs th { text-align: left; color: var(--red); font-family: Georgia, serif; border-bottom: 1px dashed #999; padding: 4px 6px; }
+.ia .atfrogs td { padding: 3px 6px; border-bottom: 1px solid #eee9e4; overflow-wrap: anywhere; }
+.ia .atfrogs mark { background: rgba(204, 42, 65, 0.22); color: inherit; border-radius: 2px; }
+.ia .atfrogs .known { color: var(--teal); font-size: 11px; }
+.ia .atfrogs .ok { color: var(--teal); }
+.ia .atfrogs .no { color: var(--red); }
+.ia .atread .rs { margin-bottom: 0.6rem; }
+.ia .atread .rsh { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+.ia .atread .rsh b { color: var(--fg); }
+.ia .atread .rsl { display: flex; flex-wrap: wrap; gap: 2px; }
+.ia .atread .rl { display: inline-flex; flex-direction: column; align-items: center; width: 1.45em; padding: 2px 0 1px; font-family: var(--mono); font-size: 15px; border: 1px solid var(--line); border-radius: 4px; line-height: 1.1; }
+.ia .atread .rl.dark { color: #fff; }
+.ia .atread .rl small { font-size: 11px; min-height: 1.1em; color: var(--red); }
+.ia .atread .rl.dark small { color: #fff; }

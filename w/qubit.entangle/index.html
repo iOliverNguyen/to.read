@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entanglement and circuits: the state that won&#39;t fit in memory | Oliver Nguyen</title>
+  <meta name="description" content="Two qubits are four numbers, n qubits are 2ⁿ. An interactive walk through quantum circuits and entanglement: build circuits by dragging gates, make a Bell pair, watch two qubit arrows shrink to …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/qubit.entangle/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Entanglement and circuits: the state that won&#39;t fit in memory">
+  <meta property="og:description" content="Two qubits are four numbers, n qubits are 2ⁿ. An interactive walk through quantum circuits and entanglement: build circuits by dragging gates, make a Bell pair, watch two qubit arrows shrink to …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/qubit.entangle/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base_hu_264b4801a394f86b.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Entanglement and circuits: the state that won&#39;t fit in memory">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-06T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-06T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base_hu_264b4801a394f86b.png">
+  <meta name="twitter:title" content="Entanglement and circuits: the state that won&#39;t fit in memory">
+  <meta name="twitter:description" content="Two qubits are four numbers, n qubits are 2ⁿ. An interactive walk through quantum circuits and entanglement: build circuits by dragging gates, make a Bell pair, watch two qubit arrows shrink to …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-06T00:00:00Z","datePublished":"2026-12-06T00:00:00Z","description":"Two qubits are four numbers, n qubits are 2ⁿ. An interactive walk through quantum circuits and entanglement: build circuits by dragging gates, make a Bell pair, watch two qubit arrows shrink to …","headline":"Entanglement and circuits: the state that won't fit in memory","image":"https://olivernguyen.io/to.read/og/base_hu_264b4801a394f86b.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/qubit.entangle/","url":"https://olivernguyen.io/to.read/w/qubit.entangle/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="space.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Entanglement: the state that won&#39;t fit in memory 🔗
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-06" itemprop="datePublished">2026-12-06</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/quantum/" rel="tag">quantum</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that two entangled particles are "mysteriously linked across the universe", nodded along, and come away unsure what is actually linked, or why anyone would build a computer out of it? Let's fix that.</p>
+<p class="hook">In the last two articles (<a href="../qubit.arrow/">a qubit is an arrow</a> and <a href="../qubit.interference/">interference</a>) we met one qubit: an arrow on a sphere, whose amplitudes add up and cancel out. This time we put qubits side by side. We'll build circuits by dragging gates onto wires, make the most famous entangled pair, watch each qubit's own arrow shrink to nothing, and then hit the wall that makes quantum computers worth building: the state stops fitting in any memory.</p>
+
+<p class="small">Every figure is live. Under most demos there are drawers: <strong>∑ Math</strong> shows the exact formulas with the demo's current values plugged in, and <strong>🐍 Python</strong> runs real NumPy on the demo's state, in your browser. The main text makes sense with every drawer closed.</p>
+
+<hr>
+
+<h2 id="two-arrows-or-one-state">Two arrows, or one state</h2>
+
+<figure class="demo bigpic">
+<svg data-phone="off" viewBox="0 0 640 214" role="img" aria-label="Left: two qubits, each with its own arrow, and four amplitude bars that are products of the two arrows. Right: a Bell pair, where the two circles have no arrows and only two of the four bars are left.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="24" font-weight="600">1 · two separate arrows</text>
+    <text x="340" y="24" font-weight="600">2 · a Bell pair</text>
+
+    <circle cx="60" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <circle cx="140" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <line x1="60" y1="92" x2="80.8" y2="80" stroke="#cc2a41" stroke-width="2.5"/>
+    <circle cx="80.8" cy="80" r="3.5" fill="#cc2a41"/>
+    <line x1="140" y1="92" x2="140" y2="68" stroke="#cc2a41" stroke-width="2.5"/>
+    <circle cx="140" cy="68" r="3.5" fill="#cc2a41"/>
+    <text x="60" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Linh</text>
+    <text x="140" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Minh</text>
+
+    <line x1="198" y1="140" x2="306" y2="140" stroke="#d8d2cc"/>
+    <rect x="205" y="88" width="18" height="52" fill="#cc2a41" opacity="0.75"/>
+    <rect x="255" y="110" width="18" height="30" fill="#cc2a41" opacity="0.75"/>
+    <text x="214" y="158" text-anchor="middle" font-size="10">00</text>
+    <text x="239" y="158" text-anchor="middle" font-size="10">01</text>
+    <text x="264" y="158" text-anchor="middle" font-size="10">10</text>
+    <text x="289" y="158" text-anchor="middle" font-size="10">11</text>
+
+    <circle cx="380" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <circle cx="460" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <circle cx="380" cy="92" r="3.5" fill="#cc2a41"/>
+    <circle cx="460" cy="92" r="3.5" fill="#cc2a41"/>
+    <path d="M 386 72 Q 420 50 454 72" fill="none" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="380" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Linh</text>
+    <text x="460" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Minh</text>
+
+    <line x1="518" y1="140" x2="626" y2="140" stroke="#d8d2cc"/>
+    <rect x="525" y="98" width="18" height="42" fill="#cc2a41" opacity="0.75"/>
+    <rect x="600" y="98" width="18" height="42" fill="#cc2a41" opacity="0.75"/>
+    <text x="534" y="158" text-anchor="middle" font-size="10">00</text>
+    <text x="559" y="158" text-anchor="middle" font-size="10">01</text>
+    <text x="584" y="158" text-anchor="middle" font-size="10">10</text>
+    <text x="609" y="158" text-anchor="middle" font-size="10">11</text>
+
+    <text x="20" y="190" fill="#6b6b6b" font-size="11">left: every bar is one arrow's amplitude times the other's</text>
+    <text x="20" y="206" fill="#6b6b6b" font-size="11">right: no pair of arrows gives these bars, and neither qubit has a direction of its own</text>
+  </g>
+</svg>
+<svg viewBox="0 0 320 440" data-phone="only" role="img" aria-label="Left: two qubits, each with its own arrow, and four amplitude bars that are products of the two arrows. Right: a Bell pair, where the two circles have no arrows and only two of the four bars are left.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="24" font-weight="600">1 · two separate arrows</text>
+    <circle cx="60" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <circle cx="140" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+    <line x1="60" y1="92" x2="80.8" y2="80" stroke="#cc2a41" stroke-width="2.5"/>
+    <circle cx="80.8" cy="80" r="3.5" fill="#cc2a41"/>
+    <line x1="140" y1="92" x2="140" y2="68" stroke="#cc2a41" stroke-width="2.5"/>
+    <circle cx="140" cy="68" r="3.5" fill="#cc2a41"/>
+    <text x="60" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Linh</text>
+    <text x="140" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Minh</text>
+    <line x1="198" y1="140" x2="306" y2="140" stroke="#d8d2cc"/>
+    <rect x="205" y="88" width="18" height="52" fill="#cc2a41" opacity="0.75"/>
+    <rect x="255" y="110" width="18" height="30" fill="#cc2a41" opacity="0.75"/>
+    <text x="214" y="158" text-anchor="middle" font-size="10">00</text>
+    <text x="239" y="158" text-anchor="middle" font-size="10">01</text>
+    <text x="264" y="158" text-anchor="middle" font-size="10">10</text>
+    <text x="289" y="158" text-anchor="middle" font-size="10">11</text>
+    <g transform="translate(-320,170)">
+      <text x="340" y="24" font-weight="600">2 · a Bell pair</text>
+      <circle cx="380" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+      <circle cx="460" cy="92" r="28" fill="none" stroke="#d8d2cc" stroke-width="1.5"/>
+      <circle cx="380" cy="92" r="3.5" fill="#cc2a41"/>
+      <circle cx="460" cy="92" r="3.5" fill="#cc2a41"/>
+      <path d="M 386 72 Q 420 50 454 72" fill="none" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="380" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Linh</text>
+      <text x="460" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">Minh</text>
+      <line x1="518" y1="140" x2="626" y2="140" stroke="#d8d2cc"/>
+      <rect x="525" y="98" width="18" height="42" fill="#cc2a41" opacity="0.75"/>
+      <rect x="600" y="98" width="18" height="42" fill="#cc2a41" opacity="0.75"/>
+      <text x="534" y="158" text-anchor="middle" font-size="10">00</text>
+      <text x="559" y="158" text-anchor="middle" font-size="10">01</text>
+      <text x="584" y="158" text-anchor="middle" font-size="10">10</text>
+      <text x="609" y="158" text-anchor="middle" font-size="10">11</text>
+    </g>
+    <text x="20" y="356" fill="#6b6b6b" font-size="11">top: every bar is one arrow's</text>
+    <text x="20" y="372" fill="#6b6b6b" font-size="11">amplitude times the other's</text>
+    <text x="20" y="396" fill="#6b6b6b" font-size="11">bottom: no pair of arrows gives</text>
+    <text x="20" y="412" fill="#6b6b6b" font-size="11">these bars, and neither qubit</text>
+    <text x="20" y="428" fill="#6b6b6b" font-size="11">has a direction of its own</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole idea. Two qubits are not two arrows. They are <strong>four amplitudes</strong>, one for each pair of outcomes. Sometimes those four numbers happen to come from two arrows, and then each qubit has a life of its own. Sometimes they don't, and then the qubits are <strong>entangled</strong>: the information lives in the pair, and nowhere else.</p>
+
+<h2 id="four-numbers">Two qubits, four numbers</h2>
+
+<p>Our running pair: Linh and Minh each hold one qubit. In the first article, one qubit was an arrow, and the arrow was really two amplitudes: how much of \(|0\rangle\) and how much of \(|1\rangle\). Measure it, and you get 0 or 1 with chance equal to the square.</p>
+
+<p>One change of picture. Every circle in this article (the two dials below, the picture above, the little circles in the circuit) is the Bloch sphere's slice through its poles from the first article, not the amplitude circle. \(|0\rangle\) is at the top, \(|1\rangle\) at the bottom, and every angle is doubled, so a 50/50 qubit points sideways. It's the picture where an arrow can get shorter, and here that matters.</p>
+
+<p>Measure both qubits and there are four possible results: 00, 01, 10 and 11 (Linh's bit first). So the pair needs <strong>four amplitudes</strong>, one per result, and the squares add up to 1 as always. If the two qubits are independent, each of the four is just a product: "Linh's amplitude for her bit" times "Minh's amplitude for his".</p>
+
+<figure class="demo" id="two">
+  <div class="demo-label">Demo 1 · Two arrows make four bars</div>
+  <canvas id="two-cv" aria-label="Two dials, Linh's and Minh's qubit arrows, and four amplitude bars for 00, 01, 10 and 11. Drag an arrow to turn it, or drag a bar up or down."></canvas>
+  <div class="btns"><button type="button" id="two-reset">two arrows</button><button type="button" id="two-bell">Bell pair</button></div>
+  <div class="readout" id="two-out" aria-live="polite"></div>
+  <figcaption>Drag either arrow and watch all four bars follow. Then press <strong>two arrows</strong> and drag the bars instead: pull <strong>10</strong> down to zero, then push <strong>11</strong> up until it matches <strong>00</strong>. Can you still find two arrows that make those bars? The dials show what's left of each arrow.</figcaption>
+  <details class="panel" data-math="two">
+    <summary>∑ Math</summary>
+    <p>Two independent qubits \(\alpha_0|0\rangle + \alpha_1|1\rangle\) and \(\beta_0|0\rangle + \beta_1|1\rangle\) make the pair state (the tensor product)</p>
+    $$a_{00} = \alpha_0\beta_0,\quad a_{01} = \alpha_0\beta_1,\quad a_{10} = \alpha_1\beta_0,\quad a_{11} = \alpha_1\beta_1$$
+    <p>Then \(a_{00}a_{11} = \alpha_0\alpha_1\beta_0\beta_1 = a_{01}a_{10}\). So four bars come from two arrows exactly when</p>
+    $$a_{00}\,a_{11} - a_{01}\,a_{10} = 0$$
+    <p>Twice the size of that difference, \(C = 2|a_{00}a_{11} - a_{01}a_{10}|\), is called the <em>concurrence</em>: 0 for two arrows, 1 for a Bell pair. Right now:</p>
+    <div class="texlive" id="two-tex"></div>
+  </details>
+  <details class="panel py" data-py="two">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: amps = [a00, a01, a10, a11], as in the demo
+a = np.array(amps, dtype=float)
+# a = np.array([1, 0, 0, -1.0])    # try your own four numbers
+a /= np.linalg.norm(a)
+
+M = a.reshape(2, 2)                 # rows: Linh's bit, columns: Minh's bit
+show("amplitudes", M, rows=["Linh 0", "Linh 1"], cols=["Minh 0", "Minh 1"])
+
+# two arrows <=> the 2x2 table is an outer product <=> it has rank 1
+s = np.linalg.svd(M, compute_uv=False)
+print("singular values:", np.round(s, 4))
+print("concurrence 2|det|:", round(2 * abs(np.linalg.det(M)), 4))
+print("two separate arrows" if s[1] < 1e-9 else "entangled: no two arrows make this")
+
+export = {"amps": a.tolist()}       # the demo's bars take these (normalised) amplitudes
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Dragging the arrows only ever gives you a small family of bar shapes. Dragging the bars gives you everything. Most four-bar shapes don't factor into two arrows, and when they don't, each dial shows a <strong>shorter</strong> arrow, or none at all. One number says how far from two arrows the bars are: the <strong>concurrence</strong> C, 0 for two arrows and 1 for a Bell pair (the ∑ Math drawer has the formula). Each dial's arrow has length \(\sqrt{1 - C^2}\). Hold that thought; we'll come back to the shrinking arrows in 3D.</p>
+
+<h2 id="circuits">Wires and gates: building circuits</h2>
+
+<p>How do we get from \(|00\rangle\) to a state like that on a real machine? With a <strong>circuit</strong>. Each qubit is a horizontal wire, time runs left to right, and each box is a gate acting on its wire. We already know three single-qubit gates:</p>
+
+<ul>
+  <li><strong>X</strong> flips the qubit: swaps the two amplitudes.</li>
+  <li><strong>Z</strong> flips the sign of the \(|1\rangle\) amplitude. Invisible to a measurement on its own, crucial for interference.</li>
+  <li><strong>H</strong> (Hadamard) turns \(|0\rangle\) into an equal mix of \(|0\rangle\) and \(|1\rangle\), and back again.</li>
+</ul>
+
+<p>And one new gate, on two wires: <strong>CNOT</strong>, the controlled-NOT. It looks at its <em>control</em> qubit (the dot) and flips its <em>target</em> (the ⊕) only where the control is 1. On amplitudes, it swaps \(|10\rangle\) with \(|11\rangle\) and leaves the rest alone.</p>
+
+<figure class="demo wide" id="cb">
+  <div class="demo-label">Demo 2 · A circuit you build</div>
+  <div class="btns cb-pal"><span class="lbl">gates</span><button type="button" class="chip gate" data-g="H">H</button><button type="button" class="chip gate" data-g="X">X</button><button type="button" class="chip gate" data-g="Z">Z</button><button type="button" class="chip gate" data-g="CNOT">CNOT</button><span class="lbl">qubits</span><button type="button" class="chip" data-q="2">2</button><button type="button" class="chip" data-q="3">3</button><button type="button" class="chip" data-q="4">4</button></div>
+  <div id="cb-svg" class="cb-svg"></div>
+  <div class="sl"><span>show after</span><input type="range" id="cb-upto" min="0" max="8" step="1" value="8" aria-label="show the state after this many columns"><output id="cb-uptov"></output></div>
+  <canvas id="cb-bars" aria-label="The state of all the qubits: one amplitude bar per possible result."></canvas>
+  <div class="btns"><span class="lbl">try</span><button type="button" id="cb-bell">Bell pair</button><button type="button" id="cb-ghz">all-or-nothing</button><button type="button" id="cb-hh">H twice</button><button type="button" id="cb-clear">clear</button><button type="button" class="primary" id="cb-meas">measure ×1,000</button></div>
+  <div class="readout" id="cb-out" aria-live="polite"></div>
+  <figcaption>Drag a gate from the row above onto a wire, or tap a gate and then tap a spot. Tap a placed gate to remove it. With 3 or more qubits, tap a CNOT's ⊕ to move its target to another wire. On a keyboard: pick a gate, Tab into the circuit, move with the arrow keys and press Enter. The small circles at the end of each wire show that qubit's own arrow. Press <strong>Bell pair</strong>, then slide <strong>show after</strong> from 0 up and watch the arrows when the CNOT kicks in.</figcaption>
+  <details class="panel" data-math="cb">
+    <summary>∑ Math</summary>
+    <p>On one qubit, with amplitudes written as a column \((a_0, a_1)\):</p>
+    $$X = \begin{bmatrix}0&1\\1&0\end{bmatrix}\quad Z = \begin{bmatrix}1&0\\0&-1\end{bmatrix}\quad H = \tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$$
+    <p>On two qubits, ordered \(00, 01, 10, 11\), CNOT with the first qubit as control is</p>
+    $$\text{CNOT} = \begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}$$
+    <p>A gate on one wire of many acts on every pair of amplitudes that differ only in that wire's bit. The Bell circuit: \(|00\rangle \xrightarrow{H} \tfrac{1}{\sqrt2}(|00\rangle + |10\rangle) \xrightarrow{\text{CNOT}} \tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\). Right now:</p>
+    <div class="texlive" id="cb-tex"></div>
+  </details>
+  <details class="panel py" data-py="cb">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: n (qubits), gates (list of {col, type, wire, target}), upto (columns shown)
+I = np.eye(2)
+G = {"H": np.array([[1, 1], [1, -1]]) / np.sqrt(2), "X": np.array([[0, 1], [1, 0]]), "Z": np.diag([1, -1])}
+
+def on_wire(U, w):                 # U on wire w, identity elsewhere (wire 0 is the leftmost bit)
+    M = np.eye(1)
+    for k in range(n):
+        M = np.kron(M, U if k == w else I)
+    return M
+
+def cnot(c, t):                    # a permutation of the basis: flip bit t where bit c is 1
+    N = 2 ** n
+    M = np.zeros((N, N))
+    for i in range(N):
+        bit = lambda w: (i >> (n - 1 - w)) & 1
+        j = i ^ (1 << (n - 1 - t)) if bit(c) else i
+        M[j, i] = 1
+    return M
+
+psi = np.zeros(2 ** n); psi[0] = 1
+for g in sorted(gates, key=lambda g: (g["col"], g["wire"])):
+    if g["col"] >= upto:
+        continue
+    U = cnot(g["wire"], g["target"]) if g["type"] == "CNOT" else on_wire(G[g["type"]], g["wire"])
+    psi = U @ psi
+
+terms = [f"{psi[i]:+.3f}|{i:0{n}b}>" for i in range(2 ** n) if abs(psi[i]) > 1e-9]
+print(" ".join(terms))
+show("state", [psi], rows=["a"], cols=[f"{i:0{n}b}" for i in range(2 ** n)])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two gates are enough. The H puts Linh's qubit into an equal mix, so the pair is \(|00\rangle\) and \(|10\rangle\) in equal parts. Then the CNOT flips Minh's bit exactly in the \(|10\rangle\) part, which becomes \(|11\rangle\). The result is half \(|00\rangle\), half \(|11\rangle\), nothing in between:</p>
+
+<p class="eq">\(\tfrac{1}{\sqrt2}\big(|00\rangle + |11\rangle\big)\)</p>
+
+<p>This is the <strong>Bell pair</strong>, the hydrogen atom of entanglement. Notice what happened to the little arrows at the end of the wires: after the H, Linh's arrow points sideways at full length. After the CNOT, both arrows are gone. Try <strong>all-or-nothing</strong> with 3 or 4 qubits: one H and a chain of CNOTs make every qubit agree, and every arrow vanishes.</p>
+
+<h2 id="where-did-the-arrows-go">Where did the arrows go?</h2>
+
+<p>Here is the strangest part, and the most important. In a Bell pair, ask "which way does Linh's qubit point?" and the honest answer is: nowhere. If you measure it, you get 0 or 1 with even odds, and that's true in <em>every</em> direction you could choose to measure. Her qubit on its own carries no direction at all. Neither does Minh's. And yet the pair is a perfectly definite state.</p>
+
+<p>Let's see that in space. Below are two Bloch spheres, one per qubit, and each arrow shows what that qubit looks like on its own (physicists call it the <em>reduced state</em>). The slider slowly turns a product state into a Bell pair.</p>
+
+<figure class="demo wide" id="pair">
+  <div class="demo-label">Demo 3 · Two spheres, one state</div>
+  <canvas id="pair-cv" aria-label="Two Bloch spheres side by side, Linh's and Minh's. Each red arrow is that qubit's own direction. A dashed red link between them shows how entangled they are. Drag or use the arrow keys to turn the view."></canvas>
+  <div class="sl"><span>entangle</span><input type="range" id="pair-t" min="0" max="100" step="1" value="0" aria-label="how far to turn the pair into a Bell pair"><output id="pair-tv"></output></div>
+  <div class="btns"><button type="button" id="pair-ma">measure Linh's</button><button type="button" id="pair-mb">measure Minh's</button><button type="button" class="primary" id="pair-many">both ×1,000</button><button type="button" id="pair-reset">reset</button></div>
+  <div class="readout" id="pair-out" aria-live="polite"></div>
+  <figcaption>Drag <strong>entangle</strong> slowly to the right: both arrows shrink into their spheres and vanish at the centre, while the red link fades in. At the far end, press <strong>measure Linh's</strong>: both arrows snap back to full length, pointing the same way. Then press <strong>both ×1,000</strong>: a thousand fresh pairs from the slider, Linh measuring first each time, then Minh. Compare the two qubits' results.</figcaption>
+  <details class="panel" data-math="pair">
+    <summary>∑ Math</summary>
+    <p>The slider runs an H on Linh's qubit and then a controlled rotation on Minh's, by an angle \(\theta\) from 0 to \(\pi\):</p>
+    $$|\psi\rangle = \tfrac{1}{\sqrt2}\Big(|00\rangle + \cos\tfrac{\theta}{2}\,|10\rangle + \sin\tfrac{\theta}{2}\,|11\rangle\Big)$$
+    <p>At \(\theta = 0\) that's two arrows, \(|{+}\rangle|0\rangle\); at \(\theta = \pi\) it's the Bell pair. Each qubit's own arrow comes from summing over the other qubit. For real amplitudes, Linh's is</p>
+    $$x_L = 2\,(a_{00}a_{10} + a_{01}a_{11}),\qquad z_L = a_{00}^2 + a_{01}^2 - a_{10}^2 - a_{11}^2$$
+    <p>and Minh's is the same with the roles of the two bits swapped. For any pure two-qubit state, both arrows have the same length, \(\sqrt{1 - C^2}\), where \(C\) is the concurrence from Demo 1. Right now:</p>
+    <div class="texlive" id="pair-tex"></div>
+  </details>
+  <details class="panel py" data-py="pair">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: amps = [a00, a01, a10, a11], the pair as the demo has it now
+psi = np.array(amps, dtype=float).reshape(2, 2)    # [Linh's bit, Minh's bit]
+
+rho_L = np.einsum("ij,kj->ik", psi, psi)    # sum over Minh's bit: Linh's own state
+rho_M = np.einsum("ji,jk->ik", psi, psi)    # sum over Linh's bit: Minh's own state
+
+X = np.array([[0, 1], [1, 0]]); Z = np.diag([1, -1])
+arrow = lambda r: np.array([np.trace(r @ X), np.trace(r @ Z)])   # (x, z) on the sphere
+C = 2 * abs(np.linalg.det(psi))
+
+for name, r in [("Linh", rho_L), ("Minh", rho_M)]:
+    v = arrow(r)
+    print(f"{name}: arrow (x, z) = {np.round(v, 3)}, length {np.linalg.norm(v):.3f}")
+print(f"concurrence C = {C:.3f}, sqrt(1 - C^2) = {np.sqrt(1 - C**2):.3f}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Measuring gives the arrows back. Before the measurement, neither qubit points anywhere. After Linh measures and gets, say, 0, the pair is \(|00\rangle\): her arrow points up, and so does Minh's, even though nobody touched his qubit. That's the famous part, and it's real: in the thousand fresh pairs, the two results always agree.</p>
+
+<p>Now the honest part. Look at Minh's results on their own: half 0, half 1, even though Linh measured first every time. That's exactly what he'd see if she did nothing. Whatever Linh does in Hà Nội, Minh in Sài Gòn sees a fair coin. Only when they <strong>compare notes</strong>, by phone or letter, no faster than light, do they discover the match. Entanglement gives perfectly shared randomness, not a way to send a message.</p>
+
+<p>And isn't that just two socks in two drawers, decided in advance? Maybe the pair was made with a little list inside, "if anyone asks, say 0", and the two qubits just read off the same list. For results in one direction, you can't tell the difference. To catch the list, we need a test where it has to lose. Let's play a game.</p>
+
+<h2 id="the-75-game">A game no list can win: Bell's test</h2>
+
+<p>A referee sits between Linh and Minh. Each round, she sends Linh a random bit x and Minh a random bit y. They each answer one bit, a and b, without talking to each other. They win the round when</p>
+
+$$a \oplus b = x \cdot y$$
+
+<p>In words: <strong>answer the same, unless both of you were sent a 1; then answer differently.</strong> They can agree on any plan beforehand, the night before, over dinner. What they can't do is talk during the game: Linh never learns y, and Minh never learns x. This is the CHSH game, after Clauser, Horne, Shimony and Holt, who turned Bell's 1964 idea into an experiment you can run.</p>
+
+<figure class="demo wide" id="chsh">
+  <div class="demo-label">Demo 4 · The 75% game</div>
+  <div class="btns"><span class="lbl">play with</span><button type="button" class="on" id="chsh-mc" aria-pressed="true">a plan agreed in advance</button><button type="button" id="chsh-mq" aria-pressed="false">a Bell pair</button></div>
+  <div id="chsh-cl">
+    <div class="btns"><span class="lbl">Linh says</span><span id="chsh-sa"></span></div>
+    <div class="btns"><span class="lbl">Minh says</span><span id="chsh-sb"></span></div>
+  </div>
+  <div id="chsh-qu" hidden>
+    <div class="sl"><span>Linh, x = 0</span><input type="range" id="chsh-a0" min="-90" max="90" step="0.5" value="0" aria-label="Linh's polarizer angle when she gets x = 0"><output id="chsh-a0v"></output></div>
+    <div class="sl"><span>Linh, x = 1</span><input type="range" id="chsh-a1" min="-90" max="90" step="0.5" value="45" aria-label="Linh's polarizer angle when she gets x = 1"><output id="chsh-a1v"></output></div>
+    <div class="sl"><span>Minh, y = 0</span><input type="range" id="chsh-b0" min="-90" max="90" step="0.5" value="22.5" aria-label="Minh's polarizer angle when he gets y = 0"><output id="chsh-b0v"></output></div>
+    <div class="sl"><span>Minh, y = 1</span><input type="range" id="chsh-b1" min="-90" max="90" step="0.5" value="-22.5" aria-label="Minh's polarizer angle when he gets y = 1"><output id="chsh-b1v"></output></div>
+  </div>
+  <canvas id="chsh-cv" aria-label="The win rate so far, round by round, with a dashed line at 75%, the best any agreed plan can do, and another at 85.4%, what a Bell pair gets."></canvas>
+  <div class="btns"><button type="button" id="chsh-one">play 1 round</button><button type="button" class="primary" id="chsh-many">play ×1,000</button><button type="button" id="chsh-all">try all 16 plans</button><button type="button" id="chsh-reset">reset</button></div>
+  <div class="readout" id="chsh-out" aria-live="polite"></div>
+  <div id="chsh-grid" class="chsh-grid" hidden></div>
+  <figcaption>Pick a plan for each player and press <strong>play ×1,000</strong> a few times. The win rate wobbles at first, then settles on the faint dotted line, where that plan heads in the long run. Press <strong>try all 16 plans</strong>: no plan's dotted line sits above 75%. Then switch to <strong>a Bell pair</strong> and play again.</figcaption>
+  <details class="panel" data-math="chsh">
+    <summary>∑ Math</summary>
+    <p><strong>Why no plan beats 75%.</strong> A plan is four answers: Linh's \(a_0, a_1\) (for x = 0 and 1) and Minh's \(b_0, b_1\). Winning all four question pairs would need</p>
+    $$a_0 \oplus b_0 = 0,\quad a_0 \oplus b_1 = 0,\quad a_1 \oplus b_0 = 0,\quad a_1 \oplus b_1 = 1$$
+    <p>XOR the four left sides together: each answer appears twice, so they cancel to 0. The right sides XOR to 1. So at least one of the four always fails, and a plan wins at most 3 of the 4 equally likely question pairs: 75%. Flipping coins doesn't help either: a random plan is just a mix of fixed plans, and a mix can't beat its best part.</p>
+    <p><strong>What the Bell pair gets.</strong> Share \(\tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\), one photon each. Each player measures through a polarizer at an angle that depends on their bit. A polarizer angle \(\alpha\) is the angle on the first article's amplitude circle; on the Bloch sphere it's \(2\alpha\). Each result alone is a fair coin, and the two agree with probability</p>
+    $$P(a = b) = \cos^2(\alpha - \beta)$$
+    <p>With \(\alpha_0 = 0^\circ, \alpha_1 = 45^\circ, \beta_0 = 22.5^\circ, \beta_1 = -22.5^\circ\), the three "answer the same" pairs are \(22.5^\circ\) apart and the "answer differently" pair is \(67.5^\circ\) apart, so every question pair is won with</p>
+    $$\cos^2\tfrac{\pi}{8} = \tfrac{2 + \sqrt2}{4} \approx 0.854$$
+    <p>No quantum strategy does better (Tsirelson's bound). With the current settings:</p>
+    <div class="texlive" id="chsh-tex"></div>
+  </details>
+  <details class="panel py" data-py="chsh">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np, itertools
+rng = np.random.default_rng()
+
+# a plan: what a player answers for input 0 and for input 1
+plans = {"always 0": (0, 0), "always 1": (1, 1), "my bit": (0, 1), "flip my bit": (1, 0)}
+def plan_rate(pa, pb):
+    return np.mean([(pa[x] ^ pb[y]) == (x & y) for x in (0, 1) for y in (0, 1)])
+
+best = max(plan_rate(pa, pb) for pa, pb in itertools.product(plans.values(), repeat=2))
+print(f"best of all 16 plans: {best:.0%}")
+
+# the Bell pair (|00> + |11>)/sqrt(2), measured with real projectors
+bell = np.array([1, 0, 0, 1]) / np.sqrt(2)
+def pol(t):                       # the two results of a polarizer at angle t (radians)
+    return [np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)])]
+def play(alpha, beta, rounds=100_000):
+    wins = 0
+    for x in (0, 1):
+        for y in (0, 1):
+            # P(a, b) = |<a| ⊗ <b| psi>|^2 for the four result pairs
+            p = np.array([(np.kron(u, v) @ bell) ** 2 for u in pol(alpha[x]) for v in pol(beta[y])])
+            ab = rng.choice(4, size=rounds // 4, p=p)       # 0..3 means (a, b) = 00, 01, 10, 11
+            a, b = ab >> 1, ab & 1
+            wins += np.sum((a ^ b) == (x & y))
+    return wins / rounds
+
+# injected: angles = [a0, a1, b0, b1] in degrees, the demo's sliders
+alpha, beta = np.radians(angles[:2]), np.radians(angles[2:])
+print(f"Bell pair at {angles}: {play(alpha, beta):.2%}  (cos^2(pi/8) = {np.cos(np.pi/8)**2:.2%})")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>That gap, 75% against 85%, is Bell's theorem. No list of answers written down in advance, however clever, can win more than 3 rounds in 4. The Bell pair does, and nothing travels between the players: Minh's results alone are still a fair coin. Real labs have run this game many times since the 1970s. In 2015 three groups, in Delft (electrons 1.3 km apart), Vienna and at NIST (photons), closed the two big loopholes at once, and the pair still wins. The 2022 Nobel Prize in physics went to Aspect, Clauser and Zeilinger for this line of experiments. <strong>The correlation isn't stored in the qubits beforehand; it lives in the shared state.</strong></p>
+
+<h2 id="memory-wall">The memory wall</h2>
+
+<p>Now count. One qubit is 2 amplitudes. Two are 4. Every qubit you add <strong>doubles</strong> the list, because each existing result splits into "this one, plus a 0" and "this one, plus a 1". And because states like the Bell pair don't factor, there's no general shortcut: to simulate n qubits on an ordinary computer, you keep all 2<sup>n</sup> numbers.</p>
+
+<p>To be fair, lightly entangled states can be compressed. A row of separate Bell pairs is cheap: store each pair's 4 numbers, and 100 qubits take 200 numbers, not 2<sup>100</sup>. Good simulators exploit that. The wall below is for highly entangled states, where nothing factors, and those are the ones a quantum computer is built to make.</p>
+
+<figure class="demo wide" id="wall">
+  <div class="demo-label">Demo 5 · How much memory is a quantum state?</div>
+  <div class="sl"><span>qubits n</span><input type="range" id="wall-n" min="1" max="300" step="1" value="30" aria-label="number of qubits"><output id="wall-nv"></output></div>
+  <canvas id="wall-cv" aria-label="Memory needed to store the state of n qubits, on a scale where each step right doubles it, with landmarks along the way."></canvas>
+  <div class="btns"><button type="button" id="wall-reset">reset</button></div>
+  <div class="readout" id="wall-out" aria-live="polite"></div>
+  <figcaption>Drag <strong>qubits n</strong>. The axis counts qubits, and each step right doubles the memory, so 30 → 37 is already 128× more. Where does your laptop give up?</figcaption>
+  <details class="panel" data-math="wall">
+    <summary>∑ Math</summary>
+    <p>We store each amplitude the way NumPy does by default, as a complex number with two 64-bit floats (<code>complex128</code>, 16 bytes):</p>
+    $$\text{bytes}(n) = 16 \cdot 2^n$$
+    <p>so 30 qubits take \(16 \cdot 2^{30} = 2^{34}\) bytes, which is 16 GiB. Halve it with 32-bit floats; it changes nothing about the doubling. Right now:</p>
+    <div class="texlive" id="wall-tex"></div>
+  </details>
+  <details class="panel py" data-py="wall">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np, time
+
+# injected: n, the slider value
+for k in [10, 14, 18, 22]:
+    psi = np.zeros(2 ** k, dtype=np.complex128); psi[0] = 1
+    t = time.perf_counter()
+    v = psi.reshape(2, -1)                         # split on the first qubit
+    psi = np.concatenate([v[0] + v[1], v[0] - v[1]]) / np.sqrt(2)   # an H on it
+    ms = (time.perf_counter() - t) * 1000
+    print(f"{k:2d} qubits: {psi.nbytes / 2**20:8.2f} MiB, one H gate took {ms:7.2f} ms")
+
+print(f"\n{n} qubits would need 16 * 2**{n} = {16 * 2**n:.3e} bytes")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>A laptop runs out around 30 qubits. A big server buys you a handful more: each extra qubit needs <em>twice</em> the machine. Somewhere in the 70s, the state would take more bytes than all the digital data the world creates in a year. And from about 266 qubits on, there are more amplitudes than atoms in the observable universe.</p>
+
+<p>Yet a row of 266 qubits is, physically, 266 small things. Nature keeps track of all those amplitudes for free. That's the deal a quantum computer offers: it doesn't hand you the 2<sup>n</sup> numbers (measuring still gives you one result), but you get to <em>steer</em> them, with gates that act on all of them at once.</p>
+
+<h2 id="to-grover">From here to Grover</h2>
+
+<p>This is exactly what Grover's search uses. To search N keys, give each key one result: n qubits label 2<sup>n</sup> keys, so a million keys need only 20 qubits. An H on every wire makes all of them equally likely in one layer of gates (try <strong>H</strong> on every wire in the builder). Then the algorithm's two moves, the oracle and the diffusion, are circuits built from gates like these: single-qubit gates and controlled flips.</p>
+
+<p><strong>Next: <a href="../grover.search/">Grover's search, one bar at a time</a></strong>, where we steer a million amplitudes towards the one key that opens the door.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>formula</th><th>in words</th></tr></thead>
+  <tbody>
+    <tr><td>n qubits</td><td>\(2^n\) amplitudes</td><td>one per possible result; each qubit doubles the list</td></tr>
+    <tr><td>two arrows</td><td>\(a_{xy} = \alpha_x \beta_y\)</td><td>independent qubits: every amplitude is a product</td></tr>
+    <tr><td>entangled</td><td>\(a_{00}a_{11} \ne a_{01}a_{10}\)</td><td>no two arrows give these amplitudes</td></tr>
+    <tr><td>CNOT</td><td>\(|c, t\rangle \mapsto |c, t \oplus c\rangle\)</td><td>flip the target where the control is 1</td></tr>
+    <tr><td>Bell pair</td><td>\(\tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\)</td><td>H then CNOT; results always agree</td></tr>
+    <tr><td>own arrow</td><td>length \(\sqrt{1 - C^2}\)</td><td>shrinks to zero as the pair entangles</td></tr>
+    <tr><td>no signalling</td><td>\(P_{\text{Minh}}(0) = \tfrac12\)</td><td>whatever Linh does, Minh alone sees a fair coin</td></tr>
+    <tr><td>Bell's test</td><td>\(a \oplus b = x \cdot y\)</td><td>any agreed plan wins at most 75%; a Bell pair wins 85.4%</td></tr>
+    <tr><td>memory</td><td>\(16 \cdot 2^n\) bytes</td><td>30 qubits: 16 GiB; every qubit doubles it</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Two qubits are not two arrows. They are four amplitudes, one per pair of results, and n qubits are 2<sup>n</sup>. When those amplitudes factor into one arrow per qubit, each qubit has its own direction. When they don't, the qubits are entangled: each one alone points nowhere, the pair is perfectly definite, and measuring one fixes what the other will show, without sending anything, in a way no plan agreed in advance can fake. A CNOT after an H is all it takes. And because entangled states don't factor, simulating them means storing every amplitude, which doubles with every qubit and soon outgrows every computer we have.</p>
+
+<p><strong>Go back to the circuit builder, take 4 qubits, and find a circuit where two arrows vanish and the other two stay full length.</strong> Then read on to <a href="../grover.search/">Grover's search</a>.</p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li>Nielsen and Chuang, <em>Quantum Computation and Quantum Information</em>, chapters 1.3 and 2.6, for circuits, the Bell states and the EPR paradox.</li>
+  <li>John Bell, <em>On the Einstein Podolsky Rosen paradox</em> (1964), for why no pre-agreed list of answers can explain the correlations.</li>
+  <li>William Wootters, <em>Entanglement of formation of an arbitrary state of two qubits</em> (1998), where the concurrence comes from.</li>
+</ul>
+
+<p>Next time someone says entangled particles are "mysteriously linked", you'll know what's shared: four numbers that refuse to split into two arrows. 🔗✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas; the two spheres are drawn with a small hand-written 3D projection. Every demo simulates the qubits exactly, with one real amplitude per result (the gates here never need complex numbers). The 🐍 drawers run real NumPy in your browser with Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-08" itemprop="datePublished">2026-12-08</time></div>
+  <span><a href="/to.read/w/shor.clocks/">Shor&#39;s algorithm: clocks that find a rhythm</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/grover.search/">Grover&#39;s search, one bar at a time</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-05" itemprop="datePublished">2026-12-05</time></div>
+  <span><a href="/to.read/w/qubit.interference/">Interference: why quantum isn&#39;t just a fancy coin</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+<li class="post-item is-to-read">
+  <div class="meta"><time datetime="2026-12-04" itemprop="datePublished">2026-12-04</time></div>
+  <span><a href="/to.read/w/qubit.arrow/">A qubit is an arrow</a>&nbsp;<span class="post-icon to-read" title="To read: published only on /to.read/" aria-label="to read" role="img"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7C10 5.5 7.5 5 3 5v13c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2V5c-4.5 0-7 .5-9 2zM12 7v13"/></svg></span></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#two-arrows-or-one-state">Two arrows, or one state</a></li><li><a href="#four-numbers">Two qubits, four numbers</a></li><li><a href="#circuits">Wires and gates: building circuits</a></li><li><a href="#where-did-the-arrows-go">Where did the arrows go?</a></li><li><a href="#the-75-game">A game no list can win: Bell&#39;s test</a></li><li><a href="#memory-wall">The memory wall</a></li><li><a href="#to-grover">From here to Grover</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Entanglement and circuits: the state that won&#39;t fit in memory</a></div>
+      <nav class="toc-nav"><ul><li><a href="#two-arrows-or-one-state">Two arrows, or one state</a></li><li><a href="#four-numbers">Two qubits, four numbers</a></li><li><a href="#circuits">Wires and gates: building circuits</a></li><li><a href="#where-did-the-arrows-go">Where did the arrows go?</a></li><li><a href="#the-75-game">A game no list can win: Bell&#39;s test</a></li><li><a href="#memory-wall">The memory wall</a></li><li><a href="#to-grover">From here to Grover</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.entangle%2F&amp;text=Entanglement&#43;and&#43;circuits%3A&#43;the&#43;state&#43;that&#43;won%27t&#43;fit&#43;in&#43;memory" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.entangle%2F&amp;t=Entanglement&#43;and&#43;circuits%3A&#43;the&#43;state&#43;that&#43;won%27t&#43;fit&#43;in&#43;memory" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.entangle%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Entanglement&#43;and&#43;circuits%3A&#43;the&#43;state&#43;that&#43;won%27t&#43;fit&#43;in&#43;memory&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fqubit.entangle%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/qubit.entangle/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

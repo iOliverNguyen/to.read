@@ -1,0 +1,57 @@
+/* A memory that doesn't grow: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia canvas:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .la-side { min-width: 0; font-size: 16px; }
+.ia .la-stats { font-family: var(--mono); font-size: 13px; line-height: 1.7; margin-top: 0.4rem; }
+.ia .la-verdict { font-family: var(--mono); font-size: 13px; line-height: 1.6; margin: 0.4rem 0; min-height: 1.6em; }
+.ia .la-ok { color: var(--teal); font-weight: 700; }
+.ia .la-no { color: var(--red); font-weight: 700; }
+.ia .la-h { font-family: var(--mono); font-size: 13px; font-weight: 600; margin-bottom: 0.2rem; }
+
+/* token chips (Demo 1) */
+.ia .la-toks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.4rem 0 0.6rem; }
+.ia button.la-tok { min-width: 2.1em; }
+.ia button.la-tok.start { border-style: dashed; }
+
+/* small numeric tables */
+.ia .la-t { font-family: var(--mono); font-size: 13px; border-collapse: collapse; width: 100%; margin: 0.4rem 0; }
+.ia .la-t th, .ia .la-t td { padding: 3px 7px; border-bottom: 1px dashed var(--line); text-align: right; white-space: nowrap; }
+.ia .la-t th:first-child, .ia .la-t td:first-child { text-align: left; }
+.ia .la-t th { color: var(--muted); font-weight: 400; font-size: 12px; white-space: normal; vertical-align: bottom; }
+.ia .la-t tr.on td { background: rgba(204,42,65,0.07); }
+.ia .la-score { min-width: 640px; }
+.ia .la-score td.la-chips { text-align: left; white-space: normal; min-width: 17em; }
+.ia .la-ans { display: inline-block; padding: 0 4px; margin: 1px 2px 1px 0; border-radius: 4px; border: 1px solid var(--line); background: #fff; }
+.ia .la-ans.ok { border-color: var(--teal); }
+.ia .la-ans.no { border-color: var(--red); color: var(--red); }
+
+/* the memory game */
+.ia .la-notes { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-bottom: 0.3rem; min-height: 1.8em; }
+.ia .la-notes .lbl { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-right: 0.3rem; }
+.ia .la-note { font-family: var(--mono); font-size: 13px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--fg); line-height: 1.6; }
+.ia button.la-note { cursor: pointer; }
+.ia .la-note.asked { border-color: var(--fg); }
+.ia .la-note.last { box-shadow: 0 0 0 2px rgba(204,42,65,0.3); }
+.ia .la-note.end { border-style: dashed; color: var(--muted); }
+.ia input.la-let { width: 2.2em; text-align: center; font-family: var(--mono); font-size: 15px; padding: 1px 4px; border: 1.5px solid var(--fg); border-radius: 6px; background: #fff; color: var(--fg); }
+.ia input.la-let:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.ia #g-cv { margin-top: 0.4rem; }
+
+/* one write, up close */
+.ia .la-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 0.5rem; }
+
+/* the hybrid cache meter */
+.ia .la-meter { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 0; margin: 0.6rem 0; overflow: hidden; }
+.ia .la-bar { height: 26px; margin: 5px 0; border-radius: 0 5px 5px 0; position: relative; min-width: 2px; transition: width 0.06s linear; }
+.ia .la-bar.w { background: rgba(34,39,42,0.45); }
+.ia .la-bar.c { background: var(--red); }
+.ia .la-bar.s { background: var(--teal); }
+.ia .la-bar span { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 13px; color: var(--fg); white-space: nowrap; }
+.ia .la-bar.big span { left: 8px; color: #fff; }
+
+@media (max-width: 680px) {
+  .ia .la-two { grid-template-columns: minmax(0, 1fr); }
+  .ia .la-bar { height: 34px; }
+  .ia .la-bar span { font-size: 11px; white-space: normal; width: 62vw; line-height: 1.25; }
+  .ia .la-bar.big span { width: calc(100% - 12px); }
+}
+.ia #meter .sl { grid-template-columns: 4.2rem minmax(0, 1fr) 5.6rem; }
