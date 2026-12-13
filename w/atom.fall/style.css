@@ -1,0 +1,2 @@
+.ia #drop-cv { margin-bottom: 0.4rem; box-shadow: inset 0 0 0 1px var(--line); border-radius: 6px; cursor: ew-resize; }
+.ia #drop-cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }

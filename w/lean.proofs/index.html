@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lean: proofs a computer can check | Oliver Nguyen</title>
+  <meta name="description" content="How the Lean theorem prover works, and why AI labs now race to prove theorems in it. Play the proof game (rfl, rw, induction) on a goal view like Lean&#39;s, watch tactics write a proof term that a tiny …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/lean.proofs/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Lean: proofs a computer can check">
+  <meta property="og:description" content="How the Lean theorem prover works, and why AI labs now race to prove theorems in it. Play the proof game (rfl, rw, induction) on a goal view like Lean&#39;s, watch tactics write a proof term that a tiny …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/lean.proofs/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_2a852d60b7096cd.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lean: proofs a computer can check">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-14T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-14T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_2a852d60b7096cd.png">
+  <meta name="twitter:title" content="Lean: proofs a computer can check">
+  <meta name="twitter:description" content="How the Lean theorem prover works, and why AI labs now race to prove theorems in it. Play the proof game (rfl, rw, induction) on a goal view like Lean&#39;s, watch tactics write a proof term that a tiny …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-14T00:00:00Z","datePublished":"2026-12-14T00:00:00Z","description":"How the Lean theorem prover works, and why AI labs now race to prove theorems in it. Play the proof game (rfl, rw, induction) on a goal view like Lean\u0026#39;s, watch tactics write a proof term that a tiny …","headline":"Lean: proofs a computer can check","image":"https://olivernguyen.io/to.read/og/base-white_hu_2a852d60b7096cd.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/lean.proofs/","url":"https://olivernguyen.io/to.read/w/lean.proofs/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Lean: proofs a computer can check 🔒
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-14" itemprop="datePublished">2026-12-14</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read a headline like "AI solves a decades-old Erdős problem" and wondered why anyone believes it? Language models make things up. A plausible-looking proof can hide a wrong step on page 40, and no referee wants to spend a month finding it. Yet in 2026 mathematicians accept AI-written proofs thousands of pages long that no one will ever read line by line, including the first complete computer-checked proof of Fermat's Last Theorem.</p>
+<p class="hook">The reason is a program called <strong>Lean</strong>. It's a referee that never gets tired and can't be sweet-talked: you hand it a proof, it says ✓ or ✗. Let's see how it works, from the inside. We'll prove a few small facts about numbers by hand, watch our clicks turn into a program, try to sneak a bad proof past the checker, and then let a "model" search for proofs while Lean marks its mistakes.</p>
+
+<p class="small">Every figure is live. The Lean you'll use here is a small toy written for this page in JavaScript: the same ideas as the real thing, with only addition on natural numbers. Under some figures, drawers show <strong>∑ Math</strong> and <strong>🐍 Python</strong> (running in your browser). You don't need them to follow along.</p>
+
+<hr>
+
+<h2 id="a-referee-in-a-small-box">A referee in a small box</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 600 230" role="img" aria-label="You or an AI write tactics. The elaborator turns them into a proof term. A small kernel checks the term against the statement and answers yes or no. Only the kernel has to be trusted.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <text x="62" y="40" text-anchor="middle" fill="#6b6b6b">you, or an AI</text>
+    <rect x="12" y="52" width="100" height="74" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="24" y="74" font-size="12">induction n</text>
+    <text x="24" y="92" font-size="12">· rfl</text>
+    <text x="24" y="110" font-size="12">· rw [ih]</text>
+    <text x="62" y="146" text-anchor="middle" fill="#6b6b6b">tactics</text>
+
+    <path d="M112,89 L162.5,89" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <rect x="172" y="60" width="118" height="58" rx="8" fill="#f2f0ee" stroke="#d8d2cc" stroke-width="1.5"/>
+    <text x="231" y="85" text-anchor="middle">elaborator</text>
+    <text x="231" y="103" text-anchor="middle" font-size="11" fill="#6b6b6b">big, clever</text>
+
+    <path d="M290,89 L340.5,89" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <rect x="350" y="52" width="104" height="74" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="360" y="74" font-size="12">Nat.rec</text>
+    <text x="360" y="92" font-size="12">  rfl</text>
+    <text x="360" y="110" font-size="12">  (fun d ih…</text>
+    <text x="402" y="146" text-anchor="middle" fill="#6b6b6b">proof term</text>
+
+    <path d="M454,89 L504.5,89" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <rect x="514" y="64" width="62" height="50" rx="8" fill="#22272a"/>
+    <text x="545" y="88" text-anchor="middle" fill="#fff">kernel</text>
+    <text x="545" y="105" text-anchor="middle" fill="#bdb6ae" font-size="11">small</text>
+    <text x="545" y="146" text-anchor="middle" font-size="15"><tspan fill="#cc2a41">✓</tspan><tspan fill="#6b6b6b" font-size="13"> or </tspan><tspan fill="#567c77">✗</tspan></text>
+
+    <path d="M545,170 L545,200 L62,200 L62,170" fill="none" stroke="#d8d2cc" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <rect x="152" y="190" width="300" height="20" fill="#f8f7f5"/>
+    <text x="302" y="204" text-anchor="middle" fill="#6b6b6b">trust only the black box</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole idea. You (or an AI) write a proof as a list of <strong>tactics</strong>, small commands like "do induction on n" or "rewrite with this equation". A large, clever program called the <strong>elaborator</strong> runs them, and as it goes it writes a <strong>proof term</strong>: a precise, boring, machine-sized object that spells out every step. Finally a small program called the <strong>kernel</strong> checks that term against the statement, and says ✓ or ✗.</p>
+
+<p>The trick is in the sizes. The tactics and the elaborator are huge and can have bugs; it doesn't matter, because their output gets checked anyway. The kernel is small enough for experts to read, and there are independent re-implementations of it in other languages. <strong>To believe a Lean proof, you don't need to trust the person, the AI, or the tactics. You need to trust the kernel, and to read the statement.</strong> Hold on to that second part; it comes back.</p>
+
+<p>Lean was started by Leonardo de Moura at Microsoft Research in 2013. Lean 4, the version everyone uses today, shipped in 2023, the same year the non-profit Lean FRO was founded to look after it. Let's use it.</p>
+
+<h2 id="proving-is-a-game-tactics-and-goals">Proving is a game: tactics and goals</h2>
+
+<p>Our numbers are Lean's natural numbers, \(\mathbb{N}\): 0, 1, 2, … Lean doesn't know any facts about them. It knows only how they're built and how <span class="mono">+</span> is defined:</p>
+
+<ul>
+  <li>every number is either <span class="mono">0</span> or <span class="mono">succ n</span>, "the successor of n" (n + 1). So 2 is <span class="mono">succ (succ 0)</span>;</li>
+  <li><span class="mono">a + 0 = a</span> (this rule is called <span class="mono">add_zero</span>);</li>
+  <li><span class="mono">a + succ b = succ (a + b)</span> (called <span class="mono">add_succ</span>).</li>
+</ul>
+
+<p>That's it. Everything else, even \(0 + n = n\), has to be proved. In Lean, a proof is a game against the <strong>goal view</strong>: on the right you see what you have (the hypotheses) and, after the <span class="mono">⊢</span>, what you still need to show. Each tactic changes the goal. When no goals are left, you've won.</p>
+
+<figure class="demo wide" id="play">
+  <div class="demo-label">Demo 1 · The proof game</div>
+  <div class="btns lv-levels" id="play-levels" role="tablist" aria-label="Levels"></div>
+  <div class="lv-split">
+    <div class="lv-pane">
+      <div class="lv-head">proof</div>
+      <pre class="lv-script" id="play-script"></pre>
+    </div>
+    <div class="lv-pane">
+      <div class="lv-head" id="play-goals-head">goals</div>
+      <div class="lv-goals" id="play-goals" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="lv-tactics">
+    <div class="btns"><span class="lbl">tactic</span><button class="primary" id="t-rfl" title="close a goal whose two sides compute to the same thing">rfl</button><span id="t-ind"></span><button id="t-sorry" title="skip this goal without proving it">sorry</button><button id="t-undo">↶ undo</button><button id="t-restart">↺ restart</button></div>
+    <div class="btns lv-rules"><span class="lbl">rw [</span><button class="chip" id="t-rev" aria-pressed="false" title="rewrite right-to-left">←</button><span id="t-rules"></span><span class="lbl">]</span></div>
+  </div>
+  <div class="readout lv-msg" id="play-msg"></div>
+  <figcaption>Click tactics to prove each level. <b>rfl</b> closes a goal whose two sides compute to the same thing. <b>rw [rule]</b> replaces the rule's left side with its right side (press <b>←</b> first to go the other way). <b>induction</b> splits a goal into a case for 0 and a case for succ. Start with level 1, and when <b>rfl</b> fails on level 3, read why.</figcaption>
+  <details class="panel" data-mat="play" id="play-term-panel">
+    <summary>⊢ Proof term</summary>
+    <p>What your tactics have written so far. Each yellow <mark>?_</mark> is a goal you haven't closed yet. This is what the kernel will check. (The notation is lightly simplified: Lean writes each rewrite with <span class="mono">Eq.mpr</span> and <span class="mono">congrArg</span>, and we write <span class="mono">h ▸ …</span>.)</p>
+    <pre class="lv-term" id="play-term"></pre>
+  </details>
+  <details class="panel" data-math="play">
+    <summary>∑ Math</summary>
+    <p>Induction is one rule, called <span class="mono">Nat.rec</span> in Lean. If a statement \(P\) holds for 0, and holding for \(d\) always makes it hold for \(d + 1\), then it holds for every \(n\):</p>
+    <div class="texlive" id="play-tex"></div>
+    <p>For the goal in front of you, \(P\) is:</p>
+    <div class="texlive" id="play-tex2"></div>
+  </details>
+  <details class="panel py" data-py="play">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: lhs, rhs (the two sides of the current goal, as nested tuples)
+# a term is ("0",), ("succ", t), ("+", a, b) or ("var", "n")
+
+def norm(t):
+    """run the definition of + as far as it goes"""
+    if t[0] == "succ":
+        return ("succ", norm(t[1]))
+    if t[0] != "+":
+        return t
+    a, b = norm(t[1]), norm(t[2])
+    if b == ("0",):                    # a + 0 = a
+        return a
+    if b[0] == "succ":                 # a + succ c = succ (a + c)
+        return ("succ", norm(("+", a, b[1])))
+    return ("+", a, b)                 # stuck: b is a variable
+
+def pretty(t):
+    if t == ("0",): return "0"
+    if t[0] == "var": return t[1]
+    if t[0] == "succ": return f"succ ({pretty(t[1])})"
+    return f"({pretty(t[1])} + {pretty(t[2])})"
+
+print("left  computes to", pretty(norm(lhs)))
+print("right computes to", pretty(norm(rhs)))
+print("rfl works" if norm(lhs) == norm(rhs) else "rfl fails: they don't compute to the same thing")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Level 1 and level 2 fall to <span class="mono">rfl</span>, "reflexivity": both sides compute to the same thing. \(2 + 2\) unfolds through <span class="mono">add_succ</span> twice into 4. And \(n + 0\) is \(n\) by the first rule of <span class="mono">+</span>.</p>
+
+<p>Level 3 is the surprise. \(0 + n = n\) looks just as obvious, but <span class="mono">rfl</span> fails. The definition of <span class="mono">+</span> looks at its <em>right</em> side, and here the right side is <span class="mono">n</span>, a number we know nothing about. It can't compute, so we need a real argument: <strong>induction</strong>. Prove it for 0 (that one is <span class="mono">rfl</span>), then for <span class="mono">succ d</span> assuming it's true for <span class="mono">d</span>, which Lean hands us as a hypothesis called <span class="mono">ih</span>. In the succ case, <span class="mono">rw [add_succ]</span> turns <span class="mono">0 + succ d</span> into <span class="mono">succ (0 + d)</span>, and <span class="mono">rw [ih]</span> finishes it.</p>
+
+<p>Each level you prove becomes a lemma you can use in the next one, which is how real libraries grow. Level 5, \(a + b = b + a\), needs two of them. If you get stuck, <span class="mono">sorry</span> skips a goal. It's honest about it, though, as we'll see next.</p>
+
+<p>This little game is the famous <a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">Natural Number Game</a> in miniature, and the real Lean does the same thing on every proof in mathematics: <strong>a proof is a sequence of moves, and the goal view always tells you exactly what's left</strong>.</p>
+
+<h2 id="why-you-can-trust-it-the-tiny-kernel">Why you can trust it: the tiny kernel</h2>
+
+<p>Open the <b>⊢ Proof term</b> drawer above and replay level 3. The tactics didn't just check things; they wrote a program:</p>
+
+<pre class="lv-static">Nat.rec
+  rfl
+  (fun d ih =>
+    ((add_succ 0 d).symm ▸ (ih.symm ▸ rfl)))
+  n</pre>
+
+<p>Read it as a recipe. <span class="mono">Nat.rec</span> is the induction rule; its first argument proves the 0 case (by <span class="mono">rfl</span>), its second takes any <span class="mono">d</span> and a proof <span class="mono">ih</span> for <span class="mono">d</span>, and builds a proof for <span class="mono">succ d</span> by two rewrites. This is the <strong>Curry–Howard correspondence</strong>, the idea underneath Lean: <strong>a proof is a program, and the statement it proves is its type</strong>. Checking a proof is just type-checking a program, the same way a compiler checks you didn't pass a string where a number goes.</p>
+
+<p>The kernel is the part that type-checks. It never sees the tactics. It reads only the statement and the term, works out what each piece must prove, and checks the leaves. Ours is about 45 lines of <a href="core.js">core.js</a>; Lean's real one is several thousand lines of C++, and people have rewritten it independently (in Lean itself, and in Rust) so you don't even have to trust that. Let's try to get something past it.</p>
+
+<figure class="demo" id="fool">
+  <div class="demo-label">Demo 2 · Try to fool the kernel</div>
+  <div class="btns" id="fool-pick"><span class="lbl">attempt</span></div>
+  <div class="grid2 lv-fool">
+    <div><div class="small">what we hand to Lean</div><pre class="lv-code" id="fool-code"></pre></div>
+    <div><div class="small">what comes back</div><div class="lv-verdicts" id="fool-out"></div></div>
+  </div>
+  <figcaption>Pick each attempt and compare what the tactics claimed with what the kernel says, and with <span class="mono">#print axioms</span>, which lists everything a proof leans on. All five try to prove <span class="mono">0 + n = n</span>.</figcaption>
+  <details class="panel" data-mat="fool">
+    <summary>▦ Kernel trace</summary>
+    <p>Every check the kernel made, in order: the term it looked at, and what that piece had to prove.</p>
+    <ol class="lv-trace" id="fool-trace"></ol>
+  </details>
+</figure>
+
+<p>Two lessons from the five attempts, and one from the real world:</p>
+<ul>
+  <li><strong>A buggy tactic can't hurt you.</strong> Our fake <span class="mono">auto!</span> tactic announced victory and handed over the term <span class="mono">rfl</span>. The kernel checked it and refused. A tampered term (one arrow flipped) fails the same way. Bugs in tactics turn into ✗, never into false theorems.</li>
+  <li><strong>Skipping is allowed, but it's recorded.</strong> <span class="mono">sorry</span> passes, with a warning, and <span class="mono">#print axioms</span> lists <span class="mono">sorryAx</span>. Same for a home-made <span class="mono">axiom</span>: you can assume anything you like, but it shows up in the list. A finished proof in real Lean depends on at most three standard axioms (<span class="mono">propext</span>, <span class="mono">Classical.choice</span>, <span class="mono">Quot.sound</span>), and anyone can check that with one command.</li>
+  <li><strong>Even this needs care.</strong> In September 2026 a security firm, Trail of Bits, published a "proof" of Fermat's Last Theorem that Lean accepted. It went through <span class="mono">native_decide</span>, a tactic that asks compiled code to evaluate something and trusts the answer; one compiled function disagreed with its own definition. The kernel was fine, but <span class="mono">#print axioms</span> showed the escape hatch, and the bug was fixed. Serious projects ban <span class="mono">native_decide</span> for exactly this reason.</li>
+</ul>
+
+<h3 id="the-part-no-kernel-checks-the-statement">The part no kernel checks: the statement</h3>
+
+<p>The kernel checks that a proof proves the statement. It can't check that the statement says what you meant. Here is a theorem Lean accepts:</p>
+
+<pre class="lv-static">theorem pred_lt (n : ℕ) (h : n &lt; 0) : n - 1 &lt; n := by
+  omega   -- ✓ accepted</pre>
+
+<p>The hypothesis <span class="mono">n &lt; 0</span> is never true for a natural number, so the theorem holds for no numbers at all; it's <strong>vacuously true</strong>. Natural-number subtraction is another trap: in Lean \(0 - 1 = 0\), because \(\mathbb{N}\) has no negatives, and division by zero gives 0. A statement copied carelessly from a paper can become trivially true, or quietly different.</p>
+
+<p>This isn't hypothetical. A 2025 audit of miniF2F, a popular benchmark of olympiad problems in Lean, found that more than half of its formal statements didn't match the original problem in some way. And in late 2025, an AI's celebrated proof of Erdős problem #124 turned out to prove an easier version than the one Erdős meant. <strong>Lean moves the trust from the proof, which can be thousands of pages, to the statement, which is a few lines a human can read.</strong> That's a huge improvement, not a free lunch.</p>
+
+<h2 id="mathematicians-at-scale-mathlib-and-blueprints">Mathematicians at scale: Mathlib and blueprints</h2>
+
+<p>Our toy has five lemmas. <strong>Mathlib</strong>, Lean's community library, has about 299,000 theorems and 143,000 definitions, written by more than 770 people: algebra, analysis, topology, number theory, probability. When you prove something in Lean, you stand on all of it.</p>
+
+<p>Big projects are organised like software. A <strong>blueprint</strong> is a human-readable version of the proof, cut into hundreds of small lemmas, each linked to its Lean statement. A dependency graph shows what's proved, what's stated but not proved, and what's ready to work on, so dozens of strangers can each take one box:</p>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 600 220" role="img" aria-label="A blueprint graph: a main theorem at the top depends on lemmas below it. Proved lemmas are red, lemmas ready to work on have a red outline, and lemmas still waiting on others are grey.">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g stroke="#22272a" stroke-width="1.2" fill="none" marker-end="url(#ah2)">
+    <path d="M130,154 L199.3,115.2"/>
+    <path d="M230,154 L228.3,118.5"/>
+    <path d="M330,154 L261.7,115.2"/>
+    <path d="M330,154 L379.8,115.9"/>
+    <path d="M450,154 L419.2,117.0"/>
+    <path d="M550,154 L434.1,114.1"/>
+    <path d="M230,84 L279.5,53.4"/>
+    <path d="M400,84 L324.0,52.5"/>
+  </g>
+  <g font-family="JetBrains Mono, monospace" font-size="12">
+    <rect x="252" y="20" width="96" height="30" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="300" y="40" text-anchor="middle" fill="#22272a">main thm</text>
+
+    <rect x="182" y="84" width="96" height="28" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/>
+    <text x="230" y="103" text-anchor="middle" fill="#22272a">lemma 4.2</text>
+    <rect x="352" y="84" width="96" height="28" rx="6" fill="#ece8e4" stroke="#bdb6ae" stroke-width="1.5"/>
+    <text x="400" y="103" text-anchor="middle" fill="#6b6b6b">lemma 4.7</text>
+
+    <rect x="88" y="154" width="84" height="28" rx="6" fill="#cc2a41"/><text x="130" y="173" text-anchor="middle" fill="#fff">4.1</text>
+    <rect x="188" y="154" width="84" height="28" rx="6" fill="#cc2a41"/><text x="230" y="173" text-anchor="middle" fill="#fff">3.9</text>
+    <rect x="288" y="154" width="84" height="28" rx="6" fill="#cc2a41"/><text x="330" y="173" text-anchor="middle" fill="#fff">3.2</text>
+    <rect x="408" y="154" width="84" height="28" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="450" y="173" text-anchor="middle" fill="#22272a">4.5</text>
+    <rect x="508" y="154" width="84" height="28" rx="6" fill="#ece8e4" stroke="#bdb6ae" stroke-width="1.5"/><text x="550" y="173" text-anchor="middle" fill="#6b6b6b">4.6</text>
+  </g>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#6b6b6b">
+    <rect x="12" y="12" width="12" height="12" rx="3" fill="#cc2a41"/><text x="30" y="22">proved</text>
+    <rect x="12" y="32" width="12" height="12" rx="3" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="30" y="42">ready</text>
+    <rect x="12" y="52" width="12" height="12" rx="3" fill="#ece8e4" stroke="#bdb6ae" stroke-width="1.5"/><text x="30" y="62">waiting</text>
+  </g>
+</svg>
+</figure>
+
+<p>A few landmarks show how fast this went:</p>
+
+<ul>
+  <li><strong>2020–2022, the Liquid Tensor Experiment.</strong> Peter Scholze, a Fields medallist, wasn't fully sure of one of his own proofs and challenged the Lean community to check it. Led by Johan Commelin, they checked the crucial part in six months and all of it by July 2022.</li>
+  <li><strong>2023, the Polynomial Freiman–Ruzsa conjecture.</strong> Days after Gowers, Green, Manners and Tao posted their proof, Tao started formalizing it with about 30 volunteers. It was done in three weeks.</li>
+  <li><strong>2024–2025, the Equational Theories Project.</strong> Tao asked: for 4,694 simple algebraic laws, which ones imply which? That's 22,028,942 yes-or-no questions. Humans, computer searches for small counterexamples and classic automated provers settled every one by April 2025, all checked in Lean. A project nobody could do alone became a crowd project, because nobody had to trust anybody.</li>
+  <li><strong>2025, Carleson's theorem</strong> (a deep result about Fourier series, 1966) was formalized in under 13 months.</li>
+</ul>
+
+<p>And formalization finds real errors. In 2026, a team formalizing a published Erdős–Graham proof <a href="https://arxiv.org/abs/2606.05400">reported a genuine gap</a> in one of its cases. <strong>The referee reads every line, every time</strong>, something no human referee can promise.</p>
+
+<h2 id="a-perfect-check-why-ai-loves-lean">A perfect ✓ and ✗: why AI loves Lean</h2>
+
+<p>In <a href="../reasoning.rl/">Learning to reason from ✓ and ✗</a> we trained a model with nothing but a checker: try a problem eight times, mark each try right or wrong, nudge the model toward what worked. The whole method stands on the checker. For arithmetic, checking is easy (compare the final number). For a proof written in English, it isn't: a model can write something that <em>sounds</em> right, and a grader model can be fooled by it. That's called <strong>reward hacking</strong>, and it's the curse of RL on open-ended problems.</p>
+
+<p>Lean removes the curse. The kernel is a checker that <strong>can't be talked into anything</strong>: no partial credit for confidence, no style points. So the ✓ is a mathematical fact, the reward is exact, and the model can practise millions of times without a human in the loop. There's a bonus: unlike a final-answer check, Lean says <em>where</em> a proof breaks and what's left to prove, after every single step. That feedback is what makes the next idea work.</p>
+
+<h2 id="searching-for-a-proof-the-model-proposes-lean-disposes">Searching for a proof: the model proposes, Lean disposes</h2>
+
+<p>How does an AI actually find a proof? There are two main styles. In <strong>whole-proof generation</strong> (DeepSeek-Prover, Kimina-Prover, Goedel-Prover), the model writes a complete proof, Lean checks it once, and if it fails you try again: it's the pass@k game from the last article. In <strong>tree search</strong> (AlphaProof, and many others), the model suggests a few next tactics, Lean runs each one and reports the new goals or an error, and the search keeps expanding the most promising states. Failed branches get cut immediately.</p>
+
+<p>Let's watch both on our toy. The "model" here is a stand-in: a hand-written scorer that reads the goal the way a model would (which rules' patterns appear, which side looks bigger) plus some randomness. It never runs the tactics, so it can be wrong. The checker is our real toy Lean from Demo 1.</p>
+
+<figure class="demo wide" id="search">
+  <div class="demo-label">Demo 3 · A model searches, Lean checks</div>
+  <div class="btns"><span class="lbl">theorem</span><span id="s-thms"></span></div>
+  <div class="btns"><span class="lbl">style</span><button class="chip on" data-mode="tree">tree search</button><button class="chip" data-mode="whole">whole proofs</button></div>
+  <label class="sl"><span>model skill</span><input type="range" id="s-skill" min="0" max="1" step="0.05" value="0.8" aria-label="model skill"><output id="s-skill-v">0.80</output></label>
+  <div class="lv-searchview">
+    <svg id="s-tree" role="img" aria-label="The search tree. Each dot is a proof state; red is the proof found, teal crosses are tactics Lean rejected, hollow dots are states not explored yet, grey dots repeat a state already seen."></svg>
+    <div id="s-whole" class="lv-whole" hidden></div>
+  </div>
+  <div class="readout small" id="s-read"></div>
+  <div class="lv-card small" id="s-card"></div>
+  <div class="btns"><button class="primary" id="s-step">▶ step</button><button id="s-run">⏩ run</button><button id="s-reset">↺ reset</button><button id="s-seed">🎲 new seed</button></div>
+  <figcaption>Press <b>⏩ run</b> and watch the tree grow: each step takes the most promising open state, asks the model for its top 4 tactics, and asks Lean about each one. Teal ✗ marks a tactic Lean rejected; hover or tap any dot to see its goal. Then switch to <b>whole proofs</b>, and drag <b>model skill</b> down.</figcaption>
+  <details class="panel" data-math="search">
+    <summary>∑ Math</summary>
+    <p>A state's priority is how likely the model thinks the path to it is: the sum of the log-probabilities of its tactics. The search always expands the open state with the highest score:</p>
+    <div class="texlive" id="s-tex"></div>
+    <p>For whole proofs, if one try succeeds with probability \(p\), the chance that at least one of \(k\) tries succeeds, and the expected number of tries, are:</p>
+    <div class="texlive" id="s-tex2"></div>
+  </details>
+  <details class="panel py" data-py="search">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: theorem, skill, p_whole (one whole-proof try's success rate, measured over 400 tries),
+#           tree_calls (Lean calls tree search needed on 20 seeds)
+import numpy as np
+
+k = np.array([1, 4, 16, 64, 256])
+pass_k = 1 - (1 - p_whole) ** k
+print(f"{theorem}, model skill {skill}")
+print(f"whole proofs: one try works {p_whole:.1%} of the time, so about {1 / max(p_whole, 1e-9):.0f} tries on average")
+print(f"tree search:  median {np.median(tree_calls):.0f} Lean calls")
+show("pass@k (whole proofs)", pass_k, rows=[f"k={x}" for x in k])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. In the tree, most of the teal crosses are rewrites whose pattern isn't in the goal, or an <span class="mono">rfl</span> tried too early: cheap mistakes, cut after one step. With a good model, whole proofs are surprisingly efficient: at skill 0.8 one try at \(a + b = b + a\) works about one time in ten, so ten checks beat the tree's forty-odd. That's why sampling thousands of complete proofs (pass@8192 is a common setting) works so well on competition problems. Now pick \(a + b + c = a + (b + c)\) and drag <b>model skill</b> to 0.3. Whole proofs collapse to about one success in 200 tries: every proof needs <em>every</em> step right, so the odds multiply into almost nothing. Tree search still finds it in about 90 calls, because Lean's verdict after each step lets it keep the good half of a bad proof. <strong>The weaker the model is for the problem, the more the step-by-step checker is worth.</strong> And at skill 0, neither style proves the two harder theorems at all: search can rescue a mediocre model, not replace it.</p>
+
+<p>Real systems mix both, and add one more loop: every proof found becomes training data. AlphaProof turned about a million informal problems into around 80 million formal statements, attempted them, and learned from every ✓, the way AlphaZero learned Go by playing itself. For the hardest problems it even practised on the spot: generate millions of variations of the one problem, learn from those, then attack the original.</p>
+
+<h2 id="from-imo-silver-to-fermat-the-story-so-far">From IMO silver to Fermat: the story so far</h2>
+
+<p>The pace of the last two and a half years is hard to overstate:</p>
+
+<div class="tablewrap"><table>
+  <tr><th>when</th><th>what</th></tr>
+  <tr><td>Jul 2024</td><td><strong>AlphaProof</strong> (Google DeepMind) solves 3 of the 5 non-geometry problems at the International Mathematical Olympiad in Lean, including the hardest; with AlphaGeometry 2, a silver medal score. It needed days of compute per problem. The method was published in <em>Nature</em> in November 2025.</td></tr>
+  <tr><td>2024–2025</td><td>Open provers climb the miniF2F benchmark of olympiad problems: DeepSeek-Prover from about 50% (2024) to 88.9% (V2, April 2025), Kimina-Prover 92%. By 2026 miniF2F and PutnamBench (university competition problems) count as nearly solved.</td></tr>
+  <tr><td>Jul 2025</td><td>IMO 2025: Harmonic's <strong>Aristotle</strong> reaches gold-medal level with formal Lean proofs, and ByteDance's <strong>Seed-Prover</strong> fully proves 5 of 6 problems. (Google and OpenAI also reach gold, in plain English, graded by people.)</td></tr>
+  <tr><td>Sep 2025</td><td>Math Inc's <strong>Gauss</strong> finishes formalizing the strong prime number theorem in about three weeks, a project Tao and Kontorovich had expected to take much longer.</td></tr>
+  <tr><td>Oct 2025 – 2026</td><td>The <strong>Erdős problems</strong> rush. Early claims fall apart (several "new" solutions were already in the literature, and #124 was an easier variant). Then real ones arrive: #1026 by Aristotle in December 2025, #728 in January 2026, with an English proof by GPT-5.2 Pro formalized in Lean by Aristotle. Tao's estimate: only 1–2% of open Erdős problems are within reach, and most of the problems AI helped close turned out to be already solved somewhere in the literature.</td></tr>
+  <tr><td>Dec 2025</td><td>Putnam 2025: <strong>AxiomProver</strong> solves 12 of 12 problems in Lean (8 within exam time), Seed-Prover 1.5 solves 11.</td></tr>
+  <tr><td>Feb 2026</td><td>Viazovska's <strong>sphere packing</strong> proof in dimension 8 is formalized; Gauss proves the remaining pieces in five days, where the team expected six months. Dimension 24 follows two weeks later.</td></tr>
+  <tr><td>Jul 2026</td><td>Mistral releases <strong>Leanstral 1.5</strong>, an open-weights prover that solves 587 of 672 PutnamBench problems.</td></tr>
+  <tr><td>Sep 2026</td><td>Anthropic announces that a Claude model formalized <strong>Fermat's Last Theorem</strong> in Lean, largely on its own, in 11 days: about 29,500 theorems, using only Lean's three standard axioms, with the final statement matched against Mathlib's and reviewed by Kevin Buzzard, whose own human-led FLT project is funded until 2029.</td></tr>
+</table></div>
+
+<p>Notice what moved. In 2024 the news was "an AI can solve a hard exercise". In 2026 it's "an AI can carry a famous 100-page proof, plus the decades of mathematics under it, all the way down to the kernel". That second job used to be the exclusive work of dozens of experts over many years. None of it would be believed without the black box at the end of the pipeline.</p>
+
+<h2 id="whats-still-hard">What's still hard</h2>
+
+<ul>
+  <li><strong>Statements.</strong> Turning English into Lean (<em>autoformalization</em>) is where mistakes hide, as we saw. Every serious result above had people read the statement.</li>
+  <li><strong>New mathematics.</strong> Verifying a known proof, or solving a competition problem with a known style of answer, is different from inventing a new idea. Most AI "discoveries" so far are clever recombinations of known techniques; mathematicians are still arguing, productively, about where the line is.</li>
+  <li><strong>The library.</strong> If the definitions you need aren't in Mathlib, a proof must build them first. In big projects, that groundwork is often most of the work.</li>
+  <li><strong>Beyond math.</strong> The same idea checks software: Amazon models its Cedar authorization language in Lean and proves properties of it; those proofs found real bugs in the production code. A program that comes with a Lean proof of what it does is the software version of a ✓.</li>
+</ul>
+
+<details class="panel">
+  <summary>📚 Sources</summary>
+  <ul class="small">
+    <li><a href="https://lean-lang.org/fro/about/">Lean FRO</a>: history of Lean and the FRO. <a href="https://mathlib.org/mathlib_stats.html">Mathlib statistics</a> (numbers as of December 2026).</li>
+    <li><a href="https://leanprover-community.github.io/blog/posts/lte-final/">Completion of the Liquid Tensor Experiment</a> (2022). <a href="https://github.com/teorth/pfr">The PFR project</a> (2023). <a href="https://arxiv.org/abs/2512.07087">The Equational Theories Project</a> (2025).</li>
+    <li><a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/">AI achieves silver-medal standard solving IMO problems</a> (2024) and the <a href="https://www.nature.com/articles/s41586-025-09833-y">AlphaProof paper in Nature</a> (2025).</li>
+    <li><a href="https://arxiv.org/abs/2504.21801">DeepSeek-Prover-V2</a>, <a href="https://arxiv.org/abs/2504.11354">Kimina-Prover</a>, <a href="https://arxiv.org/abs/2508.03613">Goedel-Prover-V2</a>, <a href="https://arxiv.org/abs/2507.23726">Seed-Prover</a>, <a href="https://arxiv.org/abs/2510.01346">Aristotle</a>, <a href="https://math-inc.github.io/strongpnt">Gauss and the strong PNT</a>, <a href="https://axiommath.ai/research/from-seeing-why-to-checking-everything">AxiomProver at Putnam 2025</a>, <a href="https://mistral.ai/news/leanstral-1-5/">Leanstral 1.5</a>.</li>
+    <li><a href="https://arxiv.org/abs/2511.03108">The miniF2F audit</a> (2025). <a href="https://arxiv.org/abs/2601.07421">Erdős #728</a>. <a href="https://www.quantamagazine.org/how-ai-tore-through-a-mathematical-community-20260803/">How AI tore through a mathematical community</a> (Quanta, 2026).</li>
+    <li><a href="https://actu.epfl.ch/news/prof-viazovska-s-proofs-of-sphere-packing-formaliz/">Sphere packing formalized</a> (EPFL, 2026). <a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem">Formalizing Fermat's Last Theorem</a> (Anthropic, 2026). <a href="https://blog.trailofbits.com/2026/09/09/a-proof-of-fermats-last-theorem-that-fits-the-margin/">A proof of FLT that fits the margin</a> (Trail of Bits, 2026).</li>
+    <li><a href="https://lean-lang.org/use-cases/cedar/">Cedar at AWS</a>.</li>
+  </ul>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>goal, <span class="mono">⊢</span></td><td>what's left to prove; hypotheses above it</td></tr>
+  <tr><td>tactic</td><td>a move that turns a goal into simpler goals (or none)</td></tr>
+  <tr><td><span class="mono">rfl</span></td><td>both sides compute to the same thing</td></tr>
+  <tr><td><span class="mono">rw [h]</span></td><td>replace h's left side by its right side (<span class="mono">←</span>: the other way)</td></tr>
+  <tr><td><span class="mono">induction n</span></td><td>prove it for 0, then for succ d using <span class="mono">ih</span> for d</td></tr>
+  <tr><td><span class="mono">sorry</span></td><td>skip a goal; the proof then depends on <span class="mono">sorryAx</span></td></tr>
+  <tr><td>proof term</td><td>the program the tactics write; a proof is a program, its type is the statement</td></tr>
+  <tr><td>kernel</td><td>the small type checker that gives the final ✓; the only code to trust</td></tr>
+  <tr><td><span class="mono">#print axioms</span></td><td>lists everything a proof assumes</td></tr>
+  <tr><td>Mathlib</td><td>the community library: ~299,000 theorems</td></tr>
+  <tr><td>blueprint</td><td>a big proof cut into small linked lemmas, so many people can work in parallel</td></tr>
+  <tr><td>autoformalization</td><td>translating English math into Lean statements; where errors hide</td></tr>
+  <tr><td>whole-proof vs tree search</td><td>write it all, check once / check every step and search</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Lean turns a proof into a program and checking into type-checking. You play a game against the goals with tactics; the tactics write a proof term; a small kernel checks that term and nothing else. Bugs in the clever parts turn into ✗, shortcuts show up in <span class="mono">#print axioms</span>, and what's left to trust is a few thousand lines of code and the statement you read with your own eyes. That's why a model's proof can be believed without believing the model, and why AI labs have poured so much into Lean: it is the perfect ✓ and ✗ for reinforcement learning, with feedback at every step.</p>
+
+<p><strong>Want to see what that ✓ does to a model?</strong> Read <a href="../reasoning.rl/">Learning to reason from ✓ and ✗</a>, then imagine its checker replaced by Demo 2's kernel.</p>
+
+<p>If you want to go further: play the real <a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">Natural Number Game</a> (our five levels are its first world, in miniature); read Kevin Buzzard's blog <a href="https://xenaproject.wordpress.com/"><em>Xena</em></a>; browse the <a href="https://leanprover-community.github.io/mathlib-overview.html">Mathlib overview</a>; and try <a href="https://live.lean-lang.org/">Lean in your browser</a>. Happy proving! 🔒✨</p>
+
+<p class="colophon">Built with plain JavaScript and SVG. Math by KaTeX, Python by Pyodide. The Lean here is a toy: natural numbers with 0, succ and +, four tactics, and a 45-line kernel that checks proof terms, all in <a href="core.js">core.js</a>. The search's "model" is a hand-written scorer with noise, not a neural network; the checking is real. Real Lean names these lemmas <span class="mono">Nat.add_zero</span>, <span class="mono">Nat.zero_add</span> and so on, and shows <span class="mono">succ d</span> as <span class="mono">d + 1</span>.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/attention.residuals/"><small>← previous</small>Looking back across layers: attention residuals</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#a-referee-in-a-small-box">A referee in a small box</a></li><li><a href="#proving-is-a-game-tactics-and-goals">Proving is a game: tactics and goals</a></li><li><a href="#why-you-can-trust-it-the-tiny-kernel">Why you can trust it: the tiny kernel</a></li><li><a href="#mathematicians-at-scale-mathlib-and-blueprints">Mathematicians at scale: Mathlib and blueprints</a></li><li><a href="#a-perfect-check-why-ai-loves-lean">A perfect ✓ and ✗: why AI loves Lean</a></li><li><a href="#searching-for-a-proof-the-model-proposes-lean-disposes">Searching for a proof: the model proposes, Lean disposes</a></li><li><a href="#from-imo-silver-to-fermat-the-story-so-far">From IMO silver to Fermat: the story so far</a></li><li><a href="#whats-still-hard">What&#39;s still hard</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Lean: proofs a computer can check</a></div>
+      <nav class="toc-nav"><ul><li><a href="#a-referee-in-a-small-box">A referee in a small box</a></li><li><a href="#proving-is-a-game-tactics-and-goals">Proving is a game: tactics and goals</a></li><li><a href="#why-you-can-trust-it-the-tiny-kernel">Why you can trust it: the tiny kernel</a></li><li><a href="#mathematicians-at-scale-mathlib-and-blueprints">Mathematicians at scale: Mathlib and blueprints</a></li><li><a href="#a-perfect-check-why-ai-loves-lean">A perfect ✓ and ✗: why AI loves Lean</a></li><li><a href="#searching-for-a-proof-the-model-proposes-lean-disposes">Searching for a proof: the model proposes, Lean disposes</a></li><li><a href="#from-imo-silver-to-fermat-the-story-so-far">From IMO silver to Fermat: the story so far</a></li><li><a href="#whats-still-hard">What&#39;s still hard</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flean.proofs%2F&amp;text=Lean%3A&#43;proofs&#43;a&#43;computer&#43;can&#43;check" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flean.proofs%2F&amp;t=Lean%3A&#43;proofs&#43;a&#43;computer&#43;can&#43;check" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flean.proofs%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Lean%3A&#43;proofs&#43;a&#43;computer&#43;can&#43;check&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flean.proofs%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/lean.proofs/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

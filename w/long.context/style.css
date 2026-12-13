@@ -1,0 +1,75 @@
+/* Why long context costs so much: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia canvas:focus-visible, .ia .lc-track:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .lc-side { min-width: 0; font-size: 16px; }
+.ia .lc-words { font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--muted); max-height: 7.2em; overflow: hidden; }
+.ia .lc-words b { font-weight: 600; }
+.ia .lc-stats { font-family: var(--mono); font-size: 14px; line-height: 1.7; margin-top: 0.5rem; }
+.ia .lc-stats .big { font-size: 20px; font-weight: 600; }
+.ia .lc-hover { font-family: var(--mono); font-size: 13px; color: var(--muted); min-height: 2.6em; margin-top: 0.4rem; }
+.ia .lc-hover b { color: var(--fg); }
+
+/* small numeric tables inside demos and drawers */
+.ia .lc-t, .ia .lc-big { font-family: var(--mono); font-size: 13px; border-collapse: collapse; width: 100%; margin: 0.4rem 0; }
+.ia .lc-t th, .ia .lc-t td, .ia .lc-big th, .ia .lc-big td { padding: 3px 8px; border-bottom: 1px dashed var(--line); text-align: right; white-space: nowrap; }
+.ia .lc-t th:first-child, .ia .lc-t td:first-child, .ia .lc-big th:first-child, .ia .lc-big td:first-child { text-align: left; white-space: normal; }
+.ia .lc-t th, .ia .lc-big th { color: var(--muted); font-weight: 400; font-size: 12px; }
+.ia .lc-big th { white-space: normal; vertical-align: bottom; }
+.ia .lc-t tr.on td { background: rgba(204,42,65,0.07); font-weight: 600; }
+.ia .lc-big td .small { font-size: 12px; color: var(--muted); }
+.ia .lc-scroll { overflow-x: auto; }
+
+/* Demo 2: the cache */
+.ia input.lc-in { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 15px; padding: 6px 9px; border: 1.5px solid var(--fg); border-radius: 6px; background: #fff; color: var(--fg); }
+.ia input.lc-in:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.ia .lc-step { font-family: var(--mono); font-size: 14px; margin: 0.5rem 0 0.2rem; min-height: 1.5em; }
+
+/* Demo 3: the memory meter */
+.ia .lc-meter { margin: 0.8rem 0 0.4rem; }
+.ia .lc-track { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 0; cursor: ew-resize; touch-action: none; user-select: none; }
+.ia .lc-bar { height: 30px; margin: 4px 0; border-radius: 0 5px 5px 0; position: relative; transition: width 0.06s linear; min-width: 2px; }
+.ia .lc-bar.w { background: rgba(34,39,42,0.72); }
+.ia .lc-bar.c { background: var(--red); }
+.ia .lc-bar span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 13px; color: #fff; white-space: nowrap; text-shadow: 0 0 3px rgba(0,0,0,0.25); }
+.ia .lc-bar.c span { color: var(--fg); left: calc(100% + 8px); text-shadow: none; }
+.ia .lc-bar.w span { color: #fff; }
+.ia .lc-bar.c.big span { left: auto; right: 8px; color: #fff; }
+.ia .lc-gpu { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--muted); pointer-events: none; }
+.ia .lc-gpu::after { content: "one H100: 80 GB"; position: absolute; top: -1.4em; left: -4.5em; width: 9em; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ia .lc-ticker { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; margin-top: 0.6rem; }
+.ia .lc-ticker span { flex: none; }
+.ia .lc-wline { position: absolute; top: 4px; bottom: 4px; border-left: 1.5px dashed var(--fg); pointer-events: none; }
+.ia .lc-ticker::after { content: "▍"; color: var(--red); }
+.ia #mem.over .lc-track { border-color: var(--red); box-shadow: 0 0 0 2px rgba(204,42,65,0.15); }
+.ia .lc-verdict { font-family: var(--mono); font-size: 14px; margin-top: 0.4rem; min-height: 1.6em; }
+.ia .lc-gap { margin-top: 1.6rem; }
+
+/* Demo 4: heads diagram */
+.ia #f-heads { margin-bottom: 0.4rem; }
+
+/* Demo 5: one row, tile by tile */
+.ia .fl-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.6rem 0; }
+.ia .fl-tile { display: flex; border: 1.5px solid var(--line); border-radius: 5px; padding: 2px; gap: 2px; background: #fff; }
+.ia .fl-tile.done { border-color: var(--fg); }
+.ia .fl-tile.now { border-color: var(--red); box-shadow: 0 0 0 2px rgba(204,42,65,0.18); }
+.ia .fl-cell { width: 30px; height: 30px; border-radius: 3px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.ia .fl-cell span { font-family: var(--mono); font-size: 9px; color: var(--fg); white-space: nowrap; transform: translateY(-2px); max-width: 30px; overflow: hidden; }
+.ia .fl-vecs { margin: 0.4rem 0; overflow-x: auto; }
+.ia .fl-vec { display: flex; align-items: center; gap: 2px; margin: 2px 0; }
+.ia .fl-vec .lbl { width: 9em; white-space: nowrap; flex: none; font-size: 13px; color: var(--muted); }
+.ia .fl-n { white-space: nowrap; font-family: var(--mono); font-size: 12px; min-width: 4.6em; text-align: right; padding: 2px 4px; border-radius: 3px; }
+.ia #fl-state { font-family: var(--mono); font-size: 14px; line-height: 1.7; }
+
+/* Demo 6: two bars */
+.ia .lc-two { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 0; margin: 0.5rem 0; }
+.ia .lc-two .lc-bar { height: 24px; }
+.ia .lc-bar.r { background: var(--teal); }
+.ia .lc-bar.m { background: var(--red); }
+.ia .lc-two .lc-bar span { color: var(--fg); left: calc(100% + 8px); }
+.ia .lc-two .lc-bar.big span { left: auto; right: 8px; color: #fff; }
+
+.ia .bigpic svg text { font-family: var(--mono); }
+@media (max-width: 680px) {
+  .ia .lc-bar span { font-size: 12px; }
+  .ia .fl-cell { width: 24px; height: 26px; }
+  .ia .fl-cell span { font-size: 8px; }
+}

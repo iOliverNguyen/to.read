@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why long context costs so much | Oliver Nguyen</title>
+  <meta name="description" content="Drag the context length and watch attention&#39;s score grid grow as n², type text and watch the KV cache grow one row per token, then see the cache outgrow Llama 3.1 8B&#39;s own weights. Then the fixes: …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/long.context/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Why long context costs so much">
+  <meta property="og:description" content="Drag the context length and watch attention&#39;s score grid grow as n², type text and watch the KV cache grow one row per token, then see the cache outgrow Llama 3.1 8B&#39;s own weights. Then the fixes: …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/long.context/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_d9b579aea2908afd.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why long context costs so much">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-13T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-13T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_d9b579aea2908afd.png">
+  <meta name="twitter:title" content="Why long context costs so much">
+  <meta name="twitter:description" content="Drag the context length and watch attention&#39;s score grid grow as n², type text and watch the KV cache grow one row per token, then see the cache outgrow Llama 3.1 8B&#39;s own weights. Then the fixes: …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-13T00:00:00Z","datePublished":"2026-12-13T00:00:00Z","description":"Drag the context length and watch attention\u0026#39;s score grid grow as n², type text and watch the KV cache grow one row per token, then see the cache outgrow Llama 3.1 8B\u0026#39;s own weights. Then the fixes: …","headline":"Why long context costs so much","image":"https://olivernguyen.io/to.read/og/base-white_hu_d9b579aea2908afd.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/long.context/","url":"https://olivernguyen.io/to.read/w/long.context/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="lc.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Why long context costs so much 📏
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-13" itemprop="datePublished">2026-12-13</time>
+          &nbsp;·&nbsp; ~25 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever pasted a long document into a chat, watched the answer crawl out, and wondered why? The model didn't get any bigger. It's the same eight billion weights it was when you asked a one-line question. Yet "128K context" turns out to be one of the most expensive lines on a model's spec sheet, and every lab has a trick or three to make it cheaper.</p>
+<p class="hook">In <a href="../model.inside/">What's inside a model file?</a> we opened a model file and worked out whether it fits on your machine and how fast it runs. That math only counted the weights. Let's find what it left out: a grid that grows with the <em>square</em> of the text, and a cache that grows until it is bigger than the model itself. Then let's watch the three fixes that real models use, on the same grid.</p>
+
+<p class="small">Every figure is live. Under each one, the drawers show <strong>▦ Numbers</strong> (the values), <strong>∑ Math</strong> (the formulas with your numbers in them) and <strong>🐍 Python</strong> (NumPy, running in your browser). If attention itself is new to you, start with <a href="../attention/">Attention, one token at a time</a>; this page only needs the outline: every token compares a <em>query</em> with every earlier token's <em>key</em>, and mixes their <em>values</em>.</p>
+
+<hr>
+
+<h2 id="what-grows-with-t">What grows with T, and what doesn't</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 230" role="img" aria-label="Three parts of running a model on T tokens: a T by T triangle of attention scores, a stack of T rows of keys and values, and a fixed block of weights.">
+  <g font-size="12" fill="#22272a">
+    <text x="20" y="20" font-weight="600">1 · the score grid</text>
+    <text x="20" y="36" fill="#6b6b6b" font-size="11">work grows as T × T</text>
+    <g fill="#cc2a41">
+      <rect x="20" y="50" width="16" height="16" opacity="0.8"/>
+      <rect x="20" y="68" width="16" height="16" opacity="0.4"/><rect x="38" y="68" width="16" height="16" opacity="0.7"/>
+      <rect x="20" y="86" width="16" height="16" opacity="0.25"/><rect x="38" y="86" width="16" height="16" opacity="0.5"/><rect x="56" y="86" width="16" height="16" opacity="0.6"/>
+      <rect x="20" y="104" width="16" height="16" opacity="0.6"/><rect x="38" y="104" width="16" height="16" opacity="0.2"/><rect x="56" y="104" width="16" height="16" opacity="0.3"/><rect x="74" y="104" width="16" height="16" opacity="0.45"/>
+      <rect x="20" y="122" width="16" height="16" opacity="0.3"/><rect x="38" y="122" width="16" height="16" opacity="0.15"/><rect x="56" y="122" width="16" height="16" opacity="0.55"/><rect x="74" y="122" width="16" height="16" opacity="0.2"/><rect x="92" y="122" width="16" height="16" opacity="0.4"/>
+      <rect x="20" y="140" width="16" height="16" opacity="0.2"/><rect x="38" y="140" width="16" height="16" opacity="0.35"/><rect x="56" y="140" width="16" height="16" opacity="0.15"/><rect x="74" y="140" width="16" height="16" opacity="0.5"/><rect x="92" y="140" width="16" height="16" opacity="0.25"/><rect x="110" y="140" width="16" height="16" opacity="0.6"/>
+    </g>
+    <rect x="18.5" y="48.5" width="111" height="111" fill="none" stroke="#22272a" stroke-width="1.5"/>
+    <path d="M130,160 L170,200" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="18.5" y="48.5" width="151" height="151" fill="none" stroke="#cc2a41" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="20" y="220" fill="#6b6b6b" font-size="11">twice the text: four times the cells</text>
+
+    <text x="240" y="20" font-weight="600">2 · the KV cache</text>
+    <text x="240" y="36" fill="#6b6b6b" font-size="11">memory grows as T</text>
+    <g>
+      <rect x="240" y="50" width="120" height="14" fill="#567c77" opacity="0.35"/><rect x="240" y="66" width="120" height="14" fill="#567c77" opacity="0.35"/>
+      <rect x="240" y="82" width="120" height="14" fill="#567c77" opacity="0.35"/><rect x="240" y="98" width="120" height="14" fill="#567c77" opacity="0.35"/>
+      <rect x="240" y="114" width="120" height="14" fill="#567c77" opacity="0.35"/><rect x="240" y="130" width="120" height="14" fill="#567c77" opacity="0.35"/>
+      <rect x="240" y="146" width="120" height="14" fill="none" stroke="#cc2a41" stroke-width="2"/>
+      <rect x="240" y="146" width="120" height="14" fill="#cc2a41" opacity="0.3"/>
+    </g>
+    <text x="366" y="157" fill="#cc2a41" font-size="11">← new token: one row</text>
+    <text x="240" y="186" fill="#6b6b6b" font-size="11">keys and values of every</text>
+    <text x="240" y="200" fill="#6b6b6b" font-size="11">token so far, kept</text>
+
+    <text x="480" y="20" font-weight="600">3 · the weights</text>
+    <text x="480" y="36" fill="#6b6b6b" font-size="11">fixed: 16 GB for Llama 3.1 8B</text>
+    <rect x="480" y="50" width="130" height="110" rx="6" fill="#22272a" opacity="0.72"/>
+    <text x="545" y="110" text-anchor="middle" fill="#fff" font-size="12">8.03 B numbers</text>
+    <text x="480" y="186" fill="#6b6b6b" font-size="11">the cache can grow</text>
+    <text x="480" y="200" fill="#6b6b6b" font-size="11">bigger than this</text>
+  </g>
+</svg>
+</figure>
+
+<p>Running a model on a text of <em>T</em> tokens costs three things. The <strong>weights</strong> are fixed: the same 16 GB whether you ask one word or paste a novel. The <strong>score grid</strong> is how much attention work there is: every token scores every earlier token, so it grows as <strong>T × T</strong>. And the <strong>KV cache</strong> is the memory that lets a model skip redoing that work as it writes: one row per token, so it grows as <strong>T</strong>. Linear sounds harmless. We'll see that at 128K tokens, it isn't.</p>
+
+<h2 id="everyone-looks-at-everyone-the-score-grid">Everyone looks at everyone: the score grid</h2>
+
+<p>Here's our running example: Alice Nguyen at a phở stall, one word per token. (Real tokenizers cut words into smaller pieces, about four characters each in English, but words are easier to read.) Each word asks a question, its <strong>query</strong> <span class="red">q</span>. Each earlier word holds up a label, its <strong>key</strong> <span class="red">k</span>. Their dot product is a <strong>score</strong>: how well that word answers the question. One score per pair, so the scores form a grid, one row per word, one column per word it can see.</p>
+
+<figure class="demo wide" id="grid">
+  <div class="demo-label">Demo 1 · The score grid</div>
+  <div class="grid-plane">
+    <canvas id="g-cv" tabindex="0" aria-label="The attention score grid. Drag the red corner handle, or use the arrow keys, to change how many tokens there are."></canvas>
+    <div class="lc-side">
+      <div class="lc-words" id="g-words"></div>
+      <div class="lc-stats" id="g-stats"></div>
+      <canvas id="g-chart" aria-label="Scores computed (red) and rows kept (teal) as the text grows"></canvas>
+      <div class="legend"><span><span class="dot" style="background:var(--red)"></span>scores computed</span><span><span class="dot" style="background:var(--teal)"></span>K, V rows kept</span></div>
+      <div class="lc-hover" id="g-hover"></div>
+      <div class="btns"><button id="g-x2">× 2 tokens</button><button id="g-reset">↺ 12 tokens</button></div>
+    </div>
+  </div>
+  <div class="lc-scroll"><div class="small">The same count for a real model: Llama 3.1 8B has 32 layers of 32 heads, and each head has its own grid.</div><div id="g-real"></div></div>
+  <figcaption>Drag the <span class="red">red corner</span> to add words (or press <b>× 2 tokens</b>), and watch the red curve bend upward while the teal line stays straight. A row is a word looking back, a column is a word it looks at, and each row is shaded against its own largest weight. The upper half is blank: a word only ever looks back, so it can't see the words that come after it. The model is a toy: one head, 8 numbers per word, random but fixed weights.</figcaption>
+  <details class="panel" data-mat="grid">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="grid">
+    <summary>∑ Math</summary>
+    <p>Word \(i\) scores word \(j\) by the dot product of its query with \(j\)'s key, divided by \(\sqrt{d_k}\), where \(d_k\) is how many numbers each query and key has (here \(d_k = 8\); in Llama 3.1 8B, 128). Only \(j \le i\) count, so with \(T\) tokens the grid's lower triangle is \(1 + 2 + \dots + T\):</p>
+    <div class="texlive" id="g-tex"></div>
+    <p>Doubling \(T\) roughly quadruples it. Every layer and every head pays this again:</p>
+    <div class="texlive" id="g-tex2"></div>
+  </details>
+  <details class="panel py" data-py="grid">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: words (the demo's words), X (8 numbers per word), WQ, WK, WV (8 x 8)
+import numpy as np
+
+X, WQ, WK = np.array(X), np.array(WQ), np.array(WK)
+T = len(X)                             # how many tokens
+d_k = WK.shape[1]                      # numbers per query and key: 8
+q, k = X @ WQ, X @ WK                  # one query and one key per word (rows, like the tiny GPT)
+scores = q @ k.T / np.sqrt(d_k)        # the T x T grid: every query against every key
+causal = np.tril(np.ones((T, T), dtype=bool))  # look back, never ahead
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+att = softmax(np.where(causal, scores, -np.inf))   # each row sums to 1
+
+print(f"{T} words: {T * T} cells, {causal.sum()} scores computed")
+for n in [1_024, 8_192, 131_072]:
+    print(f"{n:>7,} tokens: {n * (n + 1) // 2:>15,} scores per head")
+show("att, last rows", att[-5:], rows=words[T - 5:], cols=words)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Twice the words, four times the scores. At 64 words the grid has 2,080 live cells. That's nothing. The frog-namer we trained in <a href="../tiny.gpt/">Train a tiny GPT</a> could only hold 26 tokens, so each of its 8 attention maps had at most 26 × 26 cells. But a 128K context means 131,072 tokens, and one head's grid then has <strong>8.6 billion</strong> scores. Llama 3.1 8B has 32 heads in each of 32 layers, so reading a long document once means about <strong>8.8 trillion</strong> scores. Stored whole as 32-bit floats, a single head's grid would be 69 GB.</p>
+
+<p>This is the famous "attention is quadratic". In Llama 3.1 8B, past roughly 29,000 tokens of context, each new token spends more arithmetic on attention scores than on all of the model's weight matrices put together. Hold on to that 69 GB grid; FlashAttention will make it disappear.</p>
+
+<h2 id="dont-redo-yesterdays-work-the-kv-cache">Don't redo old work: the KV cache</h2>
+
+<p>A model writes one token at a time. After each one, it appends the token and runs again. Look at the grid: when the 13th word arrives, rows 1 to 12 don't change. Word 5 can't see word 13, so its scores are exactly what they were. The only new work is <strong>one new row</strong>: the new word's query against every key.</p>
+
+<p>And those keys and values? They depend only on their own word. So compute each word's key and value once, keep them, and reuse them forever. That's the <strong>KV cache</strong>.</p>
+
+<figure class="demo wide" id="kv">
+  <div class="demo-label">Demo 2 · One row per token</div>
+  <input class="lc-in" id="kv-in" aria-label="Text to feed the model, one word per token" spellcheck="false" autocomplete="off">
+  <div class="btns" id="kv-mode"><span class="lbl">generate</span><button class="chip on" data-c="1">with the cache</button><button class="chip" data-c="0">without</button><button class="primary" id="kv-play">▶ type for me</button><button id="kv-reset">↺ reset</button></div>
+  <div class="lc-step" id="kv-step"></div>
+  <canvas id="kv-cv" aria-label="The K and V cache, one row per word, and what the newest word looks at"></canvas>
+  <div id="kv-tot"></div>
+  <figcaption>Type more words (or press <b>▶ type for me</b>). Rows outlined in <span class="red">red</span> were computed for this token; the rest were reused. Switch to <b>without</b> and every row turns red: the model redoes the whole text for every token. The right column is the newest word's row of the grid: one query, all the keys.</figcaption>
+  <details class="panel" data-mat="kv">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="kv">
+    <summary>∑ Math</summary>
+    <p>A token's key and value only depend on that token (and its position), so they're computed once. Its output needs every earlier key and value:</p>
+    <div class="texlive" id="kv-tex"></div>
+    <p>Counting scores over a whole generation: recomputing everything is cubic, the cache makes it quadratic.</p>
+    <div class="texlive" id="kv-tex2"></div>
+  </details>
+  <details class="panel py" data-py="kv">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: words, X (8 numbers per word), WQ, WK, WV (8 x 8)
+import numpy as np
+
+X, WQ, WK, WV = (np.array(a) for a in (X, WQ, WK, WV))
+T, d_k = len(X), WK.shape[1]
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def attend(q, k, v):                   # one query against all keys so far
+    return softmax(k @ q / np.sqrt(d_k)) @ v
+
+# without a cache: every step recomputes k and v for the whole text
+y_a, rows_a = [], 0
+for i in range(T):
+    k, v = X[:i + 1] @ WK, X[:i + 1] @ WV
+    rows_a += i + 1
+    y_a.append(attend(X[i] @ WQ, k, v))
+
+# with a cache: one new row of k and v per step, the rest reused
+k_cache, v_cache, y_b = [], [], []
+for i in range(T):
+    k_cache.append(X[i] @ WK); v_cache.append(X[i] @ WV)
+    y_b.append(attend(X[i] @ WQ, np.array(k_cache), np.array(v_cache)))
+
+print("same outputs:", np.allclose(y_a, y_b))
+print(f"k, v rows computed: {rows_a} without the cache, {len(k_cache)} with it")
+show("k_cache", np.array(k_cache), rows=words)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Same outputs, a fraction of the work. Every serious inference program (llama.cpp, vLLM, Hugging Face's <code>generate</code>) keeps a KV cache. But notice the trade: we saved arithmetic by spending memory. The cache has one row per token, per head, per layer, and it lives in the same GPU memory as the weights. So how big does it get?</p>
+
+<h2 id="the-cache-outgrows-the-model-memory-at-real-scale">The cache outgrows the model: memory at real scale</h2>
+
+<p>Our toy keeps 16 numbers per word. A real model keeps a key and a value for every layer and every <em>KV head</em>. For Llama 3.1 8B, straight from its <code>config.json</code>: 32 layers × 8 KV heads × 128 numbers × 2 (K and V) × 2 bytes (bf16) = <strong>131,072 bytes, or 128 KiB, per token</strong>. Every token you type costs an eighth of a megabyte. Let's keep typing.</p>
+
+<figure class="demo wide" id="mem">
+  <div class="demo-label">Demo 3 · The cache meter</div>
+  <div class="btns" id="m-models"></div>
+  <div class="lc-stats" id="m-big"></div>
+  <div class="lc-meter">
+    <div class="lc-track" id="m-track" tabindex="0" role="slider" aria-label="Drag to set the context length">
+      <div class="lc-bar w" id="m-wbar"><span id="m-wlab"></span></div>
+      <div class="lc-bar c" id="m-cbar"><span id="m-clab"></span></div>
+      <div class="lc-gpu" id="m-gpu" hidden></div>
+      <div class="lc-wline" id="m-wline"></div>
+    </div>
+  </div>
+  <div class="lc-verdict" id="m-verdict"></div>
+  <div class="lc-ticker" id="m-ticker" aria-hidden="true"><span></span></div>
+  <label class="sl"><span>tokens</span><input type="range" id="m-tok" min="0" max="17" step="0.01" aria-label="context length, log scale"><output></output></label>
+  <div class="btns"><button class="primary" id="m-play">▶ keep typing</button><span id="m-users"><span class="lbl">users at once</span><button class="chip on" data-u="1">1</button><button class="chip" data-u="4">4</button><button class="chip" data-u="16">16</button></span><button id="m-reset">↺ reset</button></div>
+  <p class="small" id="m-detail"></p>
+  <figcaption>Press <b>▶ keep typing</b> and watch the <span class="red">red cache bar</span> catch the grey weights bar (the dashed line). It pauses the moment the cache passes the weights; press it again to fill the whole context. Or drag anywhere on the bars to set the length. Then try <b>Llama 2 7B</b> (before grouped-query attention), <b>Mistral 7B</b> (a sliding window), and <b>Llama 3.1 70B</b> with 4 users.</figcaption>
+  <details class="panel" data-mat="mem">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="mem">
+    <summary>∑ Math</summary>
+    <p>One key and one value per layer, per KV head, per token, each as many numbers as the head is wide, each number 2 bytes:</p>
+    <div class="texlive" id="m-tex"></div>
+    <p>The weights are fixed: Llama 3.1 8B's bf16 files hold 16,060,522,496 bytes. Dividing by 131,072 bytes per token, the cache passes the weights at 122,533 tokens, a little before the 131,072-token limit.</p>
+  </details>
+  <details class="panel py" data-py="mem">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: models (each model's config.json numbers), picked (the meter's model)
+import math
+
+# numbers from each model's config.json; bytes per number: 2 (bf16)
+for m in models:
+    per_token = m["layers"] * m["kv_heads"] * m["head_dim"] * 2 * 2
+    kept = min(m["ctx"], m["window"] or m["ctx"])     # a sliding window caps the cache
+    full = per_token * kept
+    cross = math.ceil(m["weight_bytes"] / per_token)
+    when = "never (window)" if m["window"] else f"{cross:,} tokens"
+    print(f'{m["name"]:16s} {per_token // 1024:4d} KiB/token  '
+          f'{full / 1e9:6.2f} GB at {m["ctx"]:,} tokens  '
+          f'(weights {m["weight_bytes"] / 1e9:6.2f} GB, cache passes them: {when})')
+
+# send the meter to the exact token where the cache passes the weights
+pick = next(m for m in models if m["name"] == picked)
+per = pick["layers"] * pick["kv_heads"] * pick["head_dim"] * 4
+export = {"tokens": min(pick["ctx"], math.ceil(pick["weight_bytes"] / per))}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>At 122,533 tokens, Llama 3.1 8B's cache is bigger than Llama 3.1 8B. At its full 131,072-token context, the cache is <strong>17.2 GB (exactly 16 GiB)</strong>, on top of 16.1 GB of weights. That's more than a 24 GB gaming GPU holds, for <em>one</em> conversation. A server that answers 16 people at once at that length needs 275 GB just for their caches.</p>
+
+<p>The cache also slows every token down. In <a href="../model.inside/">What's inside a model file?</a> we found the speed limit: memory bandwidth ÷ bytes read per token. Each new token must read all the weights <em>and</em> its whole cache. At full context, that's twice the bytes, so at most half the speed: about 209 tokens per second on an H100 with an empty cache, about 101 at 128K.</p>
+
+<p>Now look at <b>Llama 2 7B</b>: 512 KiB per token, four times Llama 3's. That's not a typo, and it's the first fix.</p>
+
+<h2 id="fewer-notes-shorter-memory-smaller-pieces-the-fixes">Fewer notes, shorter memory, smaller pieces: the fixes</h2>
+
+<p>There are three big levers, and each one attacks a different factor in the formula.</p>
+
+<ul>
+  <li><strong>Share the keys: grouped-query attention.</strong> Llama 2 7B gives each of its 32 heads its own keys and values. Llama 3.1 8B lets 4 query heads share one set, so it keeps only 8. The cache shrinks 4×. Take it to the limit, one shared set for every head, and it's <em>multi-query attention</em>: Falcon 7B's 71 heads share a single key and value.</li>
+  <li><strong>Only look back so far: a sliding window.</strong> Each token only attends to the last <em>W</em> tokens. The grid becomes a band, and the cache never holds more than <em>W</em> rows. Mistral 7B uses <em>W</em> = 4,096.</li>
+  <li><strong>Never write the grid down: FlashAttention.</strong> Compute the grid in small tiles that fit in the GPU's fast on-chip memory, and throw each tile away when done. Same scores, same answer, but the 69 GB grid never exists.</li>
+</ul>
+
+<figure class="demo wide" id="fix">
+  <div class="demo-label">Demo 4 · Three fixes on one grid</div>
+  <div class="btns" id="f-kv"><span class="lbl">K, V heads</span><button class="chip on" data-k="32">32 · every head its own</button><button class="chip" data-k="8">8 · grouped</button><button class="chip" data-k="1">1 · multi-query</button></div>
+  <canvas id="f-heads" aria-label="Query heads connected to the key and value heads they share"></canvas>
+  <div class="grid-plane">
+    <canvas id="f-cv" aria-label="The score grid with the selected fixes"></canvas>
+    <div class="lc-side">
+      <div class="btns"><button id="f-win">sliding window</button><label class="sl" style="grid-template-columns:3rem minmax(0,1fr) 2rem"><span>W</span><input type="range" id="f-wsl" min="2" max="32" step="1" value="8" disabled aria-label="window size"><output>8</output></label></div>
+      <div class="btns"><button id="f-tiles">FlashAttention tiles</button><button id="f-sweep" disabled>▶ sweep</button><button id="f-reset">↺ reset</button></div>
+      <div class="lc-stats" id="f-toy"></div>
+    </div>
+  </div>
+  <div class="lc-scroll" id="f-real"></div>
+  <figcaption>Click the <b>K, V heads</b> chips and watch the cache line in the table. Turn on <b>sliding window</b> and drag <b>W</b>: old words fade out of each row. Turn on <b>FlashAttention tiles</b> and press <b>▶ sweep</b>: the grid is computed one tile at a time, and the tiles past the diagonal are skipped entirely. The table applies the same settings to a model shaped like Llama 3.1 8B at 131,072 tokens (with the window at 4,096).</figcaption>
+  <details class="panel" data-math="fix">
+    <summary>∑ Math</summary>
+    <p>Each fix changes one factor. Grouped and multi-query attention shrink the number of K, V heads; the window caps the number of tokens kept; tiles change what is held in memory at once, not what is computed:</p>
+    <div class="texlive" id="f-tex"></div>
+  </details>
+  <details class="panel py" data-py="fix">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: words, X, WQ, WK, WV (the first 16 words), kv_heads and window (the demo's settings)
+import numpy as np
+
+X, WQ, WK, WV = (np.array(a) for a in (X, WQ, WK, WV))
+T, d_k = len(X), WK.shape[1]
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+# grouped-query attention: 4 query heads (4 different query matrices) share ONE key and value
+rng = np.random.default_rng(0)
+WQs = [WQ + 0.3 * rng.standard_normal(WQ.shape) for _ in range(4)]
+k, v = X @ WK, X @ WV                       # stored once, in the cache
+causal = np.tril(np.ones((T, T), dtype=bool))   # look back, never ahead
+if window:
+    causal &= ~np.tril(np.ones((T, T), dtype=bool), -window)   # ... and only the last `window` words
+for head, Wq in enumerate(WQs):             # counted from 0
+    att = softmax(np.where(causal, (X @ Wq) @ k.T / np.sqrt(d_k), -np.inf))
+    print(f"head {head + 1}: the last word looks hardest at {words[att[-1].argmax()]!r}")
+print(f"k, v numbers kept: {k.size + v.size} for 4 heads (4x fewer than one set each)")
+print(f"scores computed: {causal.sum()} of {T * T} cells")
+
+export = {"window": 4}   # try 0 (off) or another width, and run again
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Each fix has a price. Sharing keys means the heads in a group can only ask different <em>questions</em> of the same labels. In practice that costs little: the GQA paper found grouped attention close to full multi-head quality at close to multi-query speed, which is why Llama 3.1, Mistral and Qwen all use it. The sliding window really does forget: a token can't directly see anything older than <em>W</em>. Information still travels through the layers, though: layer 2 sees what layer 1 saw, so after 32 layers Mistral's reach is up to 32 × 4,096 = 131,072 tokens, in theory. FlashAttention is the odd one out. It costs nothing in quality, because it computes exactly the same thing. That claim deserves a closer look.</p>
+
+<h2 id="same-answer-one-tile-at-a-time-flashattention">Same answer, one tile at a time: FlashAttention</h2>
+
+<p>The catch with tiles is softmax. To turn a row of scores into weights, you divide by the sum over the <em>whole</em> row, and you subtract the row's maximum first so nothing overflows. How can you finish the first tile before you've seen the last?</p>
+
+<p>You don't finish it. You keep three running numbers: the biggest score so far <span class="red">m</span>, the sum of <code>exp(score − m)</code> so far <span class="red">ℓ</span>, and the weighted sum of values so far <span class="red">ỹ</span>. When a tile brings a bigger maximum, everything you've added up so far was measured against the old one, so multiply it by <code>exp(m_old − m_new)</code> to fix it. At the very end, divide <span class="red">ỹ</span> by <span class="red">ℓ</span>. That's the <strong>online softmax</strong>.</p>
+
+<figure class="demo wide" id="flash">
+  <div class="demo-label">Demo 5 · Online softmax, tile by tile</div>
+  <div class="btns" id="fl-b"><span class="lbl">tile size</span><button class="chip" data-b="2">2</button><button class="chip on" data-b="4">4</button><button class="chip" data-b="8">8</button></div>
+  <div class="small">The 24th word, <b id="fl-word"></b>, looks back at all 24 words, a few at a time:</div>
+  <div class="fl-row" id="fl-row"></div>
+  <div class="btns"><button class="primary" id="fl-next">▶ next tile</button><button id="fl-all">⏩ all tiles</button><button id="fl-reset">↺ reset</button></div>
+  <div id="fl-state"></div>
+  <figcaption>Press <b>▶ next tile</b> until the row is done, and compare the two rows of numbers: the tiled output and the one computed all at once. Watch <b>m</b>: when a tile holds a bigger score, the running totals are rescaled. Then change the tile size: the answer doesn't move.</figcaption>
+  <details class="panel" data-mat="flash">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="flash">
+    <summary>∑ Math</summary>
+    <p>For word \(i\) and each tile of words \(j\), with the old running values \(m, \ell, \tilde y\) (starting at \(-\infty, 0, 0\)):</p>
+    <div class="texlive" id="fl-tex"></div>
+    <p>Each rescale multiplies every earlier term by the same \(e^{m - m'}\), so at the end every term is \(e^{s_{ij} - m}\) for the final \(m\), exactly as if we had seen the whole row at once:</p>
+    <div class="texlive" id="fl-tex2"></div>
+  </details>
+  <details class="panel py" data-py="flash">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: words, X, WQ, WK, WV (the first 32 words), B (the demo's tile size)
+import numpy as np
+
+X, WQ, WK, WV = (np.array(a) for a in (X, WQ, WK, WV))
+q, k, v = X @ WQ, X @ WK, X @ WV
+T, d_k = q.shape
+causal = np.tril(np.ones((T, T), dtype=bool))   # look back, never ahead
+
+def naive(q, k, v):                     # the whole T x T grid at once
+    scores = np.where(causal, q @ k.T / np.sqrt(d_k), -np.inf)
+    e = np.exp(scores - scores.max(-1, keepdims=True))
+    return (e / e.sum(-1, keepdims=True)) @ v
+
+def tiled(q, k, v, B):                  # FlashAttention's loop: B x B tiles, online softmax
+    y, biggest = np.zeros_like(q), 0
+    for i0 in range(0, T, B):
+        qi = q[i0:i0 + B]
+        m = np.full(len(qi), -np.inf); l = np.zeros(len(qi)); acc = np.zeros((len(qi), d_k))
+        for j0 in range(0, min(i0 + B, T), B):        # tiles past the diagonal: skipped
+            s = np.where(causal[i0:i0 + B, j0:j0 + B], qi @ k[j0:j0 + B].T / np.sqrt(d_k), -np.inf)
+            biggest = max(biggest, s.size)
+            m_new = np.maximum(m, s.max(1))
+            fix = np.exp(m - m_new)                   # rescale what we had
+            e = np.exp(s - m_new[:, None])
+            l = l * fix + e.sum(1)
+            acc = acc * fix[:, None] + e @ v[j0:j0 + B]
+            m = m_new
+        y[i0:i0 + B] = acc / l[:, None]               # divide once, at the end
+    return y, biggest
+
+y1 = naive(q, k, v)
+y2, held = tiled(q, k, v, B)
+print(f"{T} words, tiles of {B}: largest difference {np.abs(y1 - y2).max():.1e}")
+print(f"scores held at once: {held} (tiled) vs {T * T} (naive)")
+show("naive, last 4 rows", y1[-4:], rows=words[-4:]); show("tiled, last 4 rows", y2[-4:], rows=words[-4:])
+export = {"B": B}                       # try B = 8 above, and the demo follows
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The difference is zero, or a few units in the 16th digit: floating-point rounding, not approximation. That's why FlashAttention spread so fast after Tri Dao and colleagues published it in 2022: <strong>it isn't a cheaper attention, it's the same attention with the memory traffic taken out</strong>. The scores still cost T × T arithmetic. They just never travel to the GPU's main memory and back, and that trip, not the arithmetic, was the slow part.</p>
+
+<h2 id="two-speeds-prefill-and-decode">Two speeds: prefill and decode</h2>
+
+<p>"The slow part is moving bytes, not doing math" is worth a last look, because it explains why a long prompt and a long answer feel so different. When you paste a document, the model reads all of it in one go: that's <strong>prefill</strong>. Thousands of tokens go through each weight matrix together, so every weight fetched from memory gets used thousands of times. When it writes the answer, it's one token per pass: that's <strong>decode</strong>. Every weight is fetched for one multiply-add.</p>
+
+<figure class="demo" id="speed">
+  <div class="demo-label">Demo 6 · One pass of Llama 3.1 8B on an H100</div>
+  <label class="sl"><span>tokens</span><input type="range" id="s-tok" min="0" max="12" step="0.05" value="0" aria-label="tokens processed in one pass, log scale"><output>1</output></label>
+  <div class="btns" id="s-pick"><span class="lbl">try</span><button class="chip" data-t="1">1 · decode</button><button class="chip" data-t="296">296</button><button class="chip" data-t="4096">4,096 · prefill</button><button id="s-reset">↺ reset</button></div>
+  <div class="lc-two">
+    <div class="lc-bar r" id="s-read"><span id="s-rlab"></span></div>
+    <div class="lc-bar m" id="s-math"><span id="s-mlab"></span></div>
+  </div>
+  <div class="readout small" id="s-out"></div>
+  <figcaption>Slide from 1 token per pass up to 4,096 and watch which bar is longer. The time of a pass is set by the longer one. This counts only the weights: no attention, no cache, and spec-sheet peaks (989 TFLOP/s of dense bf16 math, 3.35 TB/s of memory), so real numbers are lower.</figcaption>
+  <details class="panel" data-math="speed">
+    <summary>∑ Math</summary>
+    <p>Every weight costs 2 bytes to fetch and 2 operations (a multiply and an add) per token that uses it:</p>
+    <div class="texlive" id="s-tex"></div>
+    <p>They balance at \(989 / 3.35 \approx 295\) tokens per pass. Below that, the GPU waits for memory; above it, for arithmetic.</p>
+  </details>
+</figure>
+
+<p>Decoding one token at a time, the H100 uses about a three-hundredth of its arithmetic. That's why servers batch many users' tokens into one pass: the weights are read once and shared by everyone. But the KV cache can't be shared: each user's cache is their own, read in full for every token they get. At long context, that's most of the bytes. So long context hurts twice: <strong>prefill pays the T × T arithmetic, and decode pays the cache's memory traffic</strong>.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>Here are the cache numbers for six open models, from their published configs:</p>
+
+<div id="big-table"></div>
+
+<p>Read the columns as a menu of choices. Llama 2 keeps every head's keys and values. Falcon shares one set across all 71 heads. Mistral adds a window, Llama 3.1 settles on 8 shared sets, and the mixture-of-experts Qwen3 keeps only 4. Not shown: newer tricks that squeeze the cache itself, like storing it in 8 bits, or DeepSeek's <em>multi-head latent attention</em>, which keeps a short list of compressed numbers per token and rebuilds keys and values from it. And on the serving side, vLLM's <em>PagedAttention</em> stores the cache in pages like an operating system's memory, so many users' caches pack in without waste.</p>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <p>Model configs (layers, heads, KV heads, head width, context length), read from each model's <code>config.json</code> on Hugging Face, fetched 2026-12-04. Meta's own repos are gated, so Llama numbers come from public mirrors of the same files; the weight sizes are the <code>total_size</code> in each repo's <code>model.safetensors.index.json</code>.</p>
+  <ul>
+    <li>Llama 3.1 8B: <a href="https://huggingface.co/unsloth/Meta-Llama-3.1-8B/blob/main/config.json">config.json</a> (32 layers, 32 heads, 8 KV heads, head_dim 128, 131,072 positions, bf16), weights 16,060,522,496 bytes (8,030,261,248 parameters).</li>
+    <li>Llama 3.1 70B: <a href="https://huggingface.co/unsloth/Meta-Llama-3.1-70B/blob/main/config.json">config.json</a> (80 layers, 64 heads, 8 KV heads, width 8192 ÷ 64 = 128, 131,072 positions), weights 141,107,412,992 bytes.</li>
+    <li>Llama 2 7B: <a href="https://huggingface.co/unsloth/llama-2-7b/blob/main/config.json">config.json</a> (32 layers, 32 heads, 32 KV heads, 4096 ÷ 32 = 128, 4,096 positions), weights 13,476,831,232 bytes.</li>
+    <li>Mistral 7B v0.1: <a href="https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/main/config.json">config.json</a> (32 layers, 32 heads, 8 KV heads, 128, 32,768 positions, sliding_window 4096), weights 14,483,464,192 bytes.</li>
+    <li>Falcon 7B: <a href="https://huggingface.co/tiiuae/falcon-7b/blob/main/config.json">config.json</a> (32 layers, 71 heads, multi_query: one K and V, 4544 ÷ 71 = 64), sequence length 2,048 from its <a href="https://huggingface.co/tiiuae/falcon-7b">model card</a>, weights 14,434,379,520 bytes (the file stores the shared input and output embedding twice).</li>
+    <li>Qwen3 30B-A3B: <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json">config.json</a> (48 layers, 32 heads, 4 KV heads, head_dim 128, 40,960 positions), weights 61,064,245,248 bytes.</li>
+    <li>NVIDIA H100 SXM: 80 GB, 3.35 TB/s, 1,979 TFLOPS bf16 with sparsity, half that dense (<a href="https://www.nvidia.com/en-us/data-center/h100/">NVIDIA H100 page and datasheet</a>).</li>
+    <li>Papers: Shazeer, <a href="https://arxiv.org/abs/1911.02150">Fast Transformer Decoding: One Write-Head is All You Need</a> (multi-query, 2019); Ainslie et al., <a href="https://arxiv.org/abs/2305.13245">GQA</a> (2023); Jiang et al., <a href="https://arxiv.org/abs/2310.06825">Mistral 7B</a> (sliding window, the 131K theoretical span); Milakov and Gimelshein, <a href="https://arxiv.org/abs/1805.02867">Online normalizer calculation for softmax</a> (2018); Dao et al., <a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> (2022) and Dao, <a href="https://arxiv.org/abs/2307.08691">FlashAttention-2</a> (2023, divides by ℓ once at the end, as Demo 5 does); Kwon et al., <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a> (2023); DeepSeek-AI, <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2</a> (multi-head latent attention, 2024).</li>
+  </ul>
+  <p>Computed here, not quoted: bytes per token, cache sizes, crossing points, and the speed limits (bandwidth ÷ bytes, FLOPs ÷ peak). "Roughly 29,000 tokens" compares attention's 4 × 128 × 32 × 32 = 524,288 operations per earlier token with 2 × 7.5 billion for the weight matrices (all parameters except the embedding table).</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>score grid</td><td>every token's query · every earlier key: \(T(T+1)/2\) scores per head, per layer</td></tr>
+  <tr><td>quadratic</td><td>twice the context, four times the attention arithmetic</td></tr>
+  <tr><td>KV cache</td><td>each token's keys and values, computed once and kept; one row per token</td></tr>
+  <tr><td>cache per token</td><td>layers × KV heads × head width × 2 (K, V) × bytes per number</td></tr>
+  <tr><td>Llama 3.1 8B</td><td>32 × 8 × 128 × 2 × 2 = 128 KiB per token; 17.2 GB (16 GiB) at 131,072 tokens</td></tr>
+  <tr><td>grouped-query / multi-query</td><td>several / all query heads share one K, V: the cache shrinks by the group size</td></tr>
+  <tr><td>sliding window</td><td>attend to the last \(W\) tokens only: cache ≤ \(W\) rows, scores ≈ \(TW\)</td></tr>
+  <tr><td>online softmax</td><td>running max \(m\), running sum \(\ell\), rescale by \(e^{m - m'}\), divide at the end</td></tr>
+  <tr><td>FlashAttention</td><td>exact attention in tiles; the T × T grid never leaves fast on-chip memory</td></tr>
+  <tr><td>prefill / decode</td><td>many tokens per pass, compute-bound / one token per pass, memory-bound</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A long context costs twice. First in arithmetic: every token scores every earlier token, so the work grows as the square of the length. Then in memory: to avoid redoing that work while writing, the model keeps every token's keys and values, and at 128K tokens that cache is bigger than the model it serves. The fixes each cut one factor. Grouped-query attention keeps fewer heads' worth of keys, a sliding window keeps fewer tokens, and FlashAttention keeps the exact same math but never writes the giant grid to memory. None of them is free, except the last, which is why it's everywhere.</p>
+
+<p><strong>Want to see where those queries and keys come from?</strong> Read <a href="../attention/">Attention, one token at a time</a>, then come back and drag the grid again: every cell will mean something. Or go back to <a href="../model.inside/">What's inside a model file?</a> and add the cache to its size-and-speed math.</p>
+
+<p>If you want to go further: read the FlashAttention paper's section on IO complexity; open a <code>config.json</code> of any model you use and compute its cache per token (you now know the formula); and look up <em>PagedAttention</em>, <em>KV cache quantization</em> and <em>multi-head latent attention</em> for what servers do next. Happy long reading! 📏📚✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. The toy model is one attention head with fixed random weights; the real-model numbers are computed from published configs.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/induction.heads/"><small>← previous</small>Two heads learn to copy</a><a class="next" href="/to.read/w/reasoning.rl/"><small>next →</small>Learning to reason from ✓ and ✗</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#what-grows-with-t">What grows with T, and what doesn&#39;t</a></li><li><a href="#everyone-looks-at-everyone-the-score-grid">Everyone looks at everyone: the score grid</a></li><li><a href="#dont-redo-yesterdays-work-the-kv-cache">Don&#39;t redo old work: the KV cache</a></li><li><a href="#the-cache-outgrows-the-model-memory-at-real-scale">The cache outgrows the model: memory at real scale</a></li><li><a href="#fewer-notes-shorter-memory-smaller-pieces-the-fixes">Fewer notes, shorter memory, smaller pieces: the fixes</a></li><li><a href="#same-answer-one-tile-at-a-time-flashattention">Same answer, one tile at a time: FlashAttention</a></li><li><a href="#two-speeds-prefill-and-decode">Two speeds: prefill and decode</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Why long context costs so much</a></div>
+      <nav class="toc-nav"><ul><li><a href="#what-grows-with-t">What grows with T, and what doesn&#39;t</a></li><li><a href="#everyone-looks-at-everyone-the-score-grid">Everyone looks at everyone: the score grid</a></li><li><a href="#dont-redo-yesterdays-work-the-kv-cache">Don&#39;t redo old work: the KV cache</a></li><li><a href="#the-cache-outgrows-the-model-memory-at-real-scale">The cache outgrows the model: memory at real scale</a></li><li><a href="#fewer-notes-shorter-memory-smaller-pieces-the-fixes">Fewer notes, shorter memory, smaller pieces: the fixes</a></li><li><a href="#same-answer-one-tile-at-a-time-flashattention">Same answer, one tile at a time: FlashAttention</a></li><li><a href="#two-speeds-prefill-and-decode">Two speeds: prefill and decode</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flong.context%2F&amp;text=Why&#43;long&#43;context&#43;costs&#43;so&#43;much" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flong.context%2F&amp;t=Why&#43;long&#43;context&#43;costs&#43;so&#43;much" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flong.context%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Why&#43;long&#43;context&#43;costs&#43;so&#43;much&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Flong.context%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/long.context/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

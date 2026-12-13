@@ -1,0 +1,89 @@
+/* Learning to reason from ✓ and ✗: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia canvas:focus-visible, .ia .rl-adv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .mono { font-family: var(--mono); font-size: 0.85em; }
+.ia .bigpic svg text { font-family: var(--mono); }
+
+/* answer rows with probability bars */
+.ia .rl-bars { font-family: var(--mono); font-size: 13px; }
+.ia .rl-row { display: grid; grid-template-columns: minmax(0, 11.5em) 1.2em minmax(0, 1fr) 3.6em; gap: 0.5rem; align-items: center; padding: 3px 4px; border-radius: 5px; }
+.ia .rl-row.hi { background: rgba(34,39,42,0.05); }
+.ia .rl-expr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia .rl-tag { color: var(--teal); font-weight: 600; text-align: center; }
+.ia .rl-row.ok .rl-tag { color: var(--red); }
+.ia .rl-track { position: relative; height: 16px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.ia .rl-fill, .ia .rl-ghost { position: absolute; left: 0; top: 0; bottom: 0; transition: width 0.12s linear; }
+.ia .rl-fill { background: var(--teal); opacity: 0.8; }
+.ia .rl-row.ok .rl-fill { background: var(--red); }
+.ia .rl-ghost { background: rgba(34,39,42,0.12); border-right: 1.5px dashed var(--muted); }
+.ia .rl-pct { text-align: right; color: var(--muted); }
+
+/* sampled tries as chips */
+.ia .rl-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0.8rem 0 0.2rem; }
+.ia .rl-chip { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; padding: 5px 7px; border-radius: 6px; border: 1.5px solid; background: #fff; min-width: 0; }
+.ia .rl-chip .e { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.ia .rl-chip .v { font-weight: 700; }
+.ia .rl-chip .a { font-weight: 600; margin-left: auto; }
+.ia .rl-chip.ok { border-color: rgba(204,42,65,0.6); background: rgba(204,42,65,0.07); }
+.ia .rl-chip.ok .v, .ia .rl-chip.ok .a { color: var(--red); }
+.ia .rl-chip.no { border-color: rgba(86,124,119,0.55); background: rgba(86,124,119,0.06); }
+.ia .rl-chip.no .v, .ia .rl-chip.no .a { color: var(--teal); }
+.ia .rl-chips.pop .rl-chip { animation: rl-pop 0.25s ease-out both; }
+.ia .rl-chips.pop .rl-chip:nth-child(2) { animation-delay: 0.03s; } .ia .rl-chips.pop .rl-chip:nth-child(3) { animation-delay: 0.06s; }
+.ia .rl-chips.pop .rl-chip:nth-child(4) { animation-delay: 0.09s; } .ia .rl-chips.pop .rl-chip:nth-child(5) { animation-delay: 0.12s; }
+.ia .rl-chips.pop .rl-chip:nth-child(6) { animation-delay: 0.15s; } .ia .rl-chips.pop .rl-chip:nth-child(7) { animation-delay: 0.18s; }
+.ia .rl-chips.pop .rl-chip:nth-child(8) { animation-delay: 0.21s; }
+@keyframes rl-pop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ia .rl-chips.pop .rl-chip { animation: none; } }
+.ia .rl-chips-sm { min-height: 4.4em; }
+.ia .rl-chips-sm > .small { grid-column: 1 / -1; }
+.ia .rl-chip.sm { font-size: 11px; padding: 3px 6px; }
+
+/* Demo 2: advantage bars on clickable tries */
+.ia .rl-advs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.ia button.rl-adv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 6px; min-width: 0; border-radius: 6px; font-size: 12px; background: #fff; }
+.ia button.rl-adv.ok { border-color: rgba(204,42,65,0.6); }
+.ia button.rl-adv.no { border-color: rgba(86,124,119,0.55); }
+.ia button.rl-adv.flipped { border-style: dashed; }
+.ia .rl-advbar { position: relative; width: 14px; height: 96px; }
+.ia .rl-advbar::after { content: ""; position: absolute; left: -6px; right: -6px; top: 48px; border-top: 1px solid var(--fg); }
+.ia .rl-advbar span { position: absolute; left: 0; right: 0; transition: height 0.15s; }
+.ia .rl-advbar .up { bottom: 48px; background: var(--red); }
+.ia .rl-advbar .down { top: 48px; background: var(--teal); }
+.ia .rl-adv .a { font-weight: 600; }
+.ia .rl-adv.ok .a, .ia .rl-adv.ok .v { color: var(--red); }
+.ia .rl-adv.no .a, .ia .rl-adv.no .v { color: var(--teal); }
+.ia .rl-adv .v { font-weight: 700; font-size: 14px; }
+.ia .rl-adv .e { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* canvases */
+.ia #nudge-cv { width: 100%; height: 120px; display: block; margin-top: 0.6rem; }
+.ia #dial-bars, .ia #dial-curve { width: 100%; height: 190px; display: block; }
+.ia #field-cv { width: 100%; height: 280px; display: block; cursor: crosshair; touch-action: manipulation; }
+.ia #field-hist { width: 100%; height: 130px; display: block; }
+.ia #tax-cv { width: 100%; height: 200px; display: block; }
+.ia .rl-fieldside { margin-top: 0.4rem; align-items: center; }
+.ia .rl-fieldside .readout { margin-top: 0; }
+
+/* the field's hover card */
+.ia .rl-hover { font-size: 14px; min-height: 4.2em; margin-top: 0.5rem; }
+.ia .rl-mini { display: inline-flex; gap: 4px; align-items: flex-end; margin: 0.3rem 0 0.2rem 0.6rem; vertical-align: bottom; }
+.ia .rl-mini span { display: flex; flex-direction: column; align-items: center; width: 22px; }
+.ia .rl-mini i { display: block; width: 14px; background: var(--teal); opacity: 0.8; border-radius: 2px 2px 0 0; }
+.ia .rl-mini span.ok i { background: var(--red); }
+.ia .rl-mini em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* Demo 6: error piles */
+.ia .rl-layer { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 0.5rem; align-items: center; margin: 4px 0; font-family: var(--mono); font-size: 12px; }
+.ia .rl-layer .lbl { color: var(--muted); }
+.ia .rl-stack { display: flex; height: 24px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
+.ia .rl-stack span { display: flex; align-items: center; justify-content: center; color: #fff; overflow: hidden; white-space: nowrap; transition: width 0.15s; }
+.ia .rl-stack .right { background: var(--fg); }
+.ia .rl-stack .top { background: rgba(204,42,65,0.55); }
+.ia .rl-stack .out { background: var(--teal); }
+.ia .rl-stack .nev { background: #bdb6ae; color: var(--fg); }
+
+@media (max-width: 680px) {
+  .ia .rl-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ia .rl-advs { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
+  .ia .rl-row { grid-template-columns: minmax(0, 9.5em) 1em minmax(0, 1fr) 3.2em; gap: 0.35rem; font-size: 12px; }
+}

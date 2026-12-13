@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two heads learn to copy | Oliver Nguyen</title>
+  <meta name="description" content="Train a tiny two-layer transformer in your browser and watch it suddenly learn to copy: the loss sits flat, then drops off a cliff as two attention heads form at the same moment. Scrub the training …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/to.read/w/induction.heads/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Two heads learn to copy">
+  <meta property="og:description" content="Train a tiny two-layer transformer in your browser and watch it suddenly learn to copy: the loss sits flat, then drops off a cliff as two attention heads form at the same moment. Scrub the training …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/induction.heads/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/base-white_hu_a3709627d94c743a.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two heads learn to copy">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-11T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-11T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/base-white_hu_a3709627d94c743a.png">
+  <meta name="twitter:title" content="Two heads learn to copy">
+  <meta name="twitter:description" content="Train a tiny two-layer transformer in your browser and watch it suddenly learn to copy: the loss sits flat, then drops off a cliff as two attention heads form at the same moment. Scrub the training …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-11T00:00:00Z","datePublished":"2026-12-11T00:00:00Z","description":"Train a tiny two-layer transformer in your browser and watch it suddenly learn to copy: the loss sits flat, then drops off a cliff as two attention heads form at the same moment. Scrub the training …","headline":"Two heads learn to copy","image":"https://olivernguyen.io/to.read/og/base-white_hu_a3709627d94c743a.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/induction.heads/","url":"https://olivernguyen.io/to.read/w/induction.heads/"}</script>
+
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="model.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <div class="draft-banner">DRAFT · only visible locally, not published</div>
+      <h1 class="posttitle" itemprop="name headline">
+        Two heads learn to copy 🧩
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-11" itemprop="datePublished">2026-12-11</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Paste a made-up name into a chatbot, say "Zorblax Quentin", and ask for a story about him. Three paragraphs later it still spells Zorblax perfectly. It has never seen that name: it's a next-word guesser, trained on text written before you invented him. So how does it guess a word it has never seen?</p>
+<p class="hook">It copies. Somewhere inside, a small circuit looks back for the last time it saw "Zor", checks what came next, and predicts that again. Researchers at Anthropic found this circuit in 2021 and called it an <strong>induction head</strong>. It takes two attention heads working as a team, and it doesn't arrive gradually: it switches on, almost all at once, partway through training. In this article we grow one. A tiny model trains right here in your browser in about 20 seconds, and you can scrub through its training to watch both heads form at the same moment. ✨</p>
+
+<p class="small">How to read this page: under each demo there are three drawers. <strong>▦ Numbers</strong> shows the current values, <strong>∑ Math</strong> the exact formulas with live numbers, and <strong>🐍 Python</strong> NumPy code you can edit and run right here, on the same model the demo uses. The main text makes sense with every drawer closed. This page builds on <a href="../attention/">Attention, one token at a time</a>; if queries and keys are new to you, start there.</p>
+
+<hr>
+
+<h2 id="find-and-copy">Find the last A, copy what came next</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 250" role="img" aria-label="A row of letters: Q, A, B, K, R, Z, A, then a question mark. The layer-1 head draws an arrow from B back to the A before it, and B gets a note: after A. The layer-2 head, at the second A, draws an arrow to B, the letter whose note says after A, and copies it: the guess is B.">
+  <defs>
+    <marker id="ahk" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <g font-size="20" text-anchor="middle">
+      <rect x="40" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="65" y="141">Q</text>
+      <rect x="110" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="135" y="141">A</text>
+      <rect x="180" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="205" y="141">B</text>
+      <rect x="250" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="275" y="141">K</text>
+      <text x="345" y="141" fill="#6b6b6b">…</text>
+      <rect x="390" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="415" y="141">Z</text>
+      <rect x="460" y="110" width="50" height="46" rx="7" fill="#fff" stroke="#22272a" stroke-width="2.5"/><text x="485" y="141">A</text>
+      <rect x="560" y="110" width="50" height="46" rx="7" fill="rgba(204,42,65,0.12)" stroke="#cc2a41" stroke-width="2" stroke-dasharray="4 3"/><text x="585" y="141" fill="#cc2a41" font-weight="600">B</text>
+    </g>
+    <line x1="514" y1="133" x2="547.7" y2="133" stroke="#cc2a41" stroke-width="1.8" marker-end="url(#ahr)"/>
+    <text x="585" y="176" text-anchor="middle" fill="#cc2a41" font-size="12">guess</text>
+    <!-- layer-1 head: B looks back at A -->
+    <path d="M205,158 C205,196 144.7,196 137.9,171.7 L136.7,167.4" fill="none" stroke="#22272a" stroke-width="1.6" marker-end="url(#ahk)"/>
+    <text x="170" y="214" text-anchor="middle" font-size="12">layer-1 head: who came before me?</text>
+    <rect x="165" y="70" width="80" height="24" rx="12" fill="#22272a"/><text x="205" y="87" text-anchor="middle" fill="#fff" font-size="12">after A</text>
+    <line x1="205" y1="95" x2="205" y2="108" stroke="#22272a" stroke-width="1.2"/>
+    <!-- layer-2 head: the second A looks for "after A" -->
+    <path d="M485,108 C485,22 216.5,22 208.8,52.7 L207,60" fill="none" stroke="#cc2a41" stroke-width="1.8" marker-end="url(#ahr)"/>
+    <text x="345" y="22" text-anchor="middle" fill="#cc2a41" font-size="12">layer-2 head: who came after an A last time? copy it</text>
+    <text x="320" y="244" text-anchor="middle" fill="#6b6b6b" font-size="12">… A B … A → B, for any A and B, even ones it never saw together</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole trick, in two steps. <strong>The layer-1 head</strong> lets every letter remember the letter just before it: B now carries a note, "after A". <strong>The layer-2 head</strong> sits at the latest letter, an A, and searches the past for a note that says "after A". It finds B and copies it as the guess. Neither head can copy alone. Together they can copy anything, which is why your chatbot can spell Zorblax.</p>
+
+<h2 id="a-game-you-can-only-win-by-copying-the-task">A game you can only win by copying: the task</h2>
+
+<p>To grow an induction head we need a task where copying is the only way to win. Here is ours. Each training example is 33 random capital letters. Somewhere in it a random <strong>chunk</strong> of 4 to 10 different letters starts, and then it repeats until the end. The model reads the letters one at a time and has to guess each next one.</p>
+
+<p>Before the chunk repeats, nothing beats a blind guess: a 1 in 26 chance. Once it repeats, a perfect copier is never wrong. Play a round:</p>
+
+<figure class="demo wide" id="task">
+  <div class="demo-label">Demo 1 · The copying game</div>
+  <div class="seq" id="task-seq" aria-live="polite"></div>
+  <div class="btns">
+    <button class="primary" id="task-play" type="button">▶ play: you guess</button>
+    <label class="guessbox" id="task-guesswrap" hidden>next letter <input id="task-guess" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="your guess for the next letter"></label>
+    <button id="task-reveal" type="button" hidden>reveal</button>
+    <button id="task-new" type="button">new sequence</button>
+    <button id="task-orig" type="button">↺ first example</button>
+  </div>
+  <div class="readout" id="task-read"></div>
+  <figcaption>Press <strong>▶ play</strong> and type your guess for each next letter, or tap <strong>reveal</strong> to skip one. Letters with a <span class="red">red</span> underline could have been copied from earlier in the row; the others are pure luck. <strong>new sequence</strong> deals another one.</figcaption>
+  <details class="panel" data-mat="task">
+    <summary>▦ Numbers</summary>
+    <p class="small">The model never sees letters, only their numbers, A = 0 to Z = 25. These are the token ids: <b>reads</b> is what it reads, <b>guesses</b> what it must guess (the same row shifted by one), and <b>copyable</b> marks the guesses a perfect copier gets right.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="task">
+    <summary>∑ Math</summary>
+    <p>The model gives a probability \(p\) to the real next letter. Its loss there is the surprise, \(-\log p\) (the natural log), averaged over the \(n = 32\) guesses (the same cross-entropy as in <a href="../tiny.gpt/">Train a tiny GPT</a>):</p>
+    $$L = \frac{1}{n}\sum_{i=1}^{n} -\log p\,(t_i \mid t_0, \dots, t_{i-1})$$
+    <p>A blind guess gives every letter \(p = 1/26\), so it pays \(\log 26 \approx 3.258\) on every letter. A perfect copier pays the same on fresh letters and \(-\log 1 = 0\) on copyable ones. For this sequence:</p>
+    <div class="texlive" id="task-tex"></div>
+  </details>
+  <details class="panel py" data-py="task">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+rng = np.random.default_rng()
+
+def make_sequence(T=32, V=26):
+    """random letters, then a chunk of 4..10 different letters that repeats to the end"""
+    L = rng.integers(4, 11)                # chunk length
+    p = rng.integers(0, T - L)             # where the chunk starts
+    chunk = rng.permutation(V)[:L]         # L different letters
+    s = list(rng.integers(0, V, p))        # random letters before it
+    while len(s) < T + 1:
+        s.append(chunk[(len(s) - p) % L])
+    return np.array(s)
+
+def copyable(s):
+    """letter i can be copied if the letter before it appeared earlier, followed by this same letter"""
+    ok = np.zeros(len(s), bool)
+    for i in range(2, len(s)):
+        ok[i] = any(s[j] == s[i - 1] and s[j + 1] == s[i] for j in range(i - 1))
+    return ok
+
+# the row from the demo (injected as `letters`)
+ids = np.array([ABC.index(c) for c in letters])
+ok = copyable(ids)
+fresh = (~ok[1:]).sum()                    # the model guesses letters 1..32
+print(letters)
+print("".join("^" if o else " " for o in ok), "<- copyable")
+print(f"fresh: {fresh} of 32, best possible loss: {fresh * np.log(26) / 32:.3f}")
+show("ids", ids[None, :], rows=["ids"], cols=list(letters))
+
+# a sequence made by Python goes back to the demo
+new = make_sequence()
+export = {"letters": "".join(ABC[i] for i in new)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Once you notice the repeat, you get nearly every red letter and nearly none of the others. That is the whole skill. We score it with the loss, the surprise \(-\log p\) at the real next letter: a blind guess pays \(\log 26 \approx 3.26\) on every letter, and a perfect copier pays nothing on the red ones. Across many sequences 59% of the letters are fresh, so even a perfect copier can't push the average below 1.91. The model starts out blind. Let's see what it takes to stop being blind.</p>
+
+<h2 id="two-layers-of-attention-and-nothing-else-the-model">Two layers of attention and nothing else: the model</h2>
+
+<p>Our model is a transformer with almost everything removed: no MLPs, no layer norm, just two attention heads, one per layer. Each position in the row keeps a list of 32 numbers, the <strong>residual stream</strong>, which works like a shared scratchpad: every head reads it, works something out, and adds its result back in.</p>
+
+<ol>
+  <li><strong>Start:</strong> letter \(i\) gets its row of the <em>letter table</em> \(E\) plus the row for its position in the <em>position table</em> \(P\). Both tables start random and are learned.</li>
+  <li><strong>Layer 1:</strong> one attention head (the <strong>layer-1 head</strong>) reads the stream and adds its output.</li>
+  <li><strong>Layer 2:</strong> the <strong>layer-2 head</strong> does the same, on the updated stream. So the layer-2 head can read what the layer-1 head wrote.</li>
+  <li><strong>Guess:</strong> the <em>unembedding</em> \(U\) turns each position's 32 numbers into 26 scores, and softmax turns those into probabilities for the next letter.</li>
+</ol>
+
+<p>Attention in one sentence: every position sends out a <strong>query</strong> ("what am I looking for?"), every earlier position holds up a <strong>key</strong> ("what do I have?"), the best-matching keys win a softmax, and their <strong>values</strong> get blended and added in. <a href="../attention/">Attention, one token at a time</a> builds this from scratch; here we only need that sentence. All the knobs:</p>
+
+<div class="tablewrap"><table class="knobs">
+  <tr><th>piece</th><th>shape</th><th>numbers</th></tr>
+  <tr><td>letter table \(E\)</td><td>26 × 32</td><td>832</td></tr>
+  <tr><td>position table \(P\)</td><td>32 × 32</td><td>1,024</td></tr>
+  <tr><td>layer-1 head: \(W_Q, W_K, W_V\), \(W_O\)</td><td>3 × (32 × 16), 16 × 32</td><td>2,048</td></tr>
+  <tr><td>layer-2 head: \(W_Q, W_K, W_V\), \(W_O\)</td><td>3 × (32 × 16), 16 × 32</td><td>2,048</td></tr>
+  <tr><td>unembedding \(U\) and bias \(b\)</td><td>32 × 26, 26</td><td>858</td></tr>
+  <tr><td><strong>total</strong></td><td></td><td><strong>6,810</strong></td></tr>
+</table></div>
+
+<p>That's 6,810 knobs, against 106,662 in the frog-namer we trained in <a href="../tiny.gpt/">Train a tiny GPT</a>. Small enough to train on a CPU, in a background thread of this page.</p>
+
+<h2 id="flat-flat-flat-cliff-training">Flat, flat, flat, cliff: training</h2>
+
+<p>We train it the usual way: show it 16 sequences, measure the loss, nudge all 6,810 knobs a little with Adam, and repeat 2,000 times. The chart already shows one run, recorded with this page's own code. You can also train it yourself: in Chrome on an M1 laptop a live run took 18 seconds, and with the same seed it reproduced all 2,000 recorded losses exactly.</p>
+
+<figure class="demo wide" id="train">
+  <div class="demo-label">Demo 2 · Training</div>
+  <canvas id="train-cv" aria-label="Training loss against step. The loss on copyable letters creeps down, sits on a plateau, then drops steeply." tabindex="0"></canvas>
+  <div class="legend"><span><span class="dot" style="background:#22272a"></span>loss, all letters</span><span><span class="dot" style="background:#cc2a41"></span>loss on copyable letters</span><span><span class="dash"></span>blind guess, log 26</span><span id="train-pydot" hidden><span class="dot ring"></span>from 🐍 Python</span></div>
+  <div class="btns">
+    <button class="primary" id="train-go" type="button">▶ train it yourself</button>
+    <button id="train-seed" type="button">new seed</button>
+    <button id="train-stop" type="button" disabled>■ stop</button>
+    <button id="train-reset" type="button">⟲ recorded run</button>
+  </div>
+  <div class="stats" id="train-stats"></div>
+  <div class="small" id="train-status" aria-live="polite"></div>
+  <figcaption>Press <strong>▶ train it yourself</strong> to train the model from scratch, in a background thread of your browser, with the recorded run's seed; <strong>new seed</strong> trains a different random run. Hover or drag on the chart to read off a step. <strong>⟲ recorded run</strong> brings back the original.</figcaption>
+  <details class="panel" data-mat="train">
+    <summary>▦ Numbers</summary>
+    <p class="small">The run, every 100 steps. Losses are the mean over the 100 training batches before that step; copy accuracy is measured on 24 fixed test sequences (how often the model's top guess is right, on copyable letters only).</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="train">
+    <summary>∑ Math</summary>
+    <p>The whole model, reading letters \(t_0 \dots t_{31}\) and guessing \(t_1 \dots t_{32}\), so \(n = 32\) (each line holds for every position \(i\)):</p>
+    $$x^{(0)}_i = E[t_i] + P[i] \qquad x^{(1)}_i = x^{(0)}_i + y^{(1)}_i W_O^{(1)} \qquad x^{(2)}_i = x^{(1)}_i + y^{(2)}_i W_O^{(2)}$$
+    <p>where \(y^{(1)}_i\) is the output of the layer-1 head on the stream \(x^{(0)}\), and \(y^{(2)}_i\) that of the layer-2 head on \(x^{(1)}\). One head on a stream \(x\), with head size \(d_k = 16\) (a position only looks back, at \(j \le i\)):</p>
+    $$q_i = x_i W_Q,\quad k_j = x_j W_K,\quad v_j = x_j W_V,\qquad a_{ij} = \operatorname{softmax}_{j \le i}\Big(\frac{q_i \cdot k_j}{\sqrt{d_k}}\Big),\qquad y_i = \sum_{j \le i} a_{ij} v_j$$
+    <p>Then the guess and the loss:</p>
+    $$p_i = \operatorname{softmax}\big(x^{(2)}_i U + b\big), \qquad L = \frac{1}{n}\sum_{i=1}^{n} -\log p_{i-1}[t_i]$$
+    <p>Each step averages \(L\) over 16 sequences, gets the gradient by backpropagation (written by hand in <code>model.js</code>, checked against finite differences), and takes an Adam step with learning rate 0.003. Right now:</p>
+    <div class="texlive" id="train-tex"></div>
+  </details>
+  <details class="panel py" data-py="train">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: steps (11 checkpoints of the run) and weights (one dict per checkpoint)
+rng = np.random.default_rng(0)
+
+d_k = 16                                       # head size
+
+def forward(ids, W):
+    T = len(ids)
+    x = W["E"][ids] + W["P"][:T]               # the stream: letter + position, (T, 32)
+    causal = np.tril(np.ones((T, T), bool))    # look back, never ahead
+    for l in (1, 2):                           # the layer-1 head, then the layer-2 head
+        q, k, v = x @ W[f"Wq{l}"], x @ W[f"Wk{l}"], x @ W[f"Wv{l}"]
+        s = np.where(causal, q @ k.T / np.sqrt(d_k), -np.inf)
+        a = np.exp(s - s.max(axis=1, keepdims=True))
+        a /= a.sum(axis=1, keepdims=True)      # attention weights, rows sum to 1
+        y = a @ v                              # the head's output
+        x = x + y @ W[f"Wo{l}"]                # added to the stream
+    z = x @ W["U"] + W["b"]
+    p = np.exp(z - z.max(axis=1, keepdims=True))
+    return p / p.sum(axis=1, keepdims=True)
+
+def make_sequence(T=32, V=26):
+    L = rng.integers(4, 11); p = rng.integers(0, T - L); chunk = rng.permutation(V)[:L]
+    s = list(rng.integers(0, V, p))
+    while len(s) < T + 1:
+        s.append(chunk[(len(s) - p) % L])
+    return np.array(s)
+
+def copyable(s):
+    return np.array([i >= 2 and any(s[j] == s[i-1] and s[j+1] == s[i] for j in range(i - 1)) for i in range(len(s))])
+
+test = [make_sequence() for _ in range(32)]    # 32 fresh sequences, made here in Python
+points = []
+for step, Wd in zip(steps, weights):
+    W = {k: np.array(v) for k, v in Wd.items()}
+    nll, nll_copy = [], []
+    for s in test:
+        p = forward(s[:-1], W)
+        lose = -np.log(p[np.arange(32), s[1:]])   # surprise at each real next letter
+        nll += list(lose); nll_copy += list(lose[copyable(s)[1:]])
+    points.append([step, np.mean(nll), np.mean(nll_copy)])
+    print(f"step {step:5d}   loss {np.mean(nll):.3f}   on copyable letters {np.mean(nll_copy):.3f}")
+
+export = {"points": points}                    # drawn on the chart as rings
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Follow the <span class="red">red</span> line, the loss on the letters that could be copied. For the first few hundred steps it creeps down a little: the model picks up a weak hint, that letters already in the row are a bit more likely to come next (at step 1,000 it puts 49% of its guess on them, against 39% at the start). Then, from about step 850 to step 1,250, it sits on a <strong>plateau</strong> near 2.6, and nothing seems to happen. Then, in about 250 steps, it drops <strong>from 2.43 to 0.82</strong>. The model goes from bad at copying to good at copying almost at once. The dark line, all letters, can't follow it all the way down: the fresh letters stay unguessable, so it settles around 2.2 (the floor is 1.91).</p>
+
+<p>Is that one lucky run? We trained six seeds with exactly this setup. All six had the cliff, and all six passed 50% copy accuracy between step 1,000 and step 1,500. Press <strong>new seed</strong> to try another one; some seeds take longer. This sudden jump has a name, a <strong>phase change</strong>, and it shows up in big language models too. But a loss curve only tells you <em>that</em> something changed. Let's look at <em>what</em>.</p>
+
+<h2 id="opening-it-up-two-heads-one-moment">Opening it up: two heads, one moment</h2>
+
+<p>We kept a copy of the model every 20 steps. Below are both heads' attention maps on one sequence. Each row is a letter that's looking; each column is a letter it can look at (only earlier ones, so the map is a triangle). The redder a cell, the more attention. Drag along the timeline.</p>
+
+<figure class="demo wide" id="heads">
+  <div class="demo-label">Demo 3 · Two heads, scrubbed over training</div>
+  <canvas id="heads-tl" aria-label="Timeline: loss on copyable letters, the layer-1 head's previous-letter score and the layer-2 head's induction score against training step. Use the arrow keys to move through training." tabindex="0"></canvas>
+  <div class="legend"><span><span class="dot" style="background:#cc2a41;opacity:.45"></span>loss on copyable letters</span><span><span class="dot" style="background:#22272a"></span>layer-1 head: previous-letter score</span><span><span class="dot" style="background:#cc2a41"></span>layer-2 head: induction score</span></div>
+  <div class="btns">
+    <button class="primary" id="heads-play" type="button">▶ play</button>
+    <span class="lbl">jump to</span><button class="chip" data-step="1000" type="button">1,000</button><button class="chip" data-step="1300" type="button">1,300</button><button class="chip" data-step="1500" type="button">1,500</button><button class="chip" data-step="end" type="button">end</button>
+    <button id="heads-seq" type="button">another sequence</button>
+    <button id="heads-reset" type="button">↺</button>
+  </div>
+  <div class="grid2 maps">
+    <div><div class="maptitle">layer-1 head</div><canvas id="heads-m1" aria-label="Attention map of the layer-1 head"></canvas></div>
+    <div><div class="maptitle">layer-2 head</div><canvas id="heads-m2" aria-label="Attention map of the layer-2 head"></canvas></div>
+  </div>
+  <div class="arcs" id="heads-arcs"></div>
+  <div class="readout small" id="heads-read"></div>
+  <figcaption>Drag the timeline (or press <strong>▶ play</strong>) and watch both maps change at the same moment. Hover or tap a row of either map to see, on the letters below, where that letter looks: the layer-1 head in dark, the layer-2 head in red. Small rings mark the cells an induction head should light up: the letter right after an earlier copy of the current one.</figcaption>
+  <details class="panel" data-mat="heads">
+    <summary>▦ Numbers</summary>
+    <p class="small">The selected row of both maps at the current step: how one letter splits its attention over the letters up to itself. Rows sum to 1.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="heads">
+    <summary>∑ Math</summary>
+    <p>The two scores on the timeline, measured on 24 fixed test sequences at every saved step. The <strong>previous-letter score</strong> of the layer-1 head is its average attention from each position to the one before it:</p>
+    $$\text{prev} = \operatorname{mean}_{i \ge 1}\; a^{(1)}_{i,\,i-1}$$
+    <p>The <strong>induction score</strong> of the layer-2 head is, at each copyable position \(i\), the total attention on positions \(j\) whose previous letter equals the current one (the letters that came next last time):</p>
+    $$\text{ind} = \operatorname{mean}_{i\ \text{copyable}} \sum_{j \le i,\; t_{j-1} = t_i} a^{(2)}_{ij}$$
+    <p>On this one sequence, at the current step:</p>
+    <div class="texlive" id="heads-tex"></div>
+  </details>
+  <details class="panel py" data-py="heads">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (the weights at the current step), step, letters (the row in the demo)
+ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+W = {k: np.array(v) for k, v in W.items()}
+ids = np.array([ABC.index(c) for c in letters])
+T, d_k = len(ids), 16
+
+x = W["E"][ids] + W["P"][:T]                   # the stream
+causal = np.tril(np.ones((T, T), bool))        # look back, never ahead
+maps = []
+for l in (1, 2):                               # the layer-1 head, then the layer-2 head
+    q, k, v = x @ W[f"Wq{l}"], x @ W[f"Wk{l}"], x @ W[f"Wv{l}"]
+    s = np.where(causal, q @ k.T / np.sqrt(d_k), -np.inf)
+    a = np.exp(s - s.max(axis=1, keepdims=True))
+    a /= a.sum(axis=1, keepdims=True)
+    maps.append(a)
+    x = x + (a @ v) @ W[f"Wo{l}"]
+A1, A2 = maps
+
+prev = np.mean([A1[i, i - 1] for i in range(1, T)])
+ind = [sum(A2[i, j] for j in range(1, i + 1) if ids[j - 1] == ids[i])
+       for i in range(T) if any(ids[j] == ids[i] for j in range(i))]
+print(f"step {step}: previous-letter score {prev:.2f}, induction score {np.mean(ind):.2f} on this row")
+
+show("layer-1 head, last 6 rows", A1[-6:, -8:], rows=list(letters[-6:]), cols=list(letters[-8:]))
+export = {"A1": A1.tolist(), "A2": A2.tolist()}   # the demo redraws both maps from these
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Before step 1,200 both maps are a blur: each letter spreads its attention over everything before it. Then something appears in both maps at once, and by step 1,500 it's sharp. <strong>The layer-1 head</strong> has a line just below the diagonal: every letter looks at the letter right before it. <strong>The layer-2 head</strong> has stripes parallel to the diagonal, one chunk length to the left, landing on the rings: in the repeat, every letter looks at the letter that followed its own earlier copy.</p>
+
+<p>The timeline measures both. The layer-1 head's previous-letter score climbs from 0.11 to 0.52 between steps 1,200 and 1,500. Over the <strong>very same 300 steps</strong>, the layer-2 head's induction score climbs from 0.22 to 0.83, and the copy loss falls off its cliff. Neither head forms first. They form together, because each one is useless without the other: a note about your predecessor is worthless until someone searches for it, and a search finds nothing until the notes exist. Let's take them one at a time.</p>
+
+<h2 id="who-came-before-me-the-previous-token-head">Who came before me? the previous-token head</h2>
+
+<p>The layer-1 head's job doesn't depend on letters at all, only on positions: position 17 should look at position 16, whatever is written there. That's a job for the position table. Training shapes \(P\), \(W_Q\) and \(W_K\) so that the query from position \(i\) points the same way as the key from position \(i-1\). The value, meanwhile, carries the letter. So what the layer-1 head adds to position \(i\)'s stream is a note: <em>the letter before me was A</em>.</p>
+
+<p>Look at the bottom of the layer-1 head's map at the end of training, though: from position 25 on, the line is gone. Did training fail there? In a sense. A note that late is almost never needed: we counted 20,000 training sequences, and fewer than 1% of the copyable letters could only be found through a note at position 25 or later, because the chunk's first copy nearly always starts earlier. Training sharpens what gets used and ignores the rest. Near the start, the head also splits its attention with the letter itself (about a quarter of it in the first ten positions), which is why its average score ends at 0.58 even though between positions 14 and 24 it puts 89% to 98% on the previous letter. <strong>A network learns its data, not the idea.</strong></p>
+
+<h2 id="who-came-after-me-last-time-the-induction-head">Who came after me last time? the induction head</h2>
+
+<p>The layer-2 head sits at the current letter, say the second A. Its query asks: <em>whose note says "after A"?</em> Every earlier position answers with its key, and that key is built from the stream, which now includes the layer-1 head's notes. B's key says "after A", it matches, and it wins the softmax. The layer-2 head's value then copies B's letter, B, into the stream at the second A, and the unembedding reads that as "next: B".</p>
+
+<p>The name comes from this pattern, <strong>[A][B] … [A] → [B]</strong>: it happened before, so guess it happens again, like induction in reasoning. Notice what the layer-2 head never needs: it doesn't need to have seen A followed by B in training. A and B can be any letters. The rule is learned once and works on anything, which is exactly what a copier needs.</p>
+
+<h2 id="where-the-key-comes-from-k-composition">Where the key comes from: K-composition</h2>
+
+<p>That story makes a claim we can check: the layer-2 head's keys are built from what the layer-1 head wrote. Everything before the softmax is a sum, so we can split it. The stream at position \(j\) is the letter's row of \(E\), plus the position's row of \(P\), plus the layer-1 head's output there. So the layer-2 head's key at \(j\) is a sum of three parts, and so is the score it gets from the current query.</p>
+
+<figure class="demo wide" id="kcomp">
+  <div class="demo-label">Demo 4 · Where the layer-2 head's keys come from</div>
+  <div class="arcs" id="kcomp-seq"></div>
+  <div class="strips" id="kcomp-strips"></div>
+  <div class="btns">
+    <label class="chk"><input type="checkbox" id="kcomp-cut"> cut the layer-1 head out of the keys</label>
+    <button id="kcomp-reset" type="button">↺ original</button>
+  </div>
+  <div class="readout small" id="kcomp-read"></div>
+  <figcaption>Tap a letter in the top row to make it the layer-2 head's query (a letter in the repeat works best). The strips split the score each earlier letter gets into three parts: from its own letter, from its position, and from what the layer-1 head wrote there. <span class="red">Red</span> pushes the score up, <span class="teal">teal</span> down. Tick <strong>cut the layer-1 head out of the keys</strong> to rebuild the keys without the layer-1 head.</figcaption>
+  <details class="panel" data-mat="kcomp">
+    <summary>▦ Numbers</summary>
+    <p class="small">The strips as numbers, for the selected query. The three parts add up to the score; softmax of the scores gives the attention weights.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="kcomp">
+    <summary>∑ Math</summary>
+    <p>The layer-2 head reads the stream after layer 1, \(x^{(1)}_j = E[t_j] + P[j] + y^{(1)}_j W_O^{(1)}\), where \(y^{(1)}_j W_O^{(1)}\) is what the layer-1 head wrote at \(j\) (its output \(y^{(1)}_j\), mixed by its \(W_O\)). Its key is linear in the stream, so the score splits exactly:</p>
+    $$\frac{q_i \cdot k_j}{\sqrt{d_k}} = \underbrace{\frac{q_i \cdot E[t_j] W_K}{\sqrt{d_k}}}_{\text{letter}} + \underbrace{\frac{q_i \cdot P[j] W_K}{\sqrt{d_k}}}_{\text{position}} + \underbrace{\frac{q_i \cdot y^{(1)}_j W_O^{(1)} W_K}{\sqrt{d_k}}}_{\text{layer-1 head}}$$
+    <p>Cutting the layer-1 head out of the keys means using \(k_j = (E[t_j] + P[j]) W_K\), dropping the last part. For the selected query and the letter it attends to most:</p>
+    <div class="texlive" id="kcomp-tex"></div>
+  </details>
+  <details class="panel py" data-py="kcomp">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (final weights), letters (the row), i (the query position)
+ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+W = {k: np.array(v) for k, v in W.items()}
+ids = np.array([ABC.index(c) for c in letters])
+T, d_k = len(ids), 16
+
+# layer 1, keeping what the layer-1 head wrote separately
+x0 = W["E"][ids] + W["P"][:T]
+s = np.where(np.tril(np.ones((T, T), bool)), (x0 @ W["Wq1"]) @ (x0 @ W["Wk1"]).T / np.sqrt(d_k), -np.inf)
+a = np.exp(s - s.max(axis=1, keepdims=True)); a /= a.sum(axis=1, keepdims=True)
+y1 = a @ (x0 @ W["Wv1"])   # the layer-1 head's output
+wrote = y1 @ W["Wo1"]      # what it adds to the stream at every position
+x1 = x0 + wrote
+
+q = x1[i] @ W["Wq2"]       # the layer-2 head's query at position i
+Wk = W["Wk2"]
+parts = np.array([
+    (W["E"][ids[:i+1]] @ Wk) @ q / np.sqrt(d_k),  # from each letter itself
+    (W["P"][:i+1] @ Wk) @ q / np.sqrt(d_k),       # from its position
+    (wrote[:i+1] @ Wk) @ q / np.sqrt(d_k),        # from the layer-1 head's note
+])
+score = parts.sum(axis=0)
+a2 = np.exp(score - score.max()); a2 /= a2.sum()  # the layer-2 head's attention weights
+j = a2.argmax()
+print(f"query {letters[i]} at {i}: attends most to {letters[j]} at {j} (weight {a2[j]:.2f})")
+print("parts there (letter, position, layer-1 head):", np.round(parts[:, j], 2))
+
+show("score parts", parts, rows=["letter", "position", "layer 1"], cols=list(letters[:i+1]))
+export = {"parts": parts.tolist()}              # the demo redraws its strips from these
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p id="kcomp-after">In the default example the query is R at position 15, and the layer-2 head puts 86% of its attention on M, the letter right after the earlier R. Its score there splits into 0.3 from M itself, 0.8 from its position and <strong>3.1 from the layer-1 head's note</strong>. The letter strip is close to flat everywhere. The position strip prefers a broad band a few letters back and pushes down the most recent ones, which helps, but it can't point at one letter. The "layer 1 wrote" strip is the one that peaks at the right place. Tick the box to cut it out, and the weight on M falls from 86% to 21%. This is what the paper that found induction heads calls <strong>K-composition</strong>: a later head's <em>key</em> reads an earlier head's output. (Q- and V-composition are the same idea for queries and values; our circuit doesn't need them, as the next demo shows.)</p>
+
+<h2 id="break-it-knock-out-a-head">Break it: knock out a head</h2>
+
+<p>If the story is right, removing either head should break copying. Removing the layer-1 head from only the layer-2 head's <em>keys</em> should break it too, while removing it from the layer-2 head's queries or values shouldn't matter. These are predictions, so let's test them.</p>
+
+<figure class="demo wide" id="knock">
+  <div class="demo-label">Demo 5 · Knock out a head</div>
+  <div class="btns" id="knock-heads"><span class="lbl">heads</span><button class="chip on" data-h="layer1" type="button">layer-1 head</button><button class="chip on" data-h="layer2" type="button">layer-2 head</button></div>
+  <div class="btns" id="knock-paths"><span class="lbl">the layer-2 head reads the layer-1 head in its</span><button class="chip on" data-p="q" type="button">queries</button><button class="chip on" data-p="k" type="button">keys</button><button class="chip on" data-p="v" type="button">values</button></div>
+  <div class="scrollx"><canvas id="knock-cv" aria-label="For each letter of the row, the probability the model gives the real next letter."></canvas></div>
+  <div class="stats" id="knock-stats"></div>
+  <div class="btns"><button id="knock-seq" type="button">another sequence</button><button id="knock-reset" type="button">↺ both heads on</button></div>
+  <figcaption>Switch heads off with the chips. Each bar is the probability the model gives the real next letter; copyable letters have a <span class="red">red</span> bar, fresh ones grey, and the dashed line is a blind guess (1/26). The score is copy accuracy on 48 test sequences, recomputed for every switch.</figcaption>
+  <details class="panel" data-mat="knock">
+    <summary>▦ Numbers</summary>
+    <p class="small">Every combination on the same 48 test sequences: copy accuracy (top guess right, on copyable letters) and the loss on copyable letters. The highlighted row is the one switched on above.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="knock">
+    <summary>∑ Math</summary>
+    <p>Knocking out a head sets its output to zero, so it adds nothing to the stream. Without the layer-1 head: \(x^{(1)} = x^{(0)}\). Cutting a path changes only what one part of the layer-2 head reads; cutting the keys, for example:</p>
+    $$k_j = x^{(1)}_j W_K \;\longrightarrow\; k_j = x^{(0)}_j W_K = \big(E[t_j] + P[j]\big) W_K$$
+    <p>With the current switches:</p>
+    <div class="texlive" id="knock-tex"></div>
+  </details>
+  <details class="panel py" data-py="knock">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (final weights), letters (the row), on (which heads and paths are switched on)
+ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+W = {k: np.array(v) for k, v in W.items()}
+ids = np.array([ABC.index(c) for c in letters])
+T, d_k = len(ids) - 1, 16                          # read 32 letters, guess the next 32
+
+def attend(xq, xk, xv, l):
+    s = np.where(np.tril(np.ones((T, T), bool)), (xq @ W[f"Wq{l}"]) @ (xk @ W[f"Wk{l}"]).T / np.sqrt(d_k), -np.inf)
+    a = np.exp(s - s.max(axis=1, keepdims=True)); a /= a.sum(axis=1, keepdims=True)
+    return (a @ (xv @ W[f"Wv{l}"])) @ W[f"Wo{l}"]
+
+x0 = W["E"][ids[:T]] + W["P"][:T]
+x1 = x0 + (attend(x0, x0, x0, 1) if on["layer1"] else 0)
+src = {p: (x1 if on[p] else x0) for p in "qkv"}   # what each part of the layer-2 head reads
+x2 = x1 + (attend(src["q"], src["k"], src["v"], 2) if on["layer2"] else 0)
+z = x2 @ W["U"] + W["b"]
+p = np.exp(z - z.max(axis=1, keepdims=True)); p /= p.sum(axis=1, keepdims=True)
+
+p_right = p[np.arange(T), ids[1:]]                    # probability of the real next letter
+print("switches:", on)
+print("mean p(real next letter):", p_right.mean().round(3))
+show("p(next)", p_right[None, :], rows=["p"], cols=list(letters[1:]))
+export = {"p": p_right.tolist()}                    # the demo redraws its bars
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p id="knock-after">Every prediction holds. With both heads on, the model's top guess is right on 96% of copyable letters. Switch off the layer-2 head and it falls to 4%, a blind guess (1 in 26 is 3.8%). Switch off the layer-1 head and it falls to 21%: the layer-2 head alone still has the weak hint from the plateau, but it can't copy. Now leave both heads on and cut the layer-1 head out of the layer-2 head's keys only: 17%, as broken as removing the layer-1 head entirely. Cut it out of the queries or the values instead and nothing happens (96% both times). <strong>The whole circuit runs through one path: the layer-1 head's note, read by the layer-2 head's key.</strong></p>
+
+<h2 id="your-turn-the-playground">Your turn: the playground</h2>
+
+<p>The model trained on random letters only. It has never seen a word. So let's give it words, names, anything with a repeat.</p>
+
+<figure class="demo wide" id="yours">
+  <div class="demo-label">Demo 6 · Type your own sequence</div>
+  <div class="yourrow"><input id="yours-in" type="text" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="your letters"></div>
+  <div class="btns" id="yours-presets"><span class="lbl">try</span></div>
+  <div class="arcs big" id="yours-arcs"></div>
+  <div class="readout small" id="yours-read"></div>
+  <figcaption>Type capital letters (lower case is fine; spaces and anything else are dropped, and the model reads at most 32). Under each letter is the model's guess for the next one, in <span class="red">red</span> when it's at least 50% sure. Tap a letter to see where both heads look from there. Pick a preset to start over.</figcaption>
+  <details class="panel" data-mat="yours">
+    <summary>▦ Numbers</summary>
+    <p class="small">The model's top three guesses after every letter, with their probabilities.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="yours">
+    <summary>∑ Math</summary>
+    <p>The guess after letter \(i\) is the softmax of the 26 scores from the final stream:</p>
+    $$p_i = \operatorname{softmax}\big(x^{(2)}_i U + b\big), \qquad \text{guess}_i = \arg\max_c\, p_i[c]$$
+    <p>For the selected letter:</p>
+    <div class="texlive" id="yours-tex"></div>
+  </details>
+  <details class="panel py" data-py="yours">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: W (final weights), letters (what you typed, cleaned up)
+ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+W = {k: np.array(v) for k, v in W.items()}
+ids = np.array([ABC.index(c) for c in letters])
+T, d_k = len(ids), 16
+
+x = W["E"][ids] + W["P"][:T]                   # the stream
+causal = np.tril(np.ones((T, T), bool))        # look back, never ahead
+for l in (1, 2):
+    s = np.where(causal, (x @ W[f"Wq{l}"]) @ (x @ W[f"Wk{l}"]).T / np.sqrt(d_k), -np.inf)
+    a = np.exp(s - s.max(axis=1, keepdims=True)); a /= a.sum(axis=1, keepdims=True)
+    x = x + (a @ (x @ W[f"Wv{l}"])) @ W[f"Wo{l}"]
+z = x @ W["U"] + W["b"]
+p = np.exp(z - z.max(axis=1, keepdims=True)); p /= p.sum(axis=1, keepdims=True)
+
+guess = p.argmax(axis=1)
+for i in range(T):
+    top = np.argsort(-p[i])[:3]
+    print(letters[i], "->", "  ".join(f"{ABC[c]} {p[i, c]:.2f}" for c in top))
+
+export = {"guess": "".join(ABC[g] for g in guess), "conf": p.max(axis=1).tolist()}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p id="yours-after">Things to try. <strong>PHOBAC</strong> (phở bắc, the soup) means nothing to the model, but from the second P on it copies every letter. In <strong>ALICENGUYEN</strong> the letters E and N each appear twice in the name, followed by different letters, so in the repeat the induction head finds two notes that match and the guess gets less sure there. Can it copy a chunk it has only seen once, if the chunk is long? Does a typo in the repeat confuse it for one letter or for the rest of the row? Type and see.</p>
+
+<h2 id="from-here-to-the-big-ones-in-context-learning">From here to the big ones: in-context learning</h2>
+
+<p>Induction heads were first described by Elhage and colleagues at Anthropic in <a href="https://transformer-circuits.pub/2021/framework/index.html">A Mathematical Framework for Transformer Circuits</a> (2021), in two-layer attention-only models much like ours. A few months later Olsson and colleagues, in <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">In-context Learning and Induction Heads</a> (2022), went looking in many models, small and large. They found induction heads in every model with two or more layers, always forming in a short window early in training, with a visible bump in the loss curve. In that same window, the models got much better at <strong>in-context learning</strong>: using what's earlier in the text to predict what comes next. They measured it simply: how much lower is the loss on the 500th token of a text than on the 50th?</p>
+
+<p>We can take the same measurement on our model, by position instead of by the 500th token:</p>
+
+<figure class="demo" id="icl">
+  <div class="demo-label">Demo 7 · Reading further helps</div>
+  <canvas id="icl-cv" aria-label="Loss at each position of the row, before and after the phase change."></canvas>
+  <div class="btns" id="icl-steps"><span class="lbl">compare step</span></div>
+  <div class="legend"><span><span class="dot" style="background:#22272a;opacity:.5"></span>at the chosen step</span><span><span class="dot" style="background:#cc2a41"></span>end of training</span></div>
+  <div class="stats" id="icl-stats"></div>
+  <figcaption>Pick a training step to compare with the end. Each line is the average loss at one position of the row, over 48 test sequences. The dashed line is a blind guess.</figcaption>
+  <details class="panel" data-mat="icl">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="icl">
+    <summary>∑ Math</summary>
+    <p>Our in-context score, in the spirit of Olsson et al.'s (they compare token 500 with token 50): the mean loss over the last 8 positions minus the mean loss over the first 8. Negative means later letters are easier to guess:</p>
+    $$\text{ICL} = \operatorname{mean}_{24 \le i \le 31} L_i \;-\; \operatorname{mean}_{0 \le i \le 7} L_i$$
+    <div class="texlive" id="icl-tex"></div>
+  </details>
+  <details class="panel py" data-py="icl">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected: steps (the two steps compared), weights (one dict per step), seqs (the 48 test sequences, 33 numbers each)
+def loss_by_position(W, seqs):
+    out = []
+    for s in seqs:
+        ids, targets = s[:-1], s[1:]
+        T, d_k = len(ids), 16
+        x = W["E"][ids] + W["P"][:T]                   # the stream
+        causal = np.tril(np.ones((T, T), bool))        # look back, never ahead
+        for l in (1, 2):
+            sc = np.where(causal, (x @ W[f"Wq{l}"]) @ (x @ W[f"Wk{l}"]).T / np.sqrt(d_k), -np.inf)
+            a = np.exp(sc - sc.max(axis=1, keepdims=True)); a /= a.sum(axis=1, keepdims=True)
+            x = x + (a @ (x @ W[f"Wv{l}"])) @ W[f"Wo{l}"]
+        z = x @ W["U"] + W["b"]
+        z = z - z.max(axis=1, keepdims=True)
+        logp = z - np.log(np.exp(z).sum(axis=1, keepdims=True))
+        out.append(-logp[np.arange(T), targets])
+    return np.mean(out, axis=0)                    # average over sequences, one number per position
+
+seqs = np.array(seqs)
+curves = []
+for step, Wd in zip(steps, weights):
+    L = loss_by_position({k: np.array(v) for k, v in Wd.items()}, seqs)
+    curves.append(L.tolist())
+    print(f"step {step:5d}: first 8 positions {L[:8].mean():.2f}, last 8 {L[-8:].mean():.2f}, ICL score {L[-8:].mean() - L[:8].mean():+.2f}")
+
+export = {"curves": curves}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p id="icl-after">At step 0 the loss is the same everywhere in the row (ICL score +0.04): reading more doesn't help at all. On the plateau, at step 1,000, the weak hint already makes later letters a little easier (−0.98). After the cliff the line dives: by step 1,500 the score is −2.54, and the last letters of the row cost a fraction of the first ones, because later letters are more likely to sit in a repeat the model can copy. Our copying is the simplest kind of in-context learning there is. Olsson and colleagues also found induction heads in large models doing fuzzier versions of the same move: matching a word to a similar one rather than an identical one, or continuing a pattern rather than a literal string. They argue that these heads could be behind much of in-context learning in large models; the evidence is strongest for small ones like ours.</p>
+
+<p>Either way, the next time a chatbot follows the format of your three examples, or keeps a made-up name straight for a whole page, there's a good chance a pair of heads like these is doing the looking up: one leaving notes about what came before, one searching those notes. Ours took 6,810 knobs and 20 seconds.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table class="cheat">
+  <tr><th>idea</th><th>formula</th><th>meaning</th></tr>
+  <tr><td>embedding</td><td><div class="cf">\(x^{(0)}_i = E[t_i] + P[i]\)</div></td><td>each letter becomes its row of 32 numbers plus the row for its position</td></tr>
+  <tr><td>attention head</td><td><div class="cf">\(a_{ij} = \operatorname{softmax}_{j \le i}\!\left(\dfrac{q_i \cdot k_j}{\sqrt{d_k}}\right)\)<br>\(y_i = \textstyle\sum_{j \le i} a_{ij} v_j\), added as \(y_i W_O\)</div></td><td>each position scores every earlier one, blends their values, writes the result back</td></tr>
+  <tr><td>residual stream</td><td><div class="cf">\(x^{(1)}_i = x^{(0)}_i + y^{(1)}_i W_O^{(1)}\)<br>\(x^{(2)}_i = x^{(1)}_i + y^{(2)}_i W_O^{(2)}\)</div></td><td>a shared scratchpad: heads read it and add to it, so the layer-2 head can read what the layer-1 head wrote</td></tr>
+  <tr><td>loss</td><td><div class="cf">\(L = \frac{1}{n}\sum_{i=1}^{n} -\log p_{i-1}[t_i]\)</div></td><td>the surprise at the real next letter (natural log); a blind guess pays \(\log 26 \approx 3.26\)</td></tr>
+  <tr><td>previous-token head</td><td><div class="cf">\(a^{(1)}_{i,\,i-1} \approx 1\)</div></td><td>the layer-1 head looks one letter back and leaves a note: "the letter before me was A"</td></tr>
+  <tr><td>induction head</td><td><div class="cf">\(a^{(2)}_{ij}\) large where \(t_{j-1} = t_i\)</div></td><td>the layer-2 head finds the note matching the current letter and copies the letter there: [A][B] … [A] → [B]</td></tr>
+  <tr><td>K-composition</td><td><div class="cf">\(k_j = \big(E[t_j] + P[j] + y^{(1)}_j W_O^{(1)}\big) W_K\)</div></td><td>the layer-2 head's key includes what the layer-1 head wrote, \(y^{(1)}_j W_O^{(1)}\); that term is what makes the match</td></tr>
+  <tr><td>phase change</td><td><div class="cf">copy loss 2.43 → 0.82, steps 1,250–1,500</div></td><td>both heads form in the same short window, and the loss drops off a cliff</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A model that only ever guesses the next letter can still learn to copy, and it does it with two attention heads that only work as a pair. The first looks one step back and leaves a note on every letter: what came before me. The second, at the current letter, searches those notes for its own letter and copies whatever carries the matching note. Because each half is useless alone, they don't grow slowly side by side: they appear together, in a few hundred steps, and the loss falls off a cliff. That's an induction head, and the same pair shows up in models with billions of knobs, where it helps them learn from the very text you give them.</p>
+
+<p><strong>If attention itself still feels like magic, go back to <a href="../attention/">Attention, one token at a time</a></strong> and build a head by hand. Or revisit <a href="../tiny.gpt/">Train a tiny GPT</a>, where we trained a model with MLPs and layer norm on real names.</p>
+
+<p>If you want to go further, read the two papers this page follows: <a href="https://transformer-circuits.pub/2021/framework/index.html">A Mathematical Framework for Transformer Circuits</a>, which works out these circuits on paper (and names Q-, K- and V-composition), and <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">In-context Learning and Induction Heads</a>, which hunts for them in big models. Then try changing our setup: a third layer, two heads per layer, chunks that never repeat exactly. Happy copying! 🧩✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. The model trains on your CPU in a Web Worker, with the same <code>model.js</code> that recorded the run shown by default (in Node, on an M1 Max: 2,000 steps in 16 seconds). The recorded weights are stored at half precision. Math by KaTeX, Python by Pyodide. Nothing is sent to a server.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/attention.workshop/"><small>← previous</small>Build attention, step by step</a><a class="next" href="/to.read/w/long.context/"><small>next →</small>Why long context costs so much</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#find-and-copy">Find the last A, copy what came next</a></li><li><a href="#a-game-you-can-only-win-by-copying-the-task">A game you can only win by copying: the task</a></li><li><a href="#two-layers-of-attention-and-nothing-else-the-model">Two layers of attention and nothing else: the model</a></li><li><a href="#flat-flat-flat-cliff-training">Flat, flat, flat, cliff: training</a></li><li><a href="#opening-it-up-two-heads-one-moment">Opening it up: two heads, one moment</a></li><li><a href="#who-came-before-me-the-previous-token-head">Who came before me? the previous-token head</a></li><li><a href="#who-came-after-me-last-time-the-induction-head">Who came after me last time? the induction head</a></li><li><a href="#where-the-key-comes-from-k-composition">Where the key comes from: K-composition</a></li><li><a href="#break-it-knock-out-a-head">Break it: knock out a head</a></li><li><a href="#your-turn-the-playground">Your turn: the playground</a></li><li><a href="#from-here-to-the-big-ones-in-context-learning">From here to the big ones: in-context learning</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Two heads learn to copy</a></div>
+      <nav class="toc-nav"><ul><li><a href="#find-and-copy">Find the last A, copy what came next</a></li><li><a href="#a-game-you-can-only-win-by-copying-the-task">A game you can only win by copying: the task</a></li><li><a href="#two-layers-of-attention-and-nothing-else-the-model">Two layers of attention and nothing else: the model</a></li><li><a href="#flat-flat-flat-cliff-training">Flat, flat, flat, cliff: training</a></li><li><a href="#opening-it-up-two-heads-one-moment">Opening it up: two heads, one moment</a></li><li><a href="#who-came-before-me-the-previous-token-head">Who came before me? the previous-token head</a></li><li><a href="#who-came-after-me-last-time-the-induction-head">Who came after me last time? the induction head</a></li><li><a href="#where-the-key-comes-from-k-composition">Where the key comes from: K-composition</a></li><li><a href="#break-it-knock-out-a-head">Break it: knock out a head</a></li><li><a href="#your-turn-the-playground">Your turn: the playground</a></li><li><a href="#from-here-to-the-big-ones-in-context-learning">From here to the big ones: in-context learning</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Finduction.heads%2F&amp;text=Two&#43;heads&#43;learn&#43;to&#43;copy" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Finduction.heads%2F&amp;t=Two&#43;heads&#43;learn&#43;to&#43;copy" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Finduction.heads%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Two&#43;heads&#43;learn&#43;to&#43;copy&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Finduction.heads%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/induction.heads/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

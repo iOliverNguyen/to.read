@@ -1,0 +1,84 @@
+/* Lean: proofs a computer can check: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia .mono { font-family: var(--mono); font-size: 0.85em; }
+.ia .muted { color: var(--muted); }
+.ia .bigpic svg text { font-family: var(--mono); }
+
+/* static Lean snippets in the prose */
+.ia pre.lv-static { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 0.9rem; overflow-x: auto; }
+
+/* Demo 1: the proof game */
+.ia .lv-levels { flex-wrap: wrap; }
+.ia .lv-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0.7rem; margin: 0.6rem 0; }
+.ia .lv-pane { background: #fff; border: 1px solid var(--line); border-radius: 8px; min-width: 0; display: flex; flex-direction: column; }
+.ia .lv-head { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 4px 10px; border-bottom: 1px solid var(--line); }
+.ia pre.lv-script { margin: 0; padding: 0.6rem 0.8rem; font-family: var(--mono); font-size: 14px; line-height: 1.55; background: none; border: 0; overflow-x: auto; white-space: pre; min-height: 9.5em; }
+.ia .lv-hole { color: var(--muted); }
+.ia .lv-hole.main { background: rgba(204,42,65,0.12); color: var(--red); border-radius: 3px; padding: 0 3px; }
+.ia .lv-sorry { color: var(--red); text-decoration: underline wavy rgba(204,42,65,0.6); }
+.ia .lv-goals { padding: 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 0.45rem; font-family: var(--mono); font-size: 14px; }
+.ia .lv-goal { border: 1px dashed var(--line); border-radius: 6px; padding: 5px 8px; color: var(--muted); overflow-x: auto; }
+.ia .lv-goal.main { border: 1.5px solid var(--fg); color: var(--fg); }
+.ia .lv-hyp { white-space: nowrap; }
+.ia .lv-hyp b { font-weight: 600; }
+.ia .lv-target { white-space: nowrap; font-weight: 600; }
+.ia .lv-done { color: var(--red); padding: 0.6rem 0.2rem; }
+.ia .lv-tactics .btns { flex-wrap: wrap; margin: 0.3rem 0; }
+.ia .lv-rules #t-rules { display: contents; }
+.ia #t-ind { display: contents; }
+.ia .lv-msg { min-height: 2.6em; font-size: 15px; }
+.ia .lv-msg.err { color: var(--teal); }
+.ia .lv-msg.ok b:first-child { color: var(--red); }
+.ia .lv-msg.warn { color: var(--red); }
+.ia .lv-msg code { font-size: 13px; }
+.ia button.lv-next { margin-left: 0.4rem; padding: 1px 8px; font-size: 13px; }
+.ia pre.lv-term { font-family: var(--mono); font-size: 13px; line-height: 1.5; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; overflow-x: auto; white-space: pre; }
+.ia mark, .ia pre.lv-term mark { background: rgba(230,190,60,0.45); border-radius: 3px; padding: 0 2px; }
+
+/* Demo 2: fooling the kernel */
+.ia #fool-pick { flex-wrap: wrap; }
+.ia .lv-fool { margin-top: 0.6rem; align-items: start; }
+.ia pre.lv-code { margin: 0.2rem 0 0; font-family: var(--mono); font-size: 13px; line-height: 1.5; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; overflow-x: auto; white-space: pre; min-height: 7.5em; }
+.ia .lv-verdicts { display: flex; flex-direction: column; gap: 0.45rem; font-size: 14px; margin-top: 0.2rem; }
+.ia .lv-row .small { display: inline-block; min-width: 7.5em; font-family: var(--mono); color: var(--muted); }
+.ia .lv-v { border-radius: 6px; padding: 6px 9px; border: 1.5px solid; }
+.ia .lv-v.ok { border-color: rgba(204,42,65,0.6); background: rgba(204,42,65,0.07); }
+.ia .lv-v.ok b { color: var(--red); }
+.ia .lv-v.no { border-color: rgba(86,124,119,0.6); background: rgba(86,124,119,0.08); }
+.ia .lv-v.no b { color: var(--teal); }
+.ia .lv-v.warn { border-color: rgba(204,42,65,0.6); border-style: dashed; background: #fff; }
+.ia ol.lv-trace { font-size: 13px; margin: 0.3rem 0; padding-left: 1.6rem; }
+.ia ol.lv-trace li.bad { color: var(--teal); }
+
+/* Demo 3: search */
+.ia .lv-searchview { background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 0.6rem 0 0.3rem; min-height: 120px; overflow: hidden; }
+.ia #s-tree { display: block; width: 100%; height: 160px; }
+.ia #s-tree .e { stroke: #bdb6ae; stroke-width: 1.2; fill: none; }
+.ia #s-tree .e-fail { stroke: rgba(86,124,119,0.35); stroke-width: 1; fill: none; }
+.ia #s-tree .e-found { stroke: var(--red); stroke-width: 2.5; fill: none; }
+.ia #s-tree .e-sel { stroke: var(--fg); stroke-width: 2; fill: none; }
+.ia #s-tree .n-exp { fill: var(--fg); }
+.ia #s-tree .n-path { fill: var(--red); }
+.ia #s-tree .n-open { fill: #fff; stroke: var(--muted); stroke-width: 1.5; }
+.ia #s-tree .n-dup { fill: #ece8e4; stroke: #bdb6ae; stroke-width: 1; }
+.ia #s-tree .n-done { fill: var(--red); stroke: #fff; stroke-width: 2; }
+.ia #s-tree .n-fail { stroke: var(--teal); stroke-width: 1.6; fill: none; }
+.ia #s-tree .sel { stroke: var(--fg); stroke-width: 2; }
+.ia #s-tree .hit { fill: transparent; cursor: pointer; }
+.ia #s-tree[hidden], .ia .lv-whole[hidden] { display: none; }
+.ia .lv-tac.out { color: var(--muted); border-style: dashed; }
+.ia .lv-card { min-height: 3.2em; margin-top: 0.4rem; }
+.ia .lv-path { font-size: 12px; overflow-x: auto; white-space: nowrap; }
+.ia .lv-whole { padding: 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 12px; }
+.ia .lv-try { display: grid; grid-template-columns: 2.6em 1.2em minmax(0, 1fr); align-items: center; gap: 0.3rem; }
+.ia .lv-try .n { color: var(--muted); }
+.ia .lv-try.ok { background: rgba(204,42,65,0.07); border-radius: 5px; }
+.ia .lv-tacs { display: flex; gap: 3px; flex-wrap: wrap; }
+.ia .lv-tac { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--card); white-space: nowrap; }
+.ia .lv-tac.no { border-color: rgba(86,124,119,0.6); color: var(--teal); background: rgba(86,124,119,0.08); text-decoration: line-through; }
+.ia .lv-tac.no ~ .lv-tac { opacity: 0.35; }
+
+@media (max-width: 680px) {
+  .ia .lv-split { grid-template-columns: minmax(0, 1fr); }
+  .ia pre.lv-script { min-height: 0; font-size: 13px; }
+  .ia .lv-goals { font-size: 13px; }
+}
