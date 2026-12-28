@@ -1,0 +1,90 @@
+/* How MCP works: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia .mono { font-family: var(--mono); font-size: 0.85em; }
+.ia .bigpic svg text { font-family: var(--mono); }
+
+/* JSON panes */
+.ia pre.wire-json { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.5; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; overflow: auto; max-height: 22rem; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.ia .j-k { color: var(--teal); }
+.ia .j-s { color: #2e7d4f; }
+.ia .j-n { color: var(--red); }
+.ia .j-b { color: var(--red); font-weight: 600; }
+
+/* Demo 1 */
+.ia #nxm-svg { width: 100%; height: auto; display: block; margin: 0.3rem 0 0.4rem; }
+.ia #nxm .sl { grid-template-columns: 5.5rem minmax(0, 1fr) 2rem; }
+
+/* Demo 2: the wire */
+.ia .wire-view { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; overflow: hidden; }
+.ia #wire-svg { display: block; max-width: 100%; }
+.ia .wire-card { margin-top: 0.4rem; }
+.ia .wire-head { font-family: var(--mono); font-size: 14px; min-height: 1.6em; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.ia .wire-tag { font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--muted); font-weight: 400; }
+.ia .wire-tag.mcp { border-color: var(--red); color: var(--red); }
+.ia p.wire-note { font-size: 15px; line-height: 1.5; margin: 0.3rem 0 0.5rem; min-height: 3em; }
+.ia .wire-ask { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-family: var(--mono); font-size: 14px; border: 1.5px dashed var(--red); border-radius: 8px; padding: 0.5rem 0.7rem; margin-bottom: 0.5rem; background: #fff; }
+.ia .wire-ask[hidden] { display: none; }
+
+/* Demo 3: JSON-RPC by hand */
+.ia .rpc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.7rem; }
+.ia .rpc-pane { min-width: 0; display: flex; flex-direction: column; }
+.ia .rpc-headrow { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.ia textarea.rpc-in { width: 100%; box-sizing: border-box; min-height: 15rem; font-family: var(--mono); font-size: 13px; line-height: 1.5; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; background: #fff; color: var(--fg); resize: vertical; }
+.ia pre.rpc-out { min-height: 15rem; flex: 1; }
+.ia .rpc-log { font-family: var(--mono); font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.ia .rpc-m { color: var(--fg); }
+.ia .rpc-ok { color: var(--teal); }
+.ia .rpc-e { color: var(--red); }
+
+/* Demo 4: context */
+.ia .ctx-bars { margin: 0.6rem 0 0.2rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.ia .ctx-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 6.5rem; gap: 0.6rem; align-items: center; }
+.ia .ctx-name { font-family: var(--mono); font-size: 14px; display: flex; flex-direction: column; line-height: 1.3; }
+.ia .ctx-name .small { font-size: 12px; }
+.ia .ctx-track { height: 18px; background: #fff; border: 1px solid var(--line); border-radius: 4px; display: flex; overflow: hidden; }
+.ia .ctx-seg { height: 100%; transition: width 0.2s; }
+.ia .ctx-seg.defs { background: var(--fg); }
+.ia .ctx-seg.data { background: var(--red); }
+.ia .ctx-seg.chat { background: var(--line); }
+.ia #ctx .legend { row-gap: 0.3rem; }
+.ia .ctx-num { font-family: var(--mono); font-size: 14px; text-align: right; }
+
+/* pros and cons */
+.ia .pc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1rem 0; }
+.ia .pc-col { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem; }
+.ia .pc-col ul { padding-left: 1.1rem; margin: 0.3rem 0; }
+.ia .pc-col li { font-size: 16px; margin: 0.35rem 0; }
+.ia .pc-h { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.ia .pc-pro { color: var(--red); }
+.ia .pc-con { color: var(--teal); }
+
+/* Demo 5: trifecta */
+.ia .sec-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.5rem; margin: 0.5rem 0; align-items: stretch; }
+.ia .sec-light { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0.4rem 0.6rem; display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: 0.5rem; row-gap: 2px; align-items: center; font-size: 14px; }
+.ia .sec-light .small { grid-column: 2; }
+.ia .sec-light b { font-family: var(--mono); font-size: 13px; }
+.ia .sec-light .small { font-size: 12px; }
+.ia .sec-bulb { width: 12px; height: 12px; border-radius: 50%; background: #e6e1dc; border: 1px solid var(--line); }
+.ia .sec-light.on { border-color: var(--red); }
+.ia .sec-light.on .sec-bulb { background: var(--red); border-color: var(--red); box-shadow: 0 0 6px rgba(204,42,65,0.6); }
+.ia .sec-verdict { font-family: var(--mono); font-size: 13px; display: flex; align-items: center; padding: 0 0.6rem; border-radius: 8px; }
+.ia .sec-verdict.bad { background: var(--red); color: #fff; }
+.ia .sec-verdict.ok { border: 1.5px solid var(--teal); color: var(--teal); }
+.ia ol.sec-trace { font-size: 15px; line-height: 1.5; padding-left: 1.6rem; margin: 0.4rem 0; }
+.ia ol.sec-trace li { margin: 0.35rem 0; }
+.ia ol.sec-trace li.bad { color: var(--red); }
+.ia ol.sec-trace li.ok { color: var(--teal); }
+.ia ol.sec-trace li.warn { color: var(--fg); }
+.ia pre.sec-inj { font-family: var(--mono); font-size: 13px; background: #fff; border: 1px dashed var(--line); border-radius: 6px; padding: 0.4rem 0.6rem; margin: 0.3rem 0; white-space: pre-wrap; color: var(--fg); font-variant-ligatures: none; }
+
+/* FAQ */
+.ia details.faq > p { margin: 0 0.9rem 0.8rem; }
+.ia table.cmp td:first-child { color: var(--muted); }
+
+@media (max-width: 680px) {
+  .ia .rpc-split, .ia .pc { grid-template-columns: minmax(0, 1fr); }
+  .ia textarea.rpc-in, .ia pre.rpc-out { min-height: 9rem; }
+  .ia .ctx-row { grid-template-columns: minmax(0, 1fr) 5.2rem; }
+  .ia .ctx-name { grid-column: 1 / -1; flex-direction: row; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+  .ia .sec-tri { grid-template-columns: minmax(0, 1fr); }
+  .ia .sec-verdict { padding: 0.4rem 0.6rem; }
+}

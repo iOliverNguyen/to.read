@@ -1,0 +1,34 @@
+/* JEPA: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia .bigpic svg text { font-family: var(--mono); }
+.ia canvas:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.ia .jp-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem 1.2rem; align-items: stretch; }
+.ia .jp-two > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.ia .jp-cap { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 0.3rem; min-height: 1.5em; }
+.ia .jp-cap b { color: var(--fg); }
+.ia .jp-two canvas { width: 100%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.ia canvas.jp-room { cursor: grab; }
+.ia canvas.jp-room.drag { cursor: grabbing; }
+.ia canvas.jp-hist { margin-top: 0.7rem; background: #fff; box-shadow: inset 0 0 0 1px var(--line); touch-action: auto; }
+.ia .demo .jp-read { min-height: 4.6em; overflow-x: visible; }
+.ia .jp-bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 0.5rem; }
+.ia .jp-bar > div { height: 100%; width: 0; background: var(--red); }
+
+/* demo 1 */
+.ia .jp-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+.ia .jp-three canvas { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.ia .jp-three .guess canvas { box-shadow: 0 0 0 2px var(--red); }
+.ia #blur .sl { grid-template-columns: 9.5rem minmax(0, 1fr) 3.4rem; }
+.ia #blur-curve { margin-top: 0.8rem; background: #fff; box-shadow: inset 0 0 0 1px var(--line); touch-action: auto; }
+
+/* masks */
+.ia .jp-mask { max-width: 420px; margin: 0 auto; }
+@media (max-width: 680px) {
+  .ia .jp-two { gap: 0.4rem 0.6rem; }
+  .ia .jp-cap { font-size: 12px; min-height: 0; }
+  .ia .jp-three { gap: 0.4rem; }
+  .ia #blur .sl { grid-template-columns: 7.5rem minmax(0, 1fr) 3rem; font-size: 13px; }
+}
+@media (max-width: 560px) { .ia .jp-two.jp-stack { grid-template-columns: minmax(0, 1fr); } }
+.ia .jp-stack .jp-cap { text-align: center; }
+.ia .jp-stack svg { width: 100%; max-width: 340px; margin: 0 auto; }

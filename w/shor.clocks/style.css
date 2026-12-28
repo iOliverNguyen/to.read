@@ -1,0 +1,16 @@
+.ia #hands-cv, .ia #shor-cv, .ia #qft-cv { box-shadow: inset 0 0 0 1px var(--line); }
+.ia #hands-cv { cursor: pointer; }
+.ia #helix-cv { box-shadow: inset 0 0 0 1px var(--line); cursor: grab; }
+.ia #helix-cv:active { cursor: grabbing; }
+.ia #helix-cv:focus-visible, .ia #hands-cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+/* these take no drag input, so let phones scroll over them */
+.ia #rh-cv, .ia #qft-cv, .ia #shor-cv { touch-action: auto; }
+.ia .td-in { font-family: var(--mono); font-size: 14px; padding: 0.3rem 0.5rem; border: 1.5px solid var(--fg); border-radius: 6px; width: 13rem; max-width: 100%; background: #fff; }
+.ia .steps { margin: 0.2rem 0 0; padding-left: 1.3rem; }
+.ia .steps li { margin: 0.1rem 0; }
+.ia .ok { color: var(--teal); font-weight: 600; }
+.ia .bad { color: var(--red); font-weight: 600; }
+.ia .shor-log { max-height: 12rem; overflow: auto; margin-top: 0.5rem; }
+.ia .shor-log table { font-family: var(--mono); font-size: 13px; border-collapse: collapse; width: 100%; }
+.ia .shor-log td, .ia .shor-log th { padding: 0.15rem 0.5rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ia .shor-log th { color: var(--muted); font-weight: 400; }

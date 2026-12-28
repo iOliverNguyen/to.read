@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Cloudflare D1 works: SQLite with a flight recorder | Oliver Nguyen</title>
+  <meta name="description" content="D1 is SQLite, plus a log of every change, kept somewhere safe. Run real SQLite in the page and watch which pages each statement rewrites, delete a table and rebuild it from the log, kill the machines …">
+<link rel="canonical" href="https://olivernguyen.io/to.read/w/d1.sqlite/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="How Cloudflare D1 works: SQLite with a flight recorder">
+  <meta property="og:description" content="D1 is SQLite, plus a log of every change, kept somewhere safe. Run real SQLite in the page and watch which pages each statement rewrites, delete a table and rebuild it from the log, kill the machines …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/d1.sqlite/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/d1.sqlite.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How Cloudflare D1 works: SQLite with a flight recorder">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/d1.sqlite.png">
+  <meta name="twitter:title" content="How Cloudflare D1 works: SQLite with a flight recorder">
+  <meta name="twitter:description" content="D1 is SQLite, plus a log of every change, kept somewhere safe. Run real SQLite in the page and watch which pages each statement rewrites, delete a table and rebuild it from the log, kill the machines …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <link rel="manifest" href="/to.read/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#f2f0ee">
+  <style>
+    @media (display-mode: window-controls-overlay) {
+      body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 1000; height: env(titlebar-area-height, 0px); background: var(--bg); app-region: drag; -webkit-app-region: drag; }
+      body { padding-top: env(titlebar-area-height, 0px); }
+      #header-post { padding-top: calc(3.5rem + env(titlebar-area-height, 0px)); }
+      #header-post #menu-icon { top: calc(0.3rem + env(titlebar-area-height, 0px)); }
+    }
+  </style>
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-26T00:00:00Z","datePublished":"2026-12-26T00:00:00Z","description":"D1 is SQLite, plus a log of every change, kept somewhere safe. Run real SQLite in the page and watch which pages each statement rewrites, delete a table and rebuild it from the log, kill the machines …","headline":"How Cloudflare D1 works: SQLite with a flight recorder","image":"https://olivernguyen.io/to.read/og/d1.sqlite.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/d1.sqlite/","url":"https://olivernguyen.io/to.read/w/d1.sqlite/"}</script>
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <h1 class="posttitle" itemprop="name headline">
+        How Cloudflare D1 works: SQLite with a flight recorder 🛩️
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          <time datetime="2026-12-26" itemprop="datePublished">2026-12-26</time>          &nbsp;·&nbsp; ~25 min          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>        </div>
+        <div class="article-tag">
+<a class="tag-link" href="/to.read/tags/databases/" rel="tag">databases</a>        </div>
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that Cloudflare D1 is "SQLite at the edge", nodded, and then wondered what that could possibly mean? SQLite is one file on one disk. So where is the file? What happens when that disk dies? And how can a database with no backup button go back to 11:19 this morning?</p>
+<p class="hook">Let's open it up. The answer to all three is the same surprisingly small idea: <strong>keep the log</strong>. We'll run real SQLite in this page, watch which bytes each statement changes, wipe a table and bring it back, switch off the machines that confirm your writes, and race a read against a slow copy. Then we'll put D1 next to plain SQLite and see exactly what you gain, what you lose, and what the bill counts.</p>
+
+<p class="small">The SQLite on this page is the real C code, compiled to WebAssembly (it loads in the background, about 0.7 MB). The log, the snapshots and Time Travel around it are a small imitation written for this page. Demos about networks are simulations, and say which numbers are made up. One demo has a <strong>🐍 Python</strong> drawer. You don't need it to follow along.</p>
+
+<hr>
+
+<h2 id="file-becomes-address">A file becomes an address</h2>
+
+<p>Our running example: Alice Nguyen sells bánh mì in Đà Nẵng and keeps her orders in a database. With plain SQLite, her app opens <span class="mono">shop.db</span> and calls SQLite as a library. No server, no network, no password. It's hard to beat, as long as the app and the file live on the same machine.</p>
+
+<p>Cloudflare Workers break that assumption. Her code runs in hundreds of cities, on machines that keep nothing. There's no disk to put <span class="mono">shop.db</span> on. D1's move is to give the file a home and an address: <strong>one database is one small server, called a Durable Object, that runs in one place in the world, with the SQLite file on its local disk</strong>. Everyone else sends it queries.</p>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 500 330" role="img" aria-label="Your Worker sends SQL to the D1 Worker, which forwards it to the Durable Object holding the SQLite file. Every change the file makes goes into a log. The log feeds three things: five followers that make a write safe, object storage that keeps snapshots and log for Time Travel, and read replicas around the world.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <rect x="8" y="24" width="106" height="56" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="61" y="48" text-anchor="middle">your Worker</text>
+    <text x="61" y="66" text-anchor="middle" font-size="11" fill="#6b6b6b">any city</text>
+    <rect x="156" y="24" width="106" height="56" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="209" y="48" text-anchor="middle">D1 Worker</text>
+    <text x="209" y="66" text-anchor="middle" font-size="11" fill="#6b6b6b">looks up where</text>
+    <rect x="304" y="12" width="188" height="80" rx="8" fill="#fff" stroke="#cc2a41" stroke-width="1.5"/>
+    <text x="398" y="34" text-anchor="middle">Durable Object</text>
+    <text x="398" y="51" text-anchor="middle" font-size="11" fill="#6b6b6b">one place, one thread</text>
+    <rect x="334" y="60" width="128" height="24" rx="4" fill="#f2f0ee" stroke="#d8d2cc"/>
+    <text x="398" y="76" text-anchor="middle" font-size="12">SQLite + file</text>
+    <path d="M114,52 L148.5,52" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <path d="M262,52 L296.5,52" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <path d="M398,92 L398,120.5" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="8" y="128" width="484" height="50" rx="8" fill="#22272a"/>
+    <text x="250" y="149" text-anchor="middle" fill="#fff" font-weight="600">the log</text>
+    <text x="250" y="167" text-anchor="middle" fill="#d8d2cc" font-size="12">every change, in order, each with a bookmark</text>
+    <path d="M83,178 L83,220.5" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <path d="M250,178 L250,220.5" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <path d="M417,178 L417,220.5" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="8" y="228" width="150" height="86" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="83" y="252" text-anchor="middle">5 followers</text>
+    <text x="83" y="274" text-anchor="middle" font-size="12" fill="#6b6b6b">3 say "got it":</text>
+    <text x="83" y="292" text-anchor="middle" font-size="12" fill="#cc2a41">the write is safe</text>
+    <rect x="175" y="228" width="150" height="86" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="250" y="252" text-anchor="middle">object storage</text>
+    <text x="250" y="274" text-anchor="middle" font-size="12" fill="#6b6b6b">snapshots + log:</text>
+    <text x="250" y="292" text-anchor="middle" font-size="12" fill="#cc2a41">Time Travel</text>
+    <rect x="342" y="228" width="150" height="86" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="417" y="252" text-anchor="middle">read replicas</text>
+    <text x="417" y="274" text-anchor="middle" font-size="12" fill="#6b6b6b">copies elsewhere:</text>
+    <text x="417" y="292" text-anchor="middle" font-size="12" fill="#cc2a41">fast reads</text>
+  </g>
+</svg>
+<figcaption>The top row is the path of a query. The bottom row is everything D1 adds to SQLite, and all of it is fed by one log.</figcaption>
+</figure>
+
+<p>That top row has a price. In plain SQLite a query is a function call and takes microseconds. In D1 a query is a trip. If Alice's Worker runs next door to the database, the trip is short. If it runs in Paris and the database is in Singapore, every <span class="mono">await</span> crosses half the planet.</p>
+
+<figure class="demo" id="trip">
+  <div class="demo-label">Demo 1 · The cost of asking</div>
+  <div class="sl"><label for="trip-n">queries</label><input id="trip-n" type="range" min="1" max="60" value="21"><output id="trip-n-o"></output></div>
+  <div class="sl"><label for="trip-rtt">round trip</label><input id="trip-rtt" type="range" min="1" max="250" value="40"><output id="trip-rtt-o"></output></div>
+  <div class="sl"><label for="trip-q">each query</label><input id="trip-q" type="range" min="1" max="50" value="3"><output id="trip-q-o"></output></div>
+  <div id="trip-bars" class="bars"></div>
+  <div class="readout" id="trip-out"></div>
+  <figcaption>Load a page that needs 21 queries: one for the list, then one per order. Drag <b>round trip</b> up to 160 ms (Paris to Singapore) and compare the second and last rows. <span class="small">Simple arithmetic, not a measurement: trips × round trip + SQL time.</span></figcaption>
+</figure>
+
+<p>This is the first habit to unlearn. "Many small queries" is a fine style in plain SQLite, whose authors recommend it. In D1 it's the slowest thing you can write. When the queries don't depend on each other, send them together with <span class="mono">batch()</span>. When they do, use a join.</p>
+
+<pre><code><span class="c">// 21 trips</span>
+for (const o of orders) await env.DB.prepare("SELECT …").bind(o.id).all();
+
+<span class="c">// 1 trip, and also one transaction</span>
+await env.DB.batch(orders.map(o =&gt; env.DB.prepare("SELECT …").bind(o.id)));</code></pre>
+
+<p>One place also means one thread. A D1 database <strong>runs one query at a time</strong>. If a query takes 1 ms, the ceiling is about 1,000 per second; at 100 ms it's 10. Cloudflare's advice isn't a bigger database, it's more of them: one per customer or per shop, up to 10 GB each.</p>
+
+<p>So now Alice's data sits on one disk, in one building, somewhere. That should make you nervous. Let's see what SQLite does when it writes.</p>
+
+<h2 id="pages-and-log">What a write really is: pages and a log</h2>
+
+<p>A SQLite file is an array of fixed-size blocks called <strong>pages</strong>. Tables and indexes are trees of pages. A statement never "edits a row in the file": it rewrites the whole page the row lives on. In <strong>WAL mode</strong> (write-ahead log), which D1 always uses, SQLite doesn't even do that right away. It first appends the new version of each changed page to a second file, the log. Later, a <em>checkpoint</em> copies them back into the main file.</p>
+
+<p>Here's a real SQLite database with 120 orders in it. Run something and watch which pages change.</p>
+
+<figure class="demo" id="pages">
+  <div class="demo-label">Demo 2 · Which pages did you touch?</div>
+  <div class="btns" id="pages-chips"></div>
+  <div class="sqlrow"><input id="pages-sql" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SQL to run"><button id="pages-run" class="primary">run</button><button id="pages-reset">reset</button></div>
+  <div class="sublabel">the database file, one square per page <span class="small">(red = rewritten by the last commit)</span></div>
+  <div class="pgrid" id="pages-grid"></div>
+  <div class="sublabel">the log</div>
+  <div class="logstrip" id="pages-log" tabindex="0" aria-label="Log entries"></div>
+  <div class="readout" id="pages-out">loading SQLite…</div>
+  <details class="panel" id="pages-hex-panel"><summary>▦ Bytes: <span id="pages-hex-name">page 2</span></summary><pre class="hex" id="pages-hex"></pre></details>
+  <figcaption>Press <b>one new order</b>, then <b>change one order</b>, then <b>change every order</b>. Then <b>add an index</b> and press <b>one new order</b> again: how many pages now? Click a square and open <b>▦ Bytes</b> to read the page itself. <span class="small">Pages here are 1 KB so there's something to see; SQLite's default is 4 KB. The page finds changed pages by comparing the file before and after each commit; I checked the method against a real WAL file.</span></figcaption>
+</figure>
+
+<p>Two things to notice. A one-row change costs a page or two, whatever the size of the database. And <strong>the log is complete</strong>: start from an old copy of the file, paste the logged pages over it in order, and you get the current file, byte for byte. SQLite only meant this as a way to survive a crash. D1 builds everything else out of it.</p>
+
+<p>The part that catches the log and carries it away is called the <strong>Storage Relay Service</strong>. It sits underneath SQLite, watches every write to the WAL, and ships it out. First stop: somewhere safe.</p>
+
+<h2 id="three-of-five">Three out of five: when a write is safe</h2>
+
+<p>Plain SQLite says "committed" when the bytes are on your disk. If the disk dies, so do they. D1 has a stricter rule. The moment SQLite commits, the log entry goes to <strong>five followers</strong>, machines in five different data centers. When <strong>three of them</strong> answer "got it", the write counts. Only then does your Worker hear back.</p>
+
+<figure class="demo" id="quorum">
+  <div class="demo-label">Demo 3 · Who has your write?</div>
+  <div class="btns"><span class="lbl">answers needed</span><span id="quorum-need"></span></div>
+  <svg id="quorum-svg" viewBox="0 0 500 285" role="group" aria-label="The database and its five followers. Click a follower to switch it off."></svg>
+  <div class="btns"><button id="quorum-go" class="primary">write an order</button><button id="quorum-reset">all back on</button></div>
+  <div class="readout" id="quorum-out" aria-live="polite"></div>
+  <figcaption>Press <b>write an order</b>. Then click a follower to switch it off and write again. How many can you lose? Now try <b>5 of 5</b> and <b>1 of 5</b>. <span class="small">D1 uses 3 of 5. The delays are invented, and slowed down about 100×.</span></figcaption>
+</figure>
+
+<p>Waiting for everyone makes you as slow as the slowest machine, and one outage stops all writes. Waiting for one is fast, but one unlucky machine takes your order with it. Three of five is the middle: <strong>the two slowest never hold you up, and two can die without stopping you</strong>.</p>
+
+<p>There's a neat trick hiding here. The database doesn't sit idle while it waits. It goes on with the next query, and only the <em>reply</em> is held back, at what Cloudflare calls an <strong>output gate</strong>. If the write turns out to have failed, the held reply is replaced by an error. Nobody ever sees a success that didn't happen.</p>
+
+<p>Three of five does a second job. If the database's own machine goes silent, how do you start a new one without ending up with two that both accept writes? Ask three followers to stop confirming for the old one. It can no longer reach three, so it can no longer confirm anything. Now it's safe to replace it.</p>
+
+<p>Followers only hold log entries for a short while. About every 10 seconds, or every 16 MB, the entries are bundled up and uploaded to object storage: slow, cheap, and very durable. That's where the fun begins.</p>
+
+<h2 id="time-travel">Time Travel: replay the log, stop early</h2>
+
+<p>If you must rebuild a database from its log, you'd rather not start from the beginning of time. So now and then D1 also uploads a <strong>snapshot</strong>, a full copy of the file. The rule is simple: when the log since the last snapshot grows bigger than the database itself, take a new one. To rebuild, fetch the latest snapshot and replay the log after it.</p>
+
+<p>Now the accident that became a feature. If you can replay to the end, <strong>you can also stop anywhere before it</strong>. That's all Time Travel is. Cloudflare's engineers say they got it almost for free: they just had to wait 30 days before deleting old logs.</p>
+
+<p>It's Saturday morning at Alice's shop. At 11:20 somebody ran <span class="mono">DELETE FROM orders</span> and forgot the <span class="mono">WHERE</span>. Go and get the orders back.</p>
+
+<figure class="demo" id="tt">
+  <div class="demo-label">Demo 4 · Saturday, 11:20</div>
+  <div class="tt-track" id="tt-track"></div>
+  <input id="tt-range" type="range" min="1" max="10" value="10" step="1" aria-label="Moment in the database's history">
+  <div class="tt-now" id="tt-now"></div>
+  <div class="tt-how" id="tt-how"></div>
+  <div class="tablewrap" id="tt-rows"></div>
+  <div class="btns"><button id="tt-restore" class="primary">restore to this moment</button><button id="tt-order">take a new order</button><button id="tt-reset">reset</button></div>
+  <div class="readout" id="tt-out">loading SQLite…</div>
+  <figcaption>Drag the slider back past the red mark: at each stop the page rebuilds the whole file from a snapshot (■) plus log entries, opens it with SQLite, and queries it. Find the last good moment and press <b>restore to this moment</b>. Then look for Hà's order. <span class="small">Real bookmarks look like <span class="mono">00000085-0000024c-00004c6d-8e61…</span>; these are shortened.</span></figcaption>
+  <details class="panel py" data-py="tt">
+    <summary>🐍 Python: Time Travel in ten lines</summary>
+<textarea class="code" spellcheck="false">
+# injected from the demo: snapshot (hex bytes), log (list of commits), page_size, stop_at
+import sqlite3
+
+def rebuild(stop_at):
+    db = bytearray.fromhex(snapshot)              # start from a full copy...
+    for commit in log:
+        if commit["n"] > stop_at:                 # ...and stop where you like
+            break
+        db = db[:commit["size"]].ljust(commit["size"], b"\0")
+        for page in commit["pages"]:              # paste each changed page over the file
+            at = (page["no"] - 1) * page_size
+            db[at:at + page_size] = bytes.fromhex(page["data"])
+    return db
+
+for n in range(1, len(log) + 1):
+    con = sqlite3.connect(":memory:")
+    con.deserialize(bytes(rebuild(n)))            # open the rebuilt file with real SQLite
+    count, = con.execute("SELECT count(*) FROM orders").fetchone()
+    mark = "  <- the slider is here" if n == stop_at else ""
+    print(f'{log[n - 1]["t"]}  {count:3d} orders  {log[n - 1]["label"][:44]}{mark}')
+</textarea>
+    <div class="btns"><button class="run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Did you spot the catch? Hà ordered at 11:25, <em>after</em> the accident. Restoring to 11:05 brings back every deleted order and loses Hà's. <strong>A restore rewinds the whole database</strong>, not one table, and it happens in place: queries that are running get cancelled. It's a time machine, not an undo button.</p>
+
+<p>In real life you want both, so use the fact that a restore can itself be undone:</p>
+
+<pre><code><span class="c"># 1. which bookmark was current at 11:19, Đà Nẵng time?</span>
+wrangler d1 time-travel info shop --timestamp="2026-12-26T11:19:00+07:00"
+
+<span class="c"># 2. stop writes, then rewind. The output includes a bookmark to undo this: keep it</span>
+wrangler d1 time-travel restore shop --timestamp="2026-12-26T11:19:00+07:00"
+
+<span class="c"># 3. copy the rescued rows out</span>
+wrangler d1 export shop --remote --table=orders --no-schema --output=rescued.sql
+
+<span class="c"># 4. either stay here and re-enter what came after,</span>
+<span class="c">#    or go forward again, move the newer orders out of the way, and load the rescued ones</span>
+wrangler d1 time-travel restore shop --bookmark=&lt;the undo bookmark&gt;
+wrangler d1 execute shop --remote --command="UPDATE orders SET id = id + 1000000"
+wrangler d1 execute shop --remote --file=rescued.sql</code></pre>
+
+<p>Why move them? Look at Hà's order in the demo: its id is 1. Once the table was empty, SQLite started counting from 1 again, so Hà's order and the oldest rescued one now claim the same id. Without the <span class="mono">UPDATE</span>, the load stops at <span class="mono">UNIQUE constraint failed: orders.id</span>. If other tables point at those ids, they have to move too. Declaring the column <span class="mono">INTEGER PRIMARY KEY AUTOINCREMENT</span> from the start avoids all this: SQLite then never reuses an id.</p>
+
+<p>You can go back <strong>30 days on the paid plan and 7 on the free one</strong>, to any minute, at no extra cost, with nothing to switch on. What you can't do yet is open an old version <em>next to</em> the current one: D1 has no branches or clones, though Cloudflare says they're planned. And after 30 days it's gone, so for long-term archives export to a file and store it in R2.</p>
+
+<h2 id="three-versions">Three things called "version"</h2>
+
+<p>People ask "how does D1 manage versions?" and mean three different things. It helps to keep them apart, because each one moves by itself.</p>
+
+<div class="tablewrap"><table>
+  <tr><th>what changes</th><th>its version is</th><th>who makes it</th><th>going back</th></tr>
+  <tr><td><strong>your data</strong></td><td>a <strong>bookmark</strong></td><td>D1, at every write</td><td><span class="mono">time-travel restore</span>, up to 30 days</td></tr>
+  <tr><td><strong>your schema</strong></td><td>a numbered <strong>migration</strong> file</td><td>you, in git</td><td>write a new migration that reverses it</td></tr>
+  <tr><td><strong>your code</strong></td><td>a <strong>Worker version</strong></td><td>each deploy</td><td><span class="mono">wrangler rollback</span></td></tr>
+</table></div>
+
+<p>A <strong>bookmark</strong> is a name for a point in the log. Later bookmarks sort after earlier ones, even as plain text. A timestamp always converts to the same bookmark. One surprise: the current bookmark can move even if you wrote nothing, because of D1's own maintenance, so a new bookmark doesn't prove your data changed.</p>
+
+<p>The trap is the last column. <strong>Rolling back your Worker doesn't roll back your database.</strong> If version 8 of the code dropped a column, version 7 comes back to a table that no longer has it. And rewinding the database to fix that would throw away the orders made since.</p>
+
+<h2 id="migrations">Migrations: versions you write yourself</h2>
+
+<p>D1's migration system is refreshingly plain. You keep numbered <span class="mono">.sql</span> files in a folder. The database keeps a table, <span class="mono">d1_migrations</span>, with the names of the files it has already run. <span class="mono">apply</span> runs the missing ones, in order. That's the whole thing.</p>
+
+<p>Plain SQLite has nothing like this built in, only a spare integer called <span class="mono">user_version</span> that apps use to keep count themselves. (D1 blocks that one.) Alice has a small test database on her laptop and the real one in production. Bring both up to date.</p>
+
+<figure class="demo" id="mig">
+  <div class="demo-label">Demo 5 · Works on my machine</div>
+  <div class="mig-files" id="mig-files"></div>
+  <label class="chk"><input type="checkbox" id="mig-fix"> 0004 cleans up duplicates first</label>
+  <div class="grid2">
+    <div class="mig-db"><div class="mig-h">local <span class="small">test data</span></div><div id="mig-local"></div><button id="mig-local-go">apply --local</button></div>
+    <div class="mig-db"><div class="mig-h">production <span class="small">real customers</span></div><div id="mig-prod"></div><button id="mig-prod-go" class="primary">apply --remote</button></div>
+  </div>
+  <div class="readout" id="mig-out">loading SQLite…</div>
+  <div class="btns"><button id="mig-reset">reset</button></div>
+  <figcaption>Press <b>apply --local</b>, then <b>apply --remote</b>. Read the error: it's real, from SQLite. Which migrations stayed? Now tick <b>0004 cleans up duplicates first</b> and apply again.</figcaption>
+</figure>
+
+<p>A failed migration is rolled back, and the ones before it stay. Production is now at 0003, not at some half-finished 0004. That's good behaviour, but notice why it failed: the <em>schema</em> was the same in both places and the <em>data</em> wasn't.</p>
+
+<p>Three habits that make this boring, in the good way:</p>
+
+<ul>
+  <li><strong>Never edit a file that has already run in production.</strong> D1 remembers names, not contents. It won't notice, and your databases will quietly drift apart. Write 0005.</li>
+  <li><strong>Add first, remove later.</strong> Add the new column, deploy code that uses it, and drop the old one a release later. Then old and new code both work with the schema in between, and a Worker rollback is safe.</li>
+  <li><strong>Note the bookmark before a risky one.</strong> <span class="mono">wrangler d1 time-travel info shop</span> prints it. That's your way back.</li>
+</ul>
+
+<h2 id="replicas">Read replicas: the same log, live</h2>
+
+<p>We have one more use for the log. Send it to a machine on another continent, let it paste the pages into its own copy as they arrive, and you have a <strong>read replica</strong>: a nearby database that answers reads. Switch it on and D1 keeps one in each region it supports: two in North America, two in Europe, one in Asia-Pacific, one in Oceania. Replicas cost nothing extra. Writes still travel to the one <strong>primary</strong>.</p>
+
+<p>But the log takes time to arrive, so a replica is always a little in the past. Alice's primary is in Singapore. Linh, a customer in Paris, places an order and lands on the "my orders" page right away. Is the order there?</p>
+
+<figure class="demo" id="rep">
+  <div class="demo-label">Demo 6 · Did my order go through?</div>
+  <div class="btns" id="rep-mode" role="group" aria-label="How the read is sent"></div>
+  <div class="rep-view"><svg id="rep-svg" role="img" aria-label="Timeline of the write, the log entry travelling to the replica, and the read"></svg></div>
+  <div class="sl"><label for="rep-lag">replica lag</label><input id="rep-lag" type="range" min="80" max="320" step="5" value="240"><output id="rep-lag-o"></output></div>
+  <div class="readout" id="rep-out" aria-live="polite"></div>
+  <pre class="rep-code"><code id="rep-code"></code></pre>
+  <figcaption>Step through the four modes from left to right and compare the verdicts. Then go back to <b>forgets</b> and drag <b>replica lag</b> down to 85 ms: the bug disappears. Does that make you feel better or worse? <span class="small">A simulation: 160 ms round trip Paris–Singapore, 10 ms to the local replica. Cloudflare measured lags of 55 to 75 ms from the US to Europe, and 30 to 45 ms across the US.</span></figcaption>
+</figure>
+
+<p>That vanishing bug is the reason the <strong>Sessions API</strong> exists. On a good day the log wins the race and everything looks fine. On a slow day, Linh sees an empty list and orders again.</p>
+
+<p>The fix uses the bookmark again. The write returns one: "you've seen the database up to here". Send it along with the next read, and the replica checks it against its own position. If it's behind, <strong>it waits until the log catches up, then answers</strong>. You always see your own writes, and time never runs backwards, whichever replica you land on. The formal name is <em>sequential consistency</em>.</p>
+
+<p>Inside one session object D1 carries the bookmark for you. Between two HTTP requests <em>you</em> must carry it, in a header or a cookie:</p>
+
+<pre><code>const session = env.DB.withSession(
+  request.headers.get("x-d1-bookmark") ?? "first-unconstrained");
+
+const { results } = await session.prepare("SELECT * FROM orders WHERE …").all();
+
+const response = Response.json(results);
+response.headers.set("x-d1-bookmark", session.getBookmark() ?? "");
+return response;</code></pre>
+
+<p>And if you turn on replicas but never call <span class="mono">withSession</span>? Nothing breaks and nothing gets faster: every query keeps going to the primary. Sessions also need the Worker binding; the REST API doesn't support them yet.</p>
+
+<h2 id="d1-vs-sqlite">D1 next to plain SQLite</h2>
+
+<p>The SQL engine is the same: joins, window functions, triggers, JSON, full-text search with FTS5, generated columns, strict tables. The difference is everything around it.</p>
+
+<div class="tablewrap"><table class="vs">
+  <tr><th></th><th>plain SQLite</th><th>D1</th></tr>
+  <tr><td>where it runs</td><td>inside your process</td><td>one Durable Object, reached over the network</td></tr>
+  <tr><td>a query costs</td><td>microseconds</td><td>a round trip</td></tr>
+  <tr><td>"committed" means</td><td>on your disk</td><td>on 3 of 5 machines in different data centers</td></tr>
+  <tr><td>backups</td><td>you (or a tool like Litestream)</td><td>always on, any minute for 7 or 30 days</td></tr>
+  <tr><td>replicas</td><td>none built in</td><td>one per region, with sessions</td></tr>
+  <tr><td>transactions</td><td><span class="mono">BEGIN … COMMIT</span>, your code in between</td><td>one statement, or one <span class="mono">batch()</span></td></tr>
+  <tr><td>migrations</td><td>bring your own</td><td>numbered files and a table</td></tr>
+  <tr><td>foreign keys</td><td>off unless you ask</td><td>always on</td></tr>
+  <tr><td>tuning</td><td>dozens of <span class="mono">PRAGMA</span>s</td><td>a short approved list</td></tr>
+  <tr><td>extensions</td><td>load any</td><td>no loading your own; the docs list FTS5, JSON and math</td></tr>
+  <tr><td>maximum size</td><td>about 281 TB</td><td>10 GB (500 MB free)</td></tr>
+  <tr><td>who can reach it</td><td>whoever has the file</td><td>Workers by binding, others over an HTTP API</td></tr>
+  <tr><td>you pay for</td><td>the machine</td><td>rows read, rows written, storage</td></tr>
+</table></div>
+
+<p>"Compatible with most of SQLite" is the kind of sentence that hides surprises, so I ran a pile of statements through D1's local engine and wrote down what it said.</p>
+
+<figure class="demo" id="compat">
+  <div class="demo-label">Demo 7 · Will it run on D1?</div>
+  <div class="btns" id="compat-chips"></div>
+  <div id="compat-card"></div>
+  <figcaption>Pick a statement. <b class="teal">✓</b> runs, <b class="red">✗</b> is refused, <b>~</b> runs but may not do what you think. <span class="small">Replies recorded in December 2026 from D1 running locally (Miniflare 5 with workerd). The hosted service can differ in details and wording.</span></figcaption>
+</figure>
+
+<p>Most refusals have the same cause: the statement would break the log or escape the box. <span class="mono">journal_mode</span> would turn off the thing D1 is built on. <span class="mono">ATTACH</span> would open another file.</p>
+
+<p><strong>The missing <span class="mono">BEGIN</span> is the one that changes how you write code.</strong> An open transaction would lock the only thread while your Worker, maybe an ocean away, thinks about what to do next. So D1 only takes transactions that arrive complete. Read-then-decide-then-write has to become a single statement that carries its own condition:</p>
+
+<pre><code><span class="c">-- sell one bánh mì, but only if there's one left</span>
+UPDATE stock SET qty = qty - 1
+WHERE item = 'thịt' AND qty &gt; 0
+RETURNING qty;            <span class="c">-- no row back? sold out, and nothing changed</span></code></pre>
+
+<p>One more surprise that isn't about SQL. SQLite integers have 64 bits; JavaScript numbers are exact up to 2<sup>53</sup>. Store <span class="mono">9007199254740993</span> and D1 hands your Worker <span class="mono">9007199254740992</span>. Keep big IDs as text.</p>
+
+<h2 id="the-meter">The meter: you pay for rows looked at</h2>
+
+<p>In plain SQLite a missing index makes a query slow. In D1 it makes it slow <em>and</em> it shows up on the bill, because D1 counts <strong>rows read, not rows returned</strong>. To find one phone number without an index, SQLite looks at every row, and each one counts.</p>
+
+<figure class="demo" id="meter">
+  <div class="demo-label">Demo 8 · One missing index</div>
+  <div class="sl"><label for="meter-rows">table rows</label><input id="meter-rows" type="range" min="2" max="7" step="0.1" value="4.7"><output id="meter-rows-o"></output></div>
+  <div class="sl"><label for="meter-q">lookups/day</label><input id="meter-q" type="range" min="1" max="7" step="0.1" value="4"><output id="meter-q-o"></output></div>
+  <div class="btns" id="meter-ix"></div>
+  <div id="meter-bars" class="bars"></div>
+  <div class="readout" id="meter-out"></div>
+  <figcaption>Look up one customer by phone. Switch the <b>index</b> on and off. How many lookups a day fit in the free plan each way? <span class="small">The bars are logarithmic: a little longer means a lot more. Prices from Cloudflare's docs, December 2026; reads only.</span></figcaption>
+</figure>
+
+<p>I tried it on a table with 5,001 rows. Without the index, one lookup reported <span class="mono">rows_read: 5001</span>. With it, <span class="mono">rows_read: 2</span>: one in the index, one in the table. The other side of the deal: an insert into the indexed table reported <span class="mono">rows_written: 2</span>, and written rows cost a thousand times more than read ones. It's still nearly always worth it.</p>
+
+<p>You don't have to guess. Every D1 result carries a <span class="mono">meta</span> object with <span class="mono">rows_read</span>, <span class="mono">rows_written</span>, and the region that answered. Log it. And there's no charge for an idle database, for replicas, for Time Travel, or for data leaving.</p>
+
+<h2 id="which-one">So which one do you need?</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>if you have</th><th>look at</th></tr>
+  <tr><td>an app on one machine: desktop, phone, a single server</td><td><strong>plain SQLite</strong>. Add Litestream for backups: Cloudflare credits it as an inspiration for D1's log shipping.</td></tr>
+  <tr><td>a Workers app with ordinary tables, more reads than writes</td><td><strong>D1</strong></td></tr>
+  <tr><td>many separate customers, each with modest data</td><td><strong>D1</strong>, one database per customer. The paid plan includes 100,000.</td></tr>
+  <tr><td>live rooms, games, documents, or logic that must run between two queries</td><td><strong>a Durable Object with SQLite</strong>: the same storage, but your code runs right next to the file, so queries cost microseconds again</td></tr>
+  <tr><td>one big shared dataset, heavy writes, long transactions</td><td><strong>Postgres</strong> (Workers can reach it through Hyperdrive)</td></tr>
+</table></div>
+
+<p>D1 is itself built from the fourth row. It's a Durable Object with SQLite that somebody else already wrote, with an API, migrations and a dashboard on top.</p>
+
+<h2 id="faq">FAQ</h2>
+
+<details class="panel faq"><summary>Is D1 a fork of SQLite?</summary>
+<p>No. It runs SQLite's own engine with a list of what's allowed, and a layer underneath that watches the writes to the log. Your SQL knowledge carries over, and so do export files.</p></details>
+
+<details class="panel faq"><summary>Can I download my database as a file?</summary>
+<p>You can export it as SQL with <span class="mono">wrangler d1 export</span> and load that into any SQLite. Two warnings: a running export blocks other queries, and databases with FTS5 tables can't be exported until you drop those tables (you can recreate them afterwards).</p></details>
+
+<details class="panel faq"><summary>Can I choose where it lives?</summary>
+<p>By default it's created near whoever creates it. You can give a location hint, or a jurisdiction (<span class="mono">eu</span>, <span class="mono">us</span>, <span class="mono">fedramp</span>) that is a guarantee. A jurisdiction can only be set when you create the database. D1 doesn't currently run in South America, Africa or the Middle East.</p></details>
+
+<details class="panel faq"><summary>What if my Worker times out during a write?</summary>
+<p>You don't know if it was saved. D1 retries failed reads by itself, up to twice, but not writes. Give each order a unique key made by the client and insert with <span class="mono">ON CONFLICT DO NOTHING</span>. Then retrying is harmless.</p></details>
+
+<details class="panel faq"><summary>How do I delete or update millions of rows?</summary>
+<p>In slices, about 1,000 rows at a time. A single huge statement hits the execution limits, and it holds the only thread while it tries.</p></details>
+
+<details class="panel faq"><summary>Does local development use the real thing?</summary>
+<p>It uses the same SQLite engine on your disk, so the SQL behaves the same. There's no distance, no lag and no followers, so everything about speed and replicas only shows up once deployed. Test sessions there.</p></details>
+
+<details class="panel">
+  <summary>📚 Sources</summary>
+  <ul class="small">
+    <li><a href="https://blog.cloudflare.com/d1-read-replication-beta/">Sequential consistency without borders: how D1 implements global read replication</a> (Cloudflare, 2025): the layers, the log, sessions, measured lag.</li>
+    <li><a href="https://blog.cloudflare.com/sqlite-in-durable-objects/">Zero-latency SQLite storage in every Durable Object</a> (Cloudflare, 2024): the Storage Relay Service, 3 of 5, snapshots, the output gate, how point-in-time recovery fell out of the design.</li>
+    <li>D1 docs: <a href="https://developers.cloudflare.com/d1/reference/time-travel/">Time Travel</a>, <a href="https://developers.cloudflare.com/d1/best-practices/read-replication/">read replication</a>, <a href="https://developers.cloudflare.com/d1/reference/migrations/">migrations</a>, <a href="https://developers.cloudflare.com/d1/sql-api/sql-statements/">SQL statements</a>, <a href="https://developers.cloudflare.com/d1/platform/limits/">limits</a>, <a href="https://developers.cloudflare.com/d1/platform/pricing/">pricing</a>, <a href="https://developers.cloudflare.com/d1/best-practices/retry-queries/">retries</a>. Read in December 2026.</li>
+    <li>SQLite: <a href="https://www.sqlite.org/wal.html">write-ahead logging</a>, <a href="https://www.sqlite.org/fileformat2.html">the file format</a>, <a href="https://www.sqlite.org/np1queryprob.html">many small queries are efficient</a>. <a href="https://litestream.io/">Litestream</a>.</li>
+  </ul>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>page</td><td>the fixed-size block a SQLite file is made of; the unit of change</td></tr>
+  <tr><td>WAL</td><td>the log where new versions of pages go first</td></tr>
+  <tr><td>Durable Object</td><td>the one small server that holds one database; one thread, one place</td></tr>
+  <tr><td>Storage Relay Service</td><td>the layer under SQLite that ships the log</td></tr>
+  <tr><td>3 of 5</td><td>how many followers must have a write before you hear "ok"</td></tr>
+  <tr><td>snapshot</td><td>a full copy of the file, so a replay can start late</td></tr>
+  <tr><td>bookmark</td><td>a point in the log; sorts by time; used by restores and by sessions</td></tr>
+  <tr><td>Time Travel</td><td>snapshot + replay, stopped early; whole database, in place, 7 or 30 days</td></tr>
+  <tr><td>migration</td><td>a numbered <span class="mono">.sql</span> file; names already run are kept in <span class="mono">d1_migrations</span></td></tr>
+  <tr><td>primary, replica</td><td>the copy that takes writes; the nearby copies that answer reads</td></tr>
+  <tr><td><span class="mono">withSession(bookmark)</span></td><td>"answer me from a copy at least this new"</td></tr>
+  <tr><td><span class="mono">batch([…])</span></td><td>many statements, one trip, one transaction</td></tr>
+  <tr><td><span class="mono">rows_read</span></td><td>rows looked at, not returned; what you're billed for</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>D1 is SQLite plus the decision to never throw the log away too soon. Send the log to five machines, and a write survives a dead disk. Keep it for a month with a few snapshots, and you can go back to any minute. Stream it to other continents, and reads get fast. Name each point in it with a bookmark, and a slow replica can't lie to you. In exchange you give up the function call: every query is a trip, every transaction arrives in one piece, and the engine only does what's on the list.</p>
+
+<p><strong>Try it on something small:</strong> create a D1 database, delete a table on purpose, and bring it back. It takes five minutes, and you'll be much calmer the day it isn't on purpose.</p>
+
+<p>If you want to go further: read Cloudflare's <a href="https://blog.cloudflare.com/d1-read-replication-beta/">replication post</a>, which is unusually open about the internals, then SQLite's own page on <a href="https://www.sqlite.org/wal.html">write-ahead logging</a>, and log <span class="mono">meta.rows_read</span> in your Worker for a day. You may find an index waiting to be written. Happy time travelling! 🛩️✨</p>
+
+<p class="colophon">Built with plain JavaScript and SVG. SQLite by <a href="https://sql.js.org/">sql.js</a>; the log, snapshots and restore are about 100 lines in <a href="core.js">core.js</a>. Python by Pyodide. Demos 1, 3, 6 and 8 are arithmetic or simulation, with the assumptions written next to them. D1's replies in Demo 7 and the row counts in "The meter" were recorded from a local D1.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list">
+<li class="post-item">
+  <div class="meta"><time datetime="2024-10-20" itemprop="datePublished">2024-10-20</time></div>
+  <span><a href="/to.read/w/migrate/">Implement a Distributed State Machine with Redis to Migrate Billions of Records</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2022-03-29" itemprop="datePublished">2022-03-29</time></div>
+  <span><a href="/to.read/w/redis.cas/">Compare and swap in Redis</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2022-03-01" itemprop="datePublished">2022-03-01</time></div>
+  <span><a href="/to.read/w/proto.enum/">Validate zero enum value in Protocol Buffer</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2022-02-22" itemprop="datePublished">2022-02-22</time></div>
+  <span><a href="/to.read/w/eventual.consistency/">Eventual consistency and cache</a></span>
+</li>
+  </ul>
+</section>
+<div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social"><span class="social">
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+</span>
+</div>
+</section>
+<p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+</div>
+    </div>
+  </article>
+  </main>
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#file-becomes-address">A file becomes an address</a></li><li><a href="#pages-and-log">What a write really is: pages and a log</a></li><li><a href="#three-of-five">Three out of five: when a write is safe</a></li><li><a href="#time-travel">Time Travel: replay the log, stop early</a></li><li><a href="#three-versions">Three things called &#34;version&#34;</a></li><li><a href="#migrations">Migrations: versions you write yourself</a></li><li><a href="#replicas">Read replicas: the same log, live</a></li><li><a href="#d1-vs-sqlite">D1 next to plain SQLite</a></li><li><a href="#the-meter">The meter: you pay for rows looked at</a></li><li><a href="#which-one">So which one do you need?</a></li><li><a href="#faq">FAQ</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">How Cloudflare D1 works: SQLite with a flight recorder</a></div>      <nav class="toc-nav"><ul><li><a href="#file-becomes-address">A file becomes an address</a></li><li><a href="#pages-and-log">What a write really is: pages and a log</a></li><li><a href="#three-of-five">Three out of five: when a write is safe</a></li><li><a href="#time-travel">Time Travel: replay the log, stop early</a></li><li><a href="#three-versions">Three things called &#34;version&#34;</a></li><li><a href="#migrations">Migrations: versions you write yourself</a></li><li><a href="#replicas">Read replicas: the same log, live</a></li><li><a href="#d1-vs-sqlite">D1 next to plain SQLite</a></li><li><a href="#the-meter">The meter: you pay for rows looked at</a></li><li><a href="#which-one">So which one do you need?</a></li><li><a href="#faq">FAQ</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fd1.sqlite%2F&amp;text=How&#43;Cloudflare&#43;D1&#43;works%3A&#43;SQLite&#43;with&#43;a&#43;flight&#43;recorder" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fd1.sqlite%2F&amp;t=How&#43;Cloudflare&#43;D1&#43;works%3A&#43;SQLite&#43;with&#43;a&#43;flight&#43;recorder" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fd1.sqlite%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=How&#43;Cloudflare&#43;D1&#43;works%3A&#43;SQLite&#43;with&#43;a&#43;flight&#43;recorder&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fd1.sqlite%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/d1.sqlite/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+<footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+</div>
+</body>
+</html>

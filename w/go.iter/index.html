@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Go iterators work | Oliver Nguyen</title>
+  <meta name="description" content="Step through a Go range-over-func loop line by line and watch control bounce between your loop body and the iterator. See what break, continue, return and defer turn into, what the compiler writes for …">
+<link rel="canonical" href="https://olivernguyen.io/to.read/w/go.iter/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="How Go iterators work">
+  <meta property="og:description" content="Step through a Go range-over-func loop line by line and watch control bounce between your loop body and the iterator. See what break, continue, return and defer turn into, what the compiler writes for …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/go.iter/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/go.iter.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How Go iterators work">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/go.iter.png">
+  <meta name="twitter:title" content="How Go iterators work">
+  <meta name="twitter:description" content="Step through a Go range-over-func loop line by line and watch control bounce between your loop body and the iterator. See what break, continue, return and defer turn into, what the compiler writes for …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <link rel="manifest" href="/to.read/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#f2f0ee">
+  <style>
+    @media (display-mode: window-controls-overlay) {
+      body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 1000; height: env(titlebar-area-height, 0px); background: var(--bg); app-region: drag; -webkit-app-region: drag; }
+      body { padding-top: env(titlebar-area-height, 0px); }
+      #header-post { padding-top: calc(3.5rem + env(titlebar-area-height, 0px)); }
+      #header-post #menu-icon { top: calc(0.3rem + env(titlebar-area-height, 0px)); }
+    }
+  </style>
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-17T00:00:00Z","datePublished":"2026-12-17T00:00:00Z","description":"Step through a Go range-over-func loop line by line and watch control bounce between your loop body and the iterator. See what break, continue, return and defer turn into, what the compiler writes for …","headline":"How Go iterators work","image":"https://olivernguyen.io/to.read/og/go.iter.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/go.iter/","url":"https://olivernguyen.io/to.read/w/go.iter/"}</script>
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+
+</head>
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+<div class="draft-banner">DRAFT · only visible locally, not published</div>      <h1 class="posttitle" itemprop="name headline">
+        How Go iterators work 🔁
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          <time datetime="2026-12-17" itemprop="datePublished">2026-12-17</time>          &nbsp;·&nbsp; ~25 min          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>        </div>
+        <div class="article-tag">
+<a class="tag-link" href="/to.read/tags/go/" rel="tag">go</a>        </div>
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever written <code>for x := range seq</code> over one of Go's new iterators, watched it work, and still had a nagging question: who is calling whom? There's no <code>Next()</code> method and no channel. There's a function that takes a function called <code>yield</code>, and somehow your <code>break</code> still works, your <code>return</code> still returns, and a <code>defer</code> inside the iterator still runs on the way out.</p>
+<p class="hook">Let's open it up. We'll step through a real range-over-func loop one line at a time and watch control bounce between your code and the iterator, see what the compiler writes in place of <code>break</code> and <code>return</code>, pause a function halfway with <code>iter.Pull</code>, and run a lazy pipeline that reads from an infinite sequence and still stops.</p>
+
+<p class="small">Every figure is live: step it, play it, change the code with the chips. The demos replay the exact order of events that Go 1.27 produced for the same programs; the panic messages and outputs are copied from real runs.</p>
+
+<hr>
+
+<h2 id="your-loop-body-becomes-a-function">Your loop body becomes a function</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 250" data-phone="off" role="img" aria-label="You write a for range loop over seq. The compiler turns it into a call to seq with your loop body wrapped in a function that returns true. Then the iterator and the loop body take turns: the iterator calls yield with a value, the body answers true for more or false to stop.">
+  <defs>
+    <marker id="gi-ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="gi-ahr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+    <marker id="gi-aht" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#567c77"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <text x="20" y="22" font-weight="600">1 · you write</text>
+    <rect x="20" y="34" width="232" height="86" rx="6" fill="#fff" stroke="#d8d2cc"/>
+    <text x="34" y="60">for x := range seq {</text>
+    <text x="64" y="82" fill="#cc2a41">body</text>
+    <text x="34" y="104">}</text>
+
+    <line x1="262" y1="77" x2="337" y2="77" stroke="#22272a" stroke-width="1.5" marker-end="url(#gi-ah)"/>
+    <text x="296" y="66" text-anchor="middle" font-size="12" fill="#6b6b6b">compiler</text>
+
+    <text x="344" y="22" font-weight="600">2 · Go runs</text>
+    <rect x="344" y="34" width="276" height="86" rx="6" fill="#fff" stroke="#d8d2cc"/>
+    <text x="358" y="56">seq(func(x T) bool {</text>
+    <text x="388" y="76" fill="#cc2a41">body</text>
+    <text x="388" y="96">return true</text>
+    <text x="358" y="114">})</text>
+
+    <text x="20" y="160" font-weight="600">3 · then they take turns</text>
+    <rect x="110" y="176" width="150" height="48" rx="6" fill="#f8f7f5" stroke="#22272a" stroke-width="1.5"/>
+    <text x="185" y="205" text-anchor="middle">the iterator</text>
+    <rect x="390" y="176" width="150" height="48" rx="6" fill="#f8f7f5" stroke="#cc2a41" stroke-width="1.5"/>
+    <text x="465" y="205" text-anchor="middle" fill="#cc2a41">your loop body</text>
+
+    <line x1="262" y1="188" x2="383" y2="188" stroke="#cc2a41" stroke-width="1.5" marker-end="url(#gi-ahr)"/>
+    <text x="325" y="180" text-anchor="middle" font-size="12" fill="#cc2a41">yield(x)</text>
+    <line x1="388" y1="212" x2="267" y2="212" stroke="#567c77" stroke-width="1.5" marker-end="url(#gi-aht)"/>
+    <text x="325" y="240" text-anchor="middle" font-size="12" fill="#3f615c">true: more · false: stop</text>
+  </g>
+</svg>
+<svg viewBox="0 0 320 362" data-phone="only" role="img" aria-label="You write a for range loop over seq. The compiler turns it into a call to seq with your loop body wrapped in a function that returns true. Then the iterator and the loop body take turns: the iterator calls yield with a value, the body answers true for more or false to stop.">
+  <defs>
+    <marker id="gi-ah2" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+    <marker id="gi-ahr2" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker>
+    <marker id="gi-aht2" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#567c77"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <text x="10" y="18" font-weight="600">1 · you write</text>
+    <rect x="10" y="28" width="300" height="78" rx="6" fill="#fff" stroke="#d8d2cc"/>
+    <text x="24" y="52">for x := range seq {</text>
+    <text x="54" y="72" fill="#cc2a41">body</text>
+    <text x="24" y="92">}</text>
+
+    <line x1="160" y1="112" x2="160" y2="137" stroke="#22272a" stroke-width="1.5" marker-end="url(#gi-ah2)"/>
+    <text x="172" y="130" font-size="12" fill="#6b6b6b">compiler</text>
+
+    <rect x="10" y="146" width="300" height="92" rx="6" fill="#fff" stroke="#d8d2cc"/>
+    <text x="24" y="168">seq(func(x T) bool {</text>
+    <text x="54" y="188" fill="#cc2a41">body</text>
+    <text x="54" y="208">return true</text>
+    <text x="24" y="226">})</text>
+
+    <text x="10" y="270" font-weight="600">2 · then they take turns</text>
+    <rect x="10" y="284" width="100" height="44" rx="6" fill="#f8f7f5" stroke="#22272a" stroke-width="1.5"/>
+    <text x="60" y="311" text-anchor="middle" font-size="12">iterator</text>
+    <rect x="210" y="284" width="100" height="44" rx="6" fill="#f8f7f5" stroke="#cc2a41" stroke-width="1.5"/>
+    <text x="260" y="311" text-anchor="middle" font-size="12" fill="#cc2a41">loop body</text>
+
+    <line x1="112" y1="296" x2="203" y2="296" stroke="#cc2a41" stroke-width="1.5" marker-end="url(#gi-ahr2)"/>
+    <text x="160" y="289" text-anchor="middle" font-size="12" fill="#cc2a41">yield(x)</text>
+    <line x1="208" y1="316" x2="117" y2="316" stroke="#567c77" stroke-width="1.5" marker-end="url(#gi-aht2)"/>
+    <text x="160" y="352" text-anchor="middle" font-size="12" fill="#3f615c">true: more · false: stop</text>
+  </g>
+</svg>
+</figure>
+
+<p>That's the whole trick. Since Go 1.23, <code>range</code> accepts a function, and an iterator is nothing more than a function that <strong>calls you back</strong> once per value. The compiler wraps your loop body in a closure and passes it in as <code>yield</code>. The iterator runs its own loop and calls <code>yield(x)</code> for each value. Your body runs, and answers with a bool: <code>true</code> for "give me more", <code>false</code> for "stop".</p>
+
+<p>The <code>iter</code> package gives the two shapes names. They are plain function types, not interfaces:</p>
+
+<pre class="hl static go"><code>package iter
+
+type Seq[V any] func(yield func(V) bool)         // for x := range seq
+type Seq2[K, V any] func(yield func(K, V) bool)  // for k, v := range seq2</code></pre>
+
+<p>And here's the iterator we'll use for most of the page. <code>Count(n)</code> yields 0, 1, …, n−1:</p>
+
+<pre class="hl static go"><code>func Count(n int) iter.Seq[int] {
+	return func(yield func(int) bool) {
+		for i := 0; i &lt; n; i++ {
+			if !yield(i) { // 👉 the loop body said stop
+				return
+			}
+		}
+	}
+}
+
+for x := range Count(4) {
+	fmt.Println(x) // 0 1 2 3
+}</code></pre>
+
+<p>Two functions, one loop each. Who runs when? Let's watch.</p>
+
+<h2 id="whos-driving-push-iterators">Who's driving: push iterators</h2>
+
+<p>The demo below shows your <code>main</code> on the left and the iterator on the right. The line that is running is <span class="red">red</span>; the grey line in the other pane is where that function is waiting. Under them is the real call stack, the same one a panic would print.</p>
+
+<figure class="demo wide" id="d-run">
+  <div class="demo-label">Demo 1 · Who's driving</div>
+  <div class="btns" id="r-iter"><span class="lbl">iterator</span><button class="chip on" data-v="count">Count</button><button class="chip" data-v="open">Open (with defer)</button><button class="chip" data-v="bad">Bad (ignores false)</button></div>
+  <div class="btns" id="r-body"><span class="lbl">loop body</span><button class="chip" data-v="cont">continue at 1</button><button class="chip on" data-v="brk">break at 2</button><button class="chip" data-v="ret">return at 2</button></div>
+  <div class="gi-panes">
+    <div class="gi-pane" id="r-loop"><div class="gi-ph">your code</div><pre class="gi-code"></pre></div>
+    <div class="gi-pane" id="r-it"><div class="gi-ph">the iterator</div><pre class="gi-code"></pre></div>
+  </div>
+  <div class="gi-note" id="r-note" aria-live="polite"></div>
+  <div class="grid2 gi-under">
+    <div><div class="gi-h">call stack <small>top one is running</small></div><ol class="gi-stack" id="r-stack"></ol></div>
+    <div><div class="gi-h">output</div><pre class="gi-out" id="r-out"></pre></div>
+  </div>
+  <label class="sl"><span>step</span><input type="range" id="r-pos" min="0" max="1" value="0" aria-label="step through the program"><output></output></label>
+  <div class="btns"><button id="r-prev">◂ back</button><button class="primary" id="r-next">step ▸</button><button id="r-play">▶ play</button><button id="r-reset">↺ reset</button></div>
+  <figcaption>Press <b>step ▸</b> and watch the red line jump between the panes. Every time it crosses to the left, a new frame, <code>main.main-range1</code>, lands on top of the iterator's frame: that's your loop body, running as a function called by the iterator. Change the <b>loop body</b> and <b>iterator</b> chips to see the other endings.</figcaption>
+  <details class="panel" id="r-calls">
+    <summary>▦ Calls so far</summary>
+    <ol class="gi-calls" id="r-log"></ol>
+  </details>
+</figure>
+
+<p>Notice the shape of the stack while your body runs: <code>main.main</code> at the bottom, the iterator's <code>func1</code> on top of it, and your loop body on top of that. <strong>Your loop body runs inside the iterator's call.</strong> The iterator owns the loop; your code is a guest it calls once per value. That's why this style is called a <strong>push</strong> iterator: it pushes values into you.</p>
+
+<p>Here's what that buys. The iterator is ordinary straight-line code with its own local variables, its own <code>for</code> loop, its own <code>defer</code>. No state machine, no <code>Next()</code> method that has to remember where it was. For a tree, it can even recurse. Writing an iterator feels like writing the loop you'd have written anyway, with <code>yield</code> where the body would go.</p>
+
+<h2 id="saying-stop-when-yield-returns-false">Saying stop: when yield returns false</h2>
+
+<p>The iterator is in charge, so how does a <code>break</code> in <em>your</em> code stop <em>its</em> loop? It asks. A <code>break</code> becomes <code>return false</code> from the body, and that <code>false</code> is what <code>yield</code> returns inside the iterator. A well-behaved iterator checks it and returns. Pick <b>break at 2</b> in the demo and step past <code>x == 2</code>: the iterator sees <code>false</code>, takes the <code>return</code>, and only then does <code>main</code> print <code>done</code>.</p>
+
+<p>Three things follow from that, and the demo can show each one:</p>
+
+<ul>
+  <li><strong><code>continue</code> is <code>return true</code>.</strong> Pick <b>continue at 1</b>: the body returns early with <code>true</code> and the iterator moves on to 2.</li>
+  <li><strong><code>defer</code> in the iterator always runs.</strong> Pick <b>Open (with defer)</b>, then <b>break at 2</b> or <b>return at 2</b>. <code>close</code> is printed before <code>main</code> moves on, because the iterator returns normally. This is how an iterator over a file or a database cursor cleans up after itself.</li>
+  <li><strong><code>return</code> goes through the iterator.</strong> Pick <b>return at 2</b>. The <code>return</code> can't leave <code>main</code> right away: the iterator's frame is in the way. So the body returns <code>false</code>, the iterator unwinds, and the <code>return</code> runs once control is back in <code>main</code>. <code>done</code> is never printed.</li>
+</ul>
+
+<p>And the fourth: what if the iterator ignores <code>false</code>? Pick <b>Bad (ignores false)</b> with <b>break at 2</b>. <code>Bad</code> calls <code>yield(3)</code> after your loop already broke out, and Go catches it:</p>
+
+<pre class="hl static"><code>panic: runtime error: range function continued iteration after function for loop body returned false
+
+goroutine 1 [running]:
+main.main-range1(...)
+main.Bad.func1(...)
+main.main()</code></pre>
+
+<p>That's the one rule of writing an iterator: <strong>once <code>yield</code> returns <code>false</code>, never call it again.</strong> The compiler can't prove you follow it, so it adds a check to every range-over-func loop. Keep a copy of <code>yield</code> and call it after the loop has finished, and you get the sister message, <code>range function continued iteration after whole loop exit</code>.</p>
+
+<h2 id="what-the-compiler-writes-for-you">What the compiler writes for you</h2>
+
+<p>The rewrite happens in the compiler's front end (<code>cmd/compile/internal/rangefunc</code>), before any optimisation. Each loop gets a small <strong>state</strong> variable that powers those checks, and a <strong>next</strong> variable when the body has to do something the closure can't do on its own, like <code>return</code> from the enclosing function.</p>
+
+<figure class="demo wide" id="d-rw">
+  <div class="demo-label">Demo 2 · The rewrite</div>
+  <div class="btns" id="w-body"><span class="lbl">loop body</span><button class="chip" data-v="cont">continue at 1</button><button class="chip on" data-v="brk">break at 2</button><button class="chip" data-v="ret">return at 2</button><label class="chk"><input type="checkbox" id="w-checks"> safety checks</label></div>
+  <div class="gi-panes">
+    <div class="gi-pane"><div class="gi-ph">you write</div><pre class="gi-code" id="w-src"></pre></div>
+    <div class="gi-pane"><div class="gi-ph">the compiler writes (simplified)</div><pre class="gi-code" id="w-out"></pre></div>
+  </div>
+  <div class="legend"><span><span class="dot" style="background:var(--red)"></span>your statement, rewritten</span><span><span class="dot" style="background:var(--teal)"></span>the safety checks</span></div>
+  <figcaption>Toggle the <b>loop body</b> chips and the <b>safety checks</b>. The shape follows <code>rewrite.go</code> in the Go source; the names are tidied (the real ones are <code>#state1</code>, <code>#next</code> and <code>abi.RF_READY</code>, …, and <code>RUNNING</code> here is <code>abi.RF_PANIC</code> there: "running, or it panicked").</figcaption>
+</figure>
+
+<p>With the checks off, it's exactly the picture from the top: <code>break</code> is <code>return false</code>, <code>continue</code> is <code>return true</code>. Turn on <b>return at 2</b> and a <code>next = -1</code> appears, with an <code>if next == -1 { return }</code> after the call: the return is <strong>parked</strong> while the iterator unwinds, then replayed. The same trick handles <code>break</code> and <code>continue</code> to an outer label, and <code>goto</code>.</p>
+
+<p>Turn on the <b>safety checks</b> and you see where the panic came from. On entry, the body checks that the state is <code>READY</code>. It isn't after a <code>break</code>: the state is <code>DONE</code>, so a call from a misbehaving iterator panics instead of running your body twice. After the iterator returns, the state becomes <code>EXHAUSTED</code>, which catches a saved <code>yield</code> called later.</p>
+
+<p>Is all of this slow? Usually not. The body closure and the iterator are normal functions, and when the iterator is small the compiler inlines both: in a micro-benchmark on my laptop, ranging over <code>Count(n)</code> costs <strong>under a nanosecond per value</strong>, the same as a plain counting loop.</p>
+
+<h2 id="pull-asking-for-the-next-value">Pull: asking for the next value</h2>
+
+<p>Push iterators have one weakness. The iterator owns the loop, so you can only ever be inside <strong>one</strong> of them at a time. Try to walk two sequences side by side, say names and their row numbers, and you're stuck: both want to be the outer loop.</p>
+
+<p><code>iter.Pull</code> turns it inside out. It gives you a <code>next()</code> function you call whenever you want a value, and a <code>stop()</code> for when you're done early:</p>
+
+<pre class="hl static go"><code>func Zip[A, B any](as iter.Seq[A], bs iter.Seq[B]) iter.Seq2[A, B] {
+	return func(yield func(A, B) bool) {
+		nextA, stopA := iter.Pull(as)
+		defer stopA()
+		nextB, stopB := iter.Pull(bs)
+		defer stopB()
+		for {
+			a, okA := nextA()
+			b, okB := nextB()
+			if !okA || !okB || !yield(a, b) {
+				return
+			}
+		}
+	}
+}
+
+names := []string{"Alice", "Bình", "Chi"}
+for i, name := range Zip(Naturals(), slices.Values(names)) {
+	fmt.Println(i, name) // 0 Alice, 1 Bình, 2 Chi
+}</code></pre>
+
+<p>But the iterator is still a function that wants to run its own loop. How do you stop a function in the <em>middle</em> of its loop and pick it up later? You give it its own stack. <code>Pull</code> starts the iterator on a <strong>coroutine</strong>: a separate stack that the runtime switches to and from directly, without going through the scheduler. Each <code>next()</code> switches over, lets the iterator run until its next <code>yield</code>, and switches back with the value. The iterator is <strong>parked</strong> inside <code>yield</code> in between.</p>
+
+<figure class="demo wide" id="d-pull">
+  <div class="demo-label">Demo 3 · iter.Pull</div>
+  <div class="gi-panes">
+    <div class="gi-pane" id="p-me"><div class="gi-ph">your code</div><pre class="gi-code" id="p-src"></pre></div>
+    <div class="gi-pane" id="p-it"><div class="gi-ph">Open(3), on its own stack</div><pre class="gi-code" id="p-code"></pre></div>
+  </div>
+  <div class="gi-note" id="p-note" aria-live="polite"></div>
+  <div class="grid2 gi-under">
+    <div><div class="gi-h">stacks</div><ol class="gi-stack" id="p-stacks"></ol></div>
+    <div><div class="gi-h">output</div><pre class="gi-out" id="p-out"></pre></div>
+  </div>
+  <div class="btns"><button class="primary" id="p-next">next()</button><button id="p-stop">stop()</button><button id="p-reset">↺ reset</button></div>
+  <figcaption>Press <b>next()</b> a few times and watch the iterator's line: it parks on <code>yield</code> each time, keeping <code>i</code>. Press <b>stop()</b> while it's parked: its <code>yield</code> returns <code>false</code>, it returns, and its <code>defer</code> prints <code>close</code>. Then <b>↺ reset</b> and press <b>stop()</b> first.</figcaption>
+</figure>
+
+<p>Two things to notice. First, <strong>always call <code>stop()</code></strong>, usually with <code>defer</code>. A parked iterator holds its stack and anything it opened until you let it go, and if you forget, its <code>defer</code> never runs: that file never closes. <code>stop()</code> is safe to call twice and after the end, which is what makes <code>defer stop()</code> the easy habit. Second, <code>Pull</code> costs more than <code>range</code>. On my laptop (Apple M1 Max, Go 1.27) each <code>next()</code> costs about <strong>50 ns</strong>, against under 1 ns for a plain range loop and 110–150 ns for the same thing built with a goroutine and a channel. Use <code>range</code> by default, and <code>Pull</code> when you really need to hold two sequences at once.</p>
+
+<h2 id="lazy-pipelines-filter-map-take">Lazy pipelines: Filter, Map, Take</h2>
+
+<p>Because an iterator is just a function, a function can take one iterator and return another. Here are three adapters. Each is a <code>range</code> loop over its input that calls its own <code>yield</code>:</p>
+
+<pre class="hl static go"><code>func Filter[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] {
+	return func(yield func(V) bool) {
+		for v := range seq {
+			if keep(v) &amp;&amp; !yield(v) {
+				return
+			}
+		}
+	}
+}
+
+func Map[V, W any](seq iter.Seq[V], f func(V) W) iter.Seq[W] {
+	return func(yield func(W) bool) {
+		for v := range seq {
+			if !yield(f(v)) {
+				return
+			}
+		}
+	}
+}
+
+func Take[V any](seq iter.Seq[V], n int) iter.Seq[V] {
+	return func(yield func(V) bool) {
+		if n &lt;= 0 {
+			return
+		}
+		i := 0
+		for v := range seq {
+			if !yield(v) {
+				return
+			}
+			i++
+			if i == n {
+				return // 👉 a return inside range: tells seq to stop
+			}
+		}
+	}
+}
+
+for v := range Take(Map(Filter(Naturals(), even), square), 3) {
+	fmt.Println(v) // 0 4 16
+}</code></pre>
+
+<p><code>Naturals()</code> counts 0, 1, 2, … and never stops by itself. With slices, <code>Filter(Naturals())</code> would run out of memory before <code>Take</code> ever got a turn. With iterators, nothing runs until the loop starts, and then each value travels the whole chain <strong>one at a time</strong>, before the next one is even made.</p>
+
+<figure class="demo wide" id="d-pipe">
+  <div class="demo-label">Demo 4 · One value at a time</div>
+  <div class="btns" id="q-filter"><span class="lbl">Filter</span><button class="chip on" data-v="even">even</button><button class="chip" data-v="three">x%3 == 0</button><button class="chip" data-v="all">keep all</button></div>
+  <div class="btns" id="q-map"><span class="lbl">Map</span><button class="chip on" data-v="sq">x*x</button><button class="chip" data-v="inc">x+1</button><button class="chip" data-v="id">x</button></div>
+  <label class="sl"><span>Take n</span><input type="range" id="q-n" min="1" max="6" value="3" aria-label="how many values Take lets through"><output></output></label>
+  <div class="gi-pipe" id="q-pipe"></div>
+  <div class="gi-note" id="q-note" aria-live="polite"></div>
+  <div class="stats" id="q-stats"></div>
+  <label class="sl"><span>step</span><input type="range" id="q-pos" min="0" max="1" value="0" aria-label="step through the pipeline"><output></output></label>
+  <div class="btns"><button id="q-prev">◂ back</button><button class="primary" id="q-step">step ▸</button><button id="q-play">▶ play</button><button id="q-reset">↺ reset</button></div>
+  <figcaption>Press <b>▶ play</b>. Each value is born in <b>Naturals</b> and goes as far down the chain as it can before the next one starts. A <span class="teal">teal</span> value was dropped by <b>Filter</b>. When <b>Take</b> has its n values, a <code>false</code> travels back up the chain, one stage at a time, and the infinite source stops. Change the chips or <b>Take n</b> and count how many values <b>Naturals</b> had to make.</figcaption>
+</figure>
+
+<p>Look at the count under <b>Naturals</b> when the loop ends: with <code>even</code> and <code>Take(3)</code>, it made 5 values (0 to 4) and stopped, because the <code>false</code> from <code>Take</code> reached it as the return value of its own <code>yield</code>. That's the stop rule from before, doing real work: every stage passes the <code>false</code> back, and an infinite loop ends cleanly. <strong>Laziness and early exit come from the same mechanism.</strong></p>
+
+<h2 id="iterators-in-the-standard-library">Iterators in the standard library</h2>
+
+<p>You rarely write the basic ones yourself. Since Go 1.23 the standard library hands out iterators and takes them in:</p>
+
+<div class="tablewrap"><table>
+  <tr><th>function</th><th>gives</th></tr>
+  <tr><td><code>slices.All(s)</code></td><td><code>Seq2[int, E]</code>: index and value, like <code>range s</code></td></tr>
+  <tr><td><code>slices.Values(s)</code></td><td><code>Seq[E]</code>: the values only</td></tr>
+  <tr><td><code>slices.Backward(s)</code></td><td><code>Seq2[int, E]</code>, from the end</td></tr>
+  <tr><td><code>slices.Collect(seq)</code></td><td>a new slice with every value: the way back from a <code>Seq</code></td></tr>
+  <tr><td><code>slices.Sorted(seq)</code></td><td>collect, then sort</td></tr>
+  <tr><td><code>maps.Keys(m)</code>, <code>maps.Values(m)</code>, <code>maps.All(m)</code></td><td>the keys, the values, both (in map order, which is random)</td></tr>
+  <tr><td><code>maps.Collect(seq2)</code>, <code>maps.Insert(m, seq2)</code></td><td>build or fill a map from a <code>Seq2</code></td></tr>
+  <tr><td><code>strings.Lines</code>, <code>SplitSeq</code>, <code>FieldsSeq</code> (Go 1.24)</td><td>split without allocating a slice; <code>bytes</code> has the same</td></tr>
+</table></div>
+
+<p>They compose the way you'd hope. Sorted keys of a map, in one line:</p>
+
+<pre class="hl static go"><code>ages := map[string]int{"Chi": 31, "Alice": 28, "Bình": 35}
+for _, name := range slices.Sorted(maps.Keys(ages)) {
+	fmt.Println(name, ages[name]) // Alice 28, Bình 35, Chi 31
+}</code></pre>
+
+<p>And when your own type holds a collection, an <code>All()</code> method that returns <code>iter.Seq</code> or <code>iter.Seq2</code> is now the idiomatic way to let callers loop over it, instead of returning a copied slice or exposing the internals. For a bigger example, <a href="../iter.json/">iter.json</a> walks a JSON document as an <code>iter.Seq2</code> of paths and values without unmarshalling it.</p>
+
+<h2 id="when-to-reach-for-one">When to reach for one, and a few traps</h2>
+
+<ul>
+  <li><strong>A small result? Return a slice.</strong> It's simpler, you can index it, and you can range over it twice. Iterators shine when the data is big, endless, expensive to make, or likely to be cut short.</li>
+  <li><strong>Some sequences can only be walked once.</strong> An iterator over a <code>bufio.Scanner</code> or a network stream consumes it. A second <code>range</code> gets nothing. Say so in the doc comment.</li>
+  <li><strong>Errors need a channel of their own.</strong> <code>yield</code> has no error slot. Common patterns: an <code>iter.Seq2[T, error]</code> that yields the error as the last pair, or an <code>Err()</code> method checked after the loop, like <code>bufio.Scanner</code>.</li>
+  <li><strong>Never keep <code>yield</code>.</strong> Don't store it, don't call it after it returned <code>false</code>, don't call it after the loop. Those are the panics from earlier.</li>
+  <li><strong>Always <code>defer stop()</code></strong> after <code>iter.Pull</code>.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>idea</th><th>meaning</th></tr>
+  <tr><td>iterator</td><td>a function <code>func(yield func(V) bool)</code> that calls <code>yield</code> once per value</td></tr>
+  <tr><td>range over func</td><td><code>for x := range seq { body }</code> becomes <code>seq(func(x V) bool { body; return true })</code></td></tr>
+  <tr><td>push</td><td>the iterator owns the loop and calls your body; your body runs on top of its stack frame</td></tr>
+  <tr><td><code>yield</code> returns</td><td><code>true</code>: send the next value · <code>false</code>: return now, and never call <code>yield</code> again</td></tr>
+  <tr><td>break / continue</td><td><code>return false</code> / <code>return true</code> from the body</td></tr>
+  <tr><td>return, goto, labels</td><td>parked in a <code>#next</code> variable, replayed after the iterator returns</td></tr>
+  <tr><td>defer in an iterator</td><td>runs when the iterator returns, on <code>break</code> and <code>return</code> too</td></tr>
+  <tr><td>safety check</td><td>a per-loop state (<code>READY</code>, <code>RUNNING</code>, <code>DONE</code>, <code>EXHAUSTED</code>); a bad call panics</td></tr>
+  <tr><td><code>iter.Pull</code></td><td>runs the iterator on a coroutine; <code>next()</code> resumes it to the next <code>yield</code>; <code>defer stop()</code></td></tr>
+  <tr><td>adapters</td><td>a function from <code>Seq</code> to <code>Seq</code>: lazy, one value at a time, <code>false</code> flows back to stop the source</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A Go iterator is a function that calls your loop body. That's all: the compiler turns the body into a closure, the iterator calls it once per value, and the body's <code>true</code> or <code>false</code> says whether to go on. <code>break</code> and <code>continue</code> are just those two answers; <code>return</code> waits in a variable until the iterator has unwound; the iterator's <code>defer</code> runs like in any other function; and a small state variable makes sure nobody calls the body after it said stop. When you need to hold two sequences at once, <code>iter.Pull</code> parks the iterator on its own stack and hands you a <code>next()</code>.</p>
+
+<p><strong>Go back to Demo 1, pick Open with return at 2, and step through it once more.</strong> If you can say why <code>close</code> prints and <code>done</code> doesn't, you know how Go iterators work. Then find a function in your code that builds a big slice only so its caller can loop over it once, and try returning an <code>iter.Seq</code> instead.</p>
+
+<p>If you want to go further: read the <a href="https://go.dev/blog/range-functions">Range Over Function Types</a> post on the Go blog, the doc comment at the top of <code>cmd/compile/internal/rangefunc/rewrite.go</code> (everything Demo 2 simplifies is in there), and Russ Cox's <a href="https://research.swtch.com/coro">Coroutines for Go</a>, the design behind <code>iter.Pull</code>. Happy iterating! 🔁✨</p>
+
+<p class="colophon">Built with plain JavaScript. The demos are a JavaScript replay of the Go programs on this page: each one was run with Go 1.27, and the order of events, the outputs and the panic messages match those runs. The timings come from <code>go test -bench</code> on an Apple M1 Max; yours will differ.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list">
+<li class="post-item">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/json.shorten/">Shortening a JSON log line without breaking it</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-26" itemprop="datePublished">2024-12-26</time></div>
+  <span><a href="/to.read/w/diff.testing/">The power of diff in testing: SQL queries and mocks</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-20" itemprop="datePublished">2024-12-20</time></div>
+  <span><a href="/to.read/w/conveyz/">ezpkg.io/conveyz: Understanding the Implementation of FConvey</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-12" itemprop="datePublished">2024-12-12</time></div>
+  <span><a href="/to.read/w/iter.json/">iter.json: A Powerful and Efficient Way to Iterate and Manipulate JSON in Go</a></span>
+</li>
+  </ul>
+</section>
+<div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social"><span class="social">
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+</span>
+</div>
+</section>
+<p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+</div>
+    </div>
+  </article>
+  </main>
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#your-loop-body-becomes-a-function">Your loop body becomes a function</a></li><li><a href="#whos-driving-push-iterators">Who&#39;s driving: push iterators</a></li><li><a href="#saying-stop-when-yield-returns-false">Saying stop: when yield returns false</a></li><li><a href="#what-the-compiler-writes-for-you">What the compiler writes for you</a></li><li><a href="#pull-asking-for-the-next-value">Pull: asking for the next value</a></li><li><a href="#lazy-pipelines-filter-map-take">Lazy pipelines: Filter, Map, Take</a></li><li><a href="#iterators-in-the-standard-library">Iterators in the standard library</a></li><li><a href="#when-to-reach-for-one">When to reach for one, and a few traps</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">How Go iterators work</a></div>      <nav class="toc-nav"><ul><li><a href="#your-loop-body-becomes-a-function">Your loop body becomes a function</a></li><li><a href="#whos-driving-push-iterators">Who&#39;s driving: push iterators</a></li><li><a href="#saying-stop-when-yield-returns-false">Saying stop: when yield returns false</a></li><li><a href="#what-the-compiler-writes-for-you">What the compiler writes for you</a></li><li><a href="#pull-asking-for-the-next-value">Pull: asking for the next value</a></li><li><a href="#lazy-pipelines-filter-map-take">Lazy pipelines: Filter, Map, Take</a></li><li><a href="#iterators-in-the-standard-library">Iterators in the standard library</a></li><li><a href="#when-to-reach-for-one">When to reach for one, and a few traps</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.iter%2F&amp;text=How&#43;Go&#43;iterators&#43;work" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.iter%2F&amp;t=How&#43;Go&#43;iterators&#43;work" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.iter%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=How&#43;Go&#43;iterators&#43;work&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.iter%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/go.iter/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+<footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+</div>
+</body>
+</html>

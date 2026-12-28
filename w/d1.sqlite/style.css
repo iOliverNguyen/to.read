@@ -1,0 +1,97 @@
+/* How D1 works: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+.ia .mono { font-family: var(--mono); font-size: 0.85em; }
+.ia .sublabel { font-family: var(--mono); font-size: 13px; margin: 0.7rem 0 0.3rem; }
+.ia .sublabel .small, .ia .mig-h .small { font-size: 12px; font-weight: 400; }
+
+/* Demos 1 and 8: labelled bars */
+.ia .bars { margin-top: 0.7rem; display: grid; gap: 0.45rem; }
+.ia .bar-row { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 5.5rem; gap: 0.6rem; align-items: center; font-family: var(--mono); font-size: 13px; }
+.ia .bar-track { height: 16px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; position: relative; }
+.ia .bar-fill { height: 100%; background: var(--teal); min-width: 2px; }
+.ia .bar-fill.hot { background: var(--red); }
+.ia .bar-mark { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.ia .bar-val { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Demo 2: pages and log */
+.ia .sqlrow { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.ia .sqlrow input { flex: 1 1 14rem; min-width: 0; font-family: var(--mono); font-size: 16px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--fg); }
+.ia .pgrid { display: flex; flex-wrap: wrap; gap: 5px; min-height: 40px; }
+.ia button.pg { width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; font-size: 12px; line-height: 1; color: var(--muted); transition: background 0.35s; }
+.ia button.pg.hit { background: var(--red); border-color: var(--red); color: #fff; }
+.ia button.pg.sel { box-shadow: 0 0 0 2px var(--fg); }
+.ia .logstrip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; min-height: 58px; }
+.ia .logent { flex: 0 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; font-family: var(--mono); font-size: 12px; line-height: 1.4; }
+.ia .logent.last { border-color: var(--red); }
+.ia .logent .lp { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; max-width: 13rem; }
+.ia .logent i { font-style: normal; background: var(--fg); color: #fff; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+.ia pre.hex { font-size: 12px; line-height: 1.5; max-height: 18rem; overflow: auto; background: var(--card); white-space: pre; font-variant-ligatures: none; }
+.ia pre.hex .z { color: #c4bdb5; }
+.ia pre.hex .a { color: var(--red); }
+
+/* Demo 3: quorum */
+.ia #quorum-svg { width: 100%; height: auto; display: block; }
+.ia #quorum-svg .fol { cursor: pointer; }
+.ia #quorum-svg .fol:focus { outline: none; }
+.ia #quorum-svg .fol:focus-visible circle { stroke-width: 4; }
+
+/* Demo 4: Time Travel */
+.ia .tt-track { position: relative; height: 34px; margin: 0.4rem 8px 0; }
+.ia .tt-track::before { content: ""; position: absolute; left: 0; right: 0; top: 24px; border-top: 2px solid var(--line); }
+.ia .tt-ev { position: absolute; top: 19px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--fg); }
+.ia .tt-ev.replay { background: var(--teal); box-shadow: 0 0 0 3px rgba(86,124,119,0.3); }
+.ia .tt-ev.future { background: #cfc8c1; }
+.ia .tt-ev.bad { background: var(--red); }
+.ia .tt-ev.restore { background: #fff; box-shadow: inset 0 0 0 3px var(--teal); }
+.ia .tt-snap { position: absolute; top: 2px; width: 11px; height: 11px; margin-left: -5.5px; background: #cfc8c1; border-radius: 2px; }
+.ia .tt-snap.used { background: var(--teal); }
+.ia #tt-range { display: block; margin: 0.2rem 0 0.5rem; }
+.ia .tt-now { font-family: var(--mono); font-size: 14px; line-height: 1.5; min-height: 3em; overflow-wrap: anywhere; }
+.ia .tt-now b.t { color: var(--red); }
+.ia .tt-how { font-family: var(--mono); font-size: 13px; color: var(--teal); min-height: 1.6em; }
+.ia #tt-rows { min-height: 11.5rem; }
+.ia #tt-rows table { margin: 0.4rem 0; }
+.ia .tt-total { font-size: 13px; }
+.ia table.rows { font-family: var(--mono); }
+.ia .demo table.rows.rows td, .ia .demo table.rows.rows th { font-size: 13px; padding: 3px 8px; font-weight: 400; }
+.ia .demo table.rows.rows th { font-weight: 600; }
+
+/* Demo 5: migrations */
+.ia .mig-files { display: grid; gap: 0.3rem; margin-bottom: 0.4rem; }
+.ia .mig-file { font-family: var(--mono); font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.6rem; line-height: 1.5; overflow-wrap: anywhere; }
+.ia .mig-file b { font-weight: 600; }
+.ia .mig-file span { color: var(--muted); }
+.ia #mig .chk { margin: 0.2rem 0 0.8rem; }
+.ia .mig-db { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.7rem; min-width: 0; }
+.ia .mig-h { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.ia .mig-cols { font-family: var(--mono); font-size: 13px; color: var(--muted); min-height: 3.2em; margin: 0.3rem 0; overflow-wrap: anywhere; }
+.ia .mig-list { font-family: var(--mono); font-size: 13px; line-height: 1.7; min-height: 6.8em; margin-bottom: 0.5rem; }
+.ia .mig-list .bad { color: var(--red); }
+.ia .mig-list .todo-m { color: #aaa29a; }
+
+/* Demo 6: replicas */
+.ia .rep-view { background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 0.5rem 0; }
+.ia #rep-svg { display: block; width: 100%; }
+.ia #rep pre.rep-code { font-size: 13px; margin: 0.6rem 0 0; white-space: normal; }
+.ia #rep pre.rep-code code { display: block; width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Demo 7: compat */
+.ia #compat-chips .chip::before { content: attr(data-mark) " "; color: var(--muted); }
+.ia #compat-chips .chip[data-mark="✗"]::before { color: var(--red); }
+.ia #compat-chips .chip.on::before { color: #fff; }
+.ia .cp { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 0.9rem; margin-top: 0.5rem; min-height: 15rem; }
+.ia .cp pre { margin: 0 0 0.6rem !important; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ia .cp dl { margin: 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.35rem 0.8rem; font-size: 15px; line-height: 1.5; }
+.ia .cp dt { font-family: var(--mono); font-size: 13px; color: var(--muted); padding-top: 1px; }
+.ia .cp dd { margin: 0; overflow-wrap: anywhere; }
+.ia .cp dd.reply { font-family: var(--mono); font-size: 13px; }
+.ia .cp dd.reply.no { color: var(--red); }
+
+.ia table.vs td:first-child { color: var(--muted); }
+.ia details.faq > p { margin: 0 0.9rem 0.8rem; }
+
+@media (max-width: 680px) {
+  .ia .bar-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.15rem; }
+  .ia .bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .ia .cp dl { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .ia .cp dd { margin-bottom: 0.4rem; }
+}

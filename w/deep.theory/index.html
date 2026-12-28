@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why deep learning works: a steam engine theory | Oliver Nguyen</title>
+  <meta name="description" content="The Principles of Deep Learning Theory, made playable. Send a circle through a 30-layer random network and tune the one knob that decides whether it survives, drag a network across the depth-width map …">
+<link rel="canonical" href="https://olivernguyen.io/to.read/w/deep.theory/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Why deep learning works: a steam engine theory">
+  <meta property="og:description" content="The Principles of Deep Learning Theory, made playable. Send a circle through a 30-layer random network and tune the one knob that decides whether it survives, drag a network across the depth-width map …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/deep.theory/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/deep.theory.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why deep learning works: a steam engine theory">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/deep.theory.png">
+  <meta name="twitter:title" content="Why deep learning works: a steam engine theory">
+  <meta name="twitter:description" content="The Principles of Deep Learning Theory, made playable. Send a circle through a 30-layer random network and tune the one knob that decides whether it survives, drag a network across the depth-width map …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <link rel="manifest" href="/to.read/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#f2f0ee">
+  <style>
+    @media (display-mode: window-controls-overlay) {
+      body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 1000; height: env(titlebar-area-height, 0px); background: var(--bg); app-region: drag; -webkit-app-region: drag; }
+      body { padding-top: env(titlebar-area-height, 0px); }
+      #header-post { padding-top: calc(3.5rem + env(titlebar-area-height, 0px)); }
+      #header-post #menu-icon { top: calc(0.3rem + env(titlebar-area-height, 0px)); }
+    }
+  </style>
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-26T00:00:00Z","datePublished":"2026-12-26T00:00:00Z","description":"The Principles of Deep Learning Theory, made playable. Send a circle through a 30-layer random network and tune the one knob that decides whether it survives, drag a network across the depth-width map …","headline":"Why deep learning works: a steam engine theory","image":"https://olivernguyen.io/to.read/og/deep.theory.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/deep.theory/","url":"https://olivernguyen.io/to.read/w/deep.theory/"}</script>
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="/to.read/lib/ia/challenge.js" data-store="dt"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <h1 class="posttitle" itemprop="name headline">
+        Why deep learning works: a steam engine theory 🚂
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          <time datetime="2026-12-26" itemprop="datePublished">2026-12-26</time>          &nbsp;·&nbsp; ~30 min          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>        </div>
+        <div class="article-tag">
+<a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>        </div>
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever asked why deep learning works, and got a shrug? Pile up billions of random numbers, nudge them downhill, and the pile writes poems. Classic statistics says a model with more knobs than data should memorise and fail. It doesn't. For years the honest answer was "nobody knows, but it does".</p>
+<p class="hook">In 2021 two physicists, Daniel Roberts and Sho Yaida, working with the mathematician Boris Hanin, published a 450-page attempt at a better answer: <em>The Principles of Deep Learning Theory</em>. It's a beautiful book, and it opens with Gaussian integrals. Let's play with its ideas instead. By the end you'll know which two numbers decide whether a deep network can learn at all, and what the theory can and can't tell us.</p>
+
+<p class="small">Every figure is live and runs real random networks in this page. Under them, the drawers show <strong>▦ Numbers</strong>, <strong>∑ Math</strong> and <strong>🐍 Python</strong> (real NumPy, in your browser). You don't need them to follow along. If "layer" or "activation" are new words, start with <a href="../neural.network/">the neural network article</a>.</p>
+
+<hr>
+
+<h2 id="count-the-steam">Don't follow the molecules</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 440 262" role="img" aria-label="Two rows. Top: a box of gas with many molecules becomes, zoomed out, two numbers: temperature and pressure. Bottom: a neural network with many weights becomes, zoomed out, three numbers: size, wobble and learning.">
+  <defs><marker id="ov-ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-size="14" fill="#22272a">
+    <rect x="8" y="10" width="146" height="86" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <g id="ov-gas"></g>
+    <text x="81" y="116" text-anchor="middle" fill="#6b6b6b">10²³ molecules</text>
+    <path d="M166,53 L257,53" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-ah)"/>
+    <text x="212" y="43" text-anchor="middle" fill="#6b6b6b">zoom out</text>
+    <rect x="268" y="10" width="164" height="38" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="350" y="34" text-anchor="middle">temperature</text>
+    <rect x="268" y="58" width="164" height="38" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="350" y="82" text-anchor="middle">pressure</text>
+
+    <rect x="8" y="146" width="146" height="86" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <g id="ov-net"></g>
+    <text x="81" y="252" text-anchor="middle" fill="#6b6b6b">billions of weights</text>
+    <path d="M166,189 L257,189" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-ah)"/>
+    <text x="212" y="179" text-anchor="middle" fill="#6b6b6b">zoom out</text>
+    <rect x="268" y="146" width="164" height="26" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="350" y="164" text-anchor="middle">size</text>
+    <rect x="268" y="176" width="164" height="26" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="350" y="194" text-anchor="middle">wobble</text>
+    <rect x="268" y="206" width="164" height="26" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="350" y="224" text-anchor="middle">learning</text>
+  </g>
+</svg>
+<figcaption>The plan of the book. A box of gas is hopeless molecule by molecule, and simple once you zoom out. The claim is that a neural network is the same.</figcaption>
+</figure>
+
+<p>People built steam engines long before they understood steam. Then thermodynamics arrived with a few numbers, temperature and pressure among them, that said how good an engine could ever be. Nobody tracked a single molecule. Only later did physicists explain <em>why</em> those numbers are enough: with so many molecules, the individual details average out.</p>
+
+<p>Today we build neural networks the way we built steam engines. We know they run, and we tune them by trial. The book's bet is that <strong>a network has its own temperature and pressure</strong>: a few big-picture quantities you can compute from the design alone, before training starts. Physicists call this an <strong>effective theory</strong>: ignore the parts you can't see from far away, and keep exactly what matters.</p>
+
+<p>We'll meet three quantities: the <strong>size</strong> of the signal, its <strong>wobble</strong> from one random network to the next, and how it <strong>learns</strong>. To see any of them, we first have to stop looking at one network.</p>
+
+<h2 id="ask-a-thousand-networks">Ask a thousand networks: the ensemble</h2>
+
+<p>A network starts life random. Every weight is a dice roll, so before training it computes some arbitrary function. Asking "what does <em>this</em> random network do?" is like asking where one molecule is. The better question is: <strong>if I roll the dice a thousand times, what do I usually get?</strong> That collection of networks is called an <strong>ensemble</strong>.</p>
+
+<figure class="demo wide" id="ens">
+  <div class="demo-label">Demo 1 · Four thousand random networks</div>
+  <div class="grid2">
+    <div><p class="dt-cap">40 of the networks, as curves f(x)</p><canvas class="dt-cv dt-drag" id="ens-cv" tabindex="0" aria-label="Forty random functions. Drag the vertical line, or use the arrow keys, to pick an input x."></canvas></div>
+    <div><p class="dt-cap">all 4,000 outputs at the dashed line</p><canvas class="dt-cv" id="ens-hist" aria-label="Histogram of 4000 network outputs at the chosen input, with a bell curve on top."></canvas></div>
+  </div>
+  <div class="controls"><label class="sl dt-sl">width n <input type="range" id="ens-n" min="0" max="7" step="1" value="0"><output id="ens-nv"></output></label></div>
+  <div class="btns"><button id="ens-new">🎲 new dice</button><button id="ens-reset">reset</button></div>
+  <div class="readout small dt-read" id="ens-read"></div>
+  <figcaption>Each network has one hidden layer of <b>n</b> ReLU neurons. Slide <b>width n</b> up from 1: the bent sticks become smooth random curves, and the histogram fills the <span class="teal">teal bell</span>. Drag the <b>dashed line</b> to ask about another input.</figcaption>
+  <details class="panel" data-math="ens">
+    <summary>∑ Math</summary>
+    <p>Each network is \(f(x) = \sqrt{2/n}\,\sum_i v_i\,\mathrm{ReLU}(w_i x + b_i)\), with every \(v_i, w_i, b_i\) drawn from a normal distribution with variance 1. Averaged over the dice, its variance doesn't depend on the width:</p>
+    <div class="texlive" id="ens-tex"></div>
+    <p>The shape does. <em>Excess kurtosis</em> measures how much fatter the tails are than a bell curve's (0 means a perfect bell). For this network it is exact, for every width:</p>
+    <div class="texlive" id="ens-tex2"></div>
+  </details>
+  <details class="panel py" data-py="ens">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: n (the width), x (the dashed line)
+import numpy as np
+rng = np.random.default_rng(0)
+M = min(20000, 1_000_000 // n)          # how many networks
+
+w, b, v = rng.standard_normal((3, M, n))
+f = np.sqrt(2/n) * (v * np.maximum(0, w*x + b)).sum(axis=1)
+
+var  = (f**2).mean()
+kurt = (f**4).mean() / var**2 - 3
+print(f"{M} networks of width {n}, at x = {x:.2f}")
+print(f"variance         {var:.3f}   theory 1 + x² = {1 + x*x:.3f}")
+print(f"excess kurtosis  {kurt:.3f}   theory 15/n   = {15/n:.3f}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With one neuron, each network is a bent stick, and the histogram is a spike with long tails. With 128 neurons, no single one matters. The output is a sum of many small random votes, and such sums always make a bell curve. That's the <strong>central limit theorem</strong>, and Radford Neal noticed in the 1990s that it applies to wide neural networks.</p>
+
+<p>This is the first gift of size: <strong>an infinitely wide network is simpler than a small one</strong>. A bell curve centred on zero needs only one number, its variance. The book calls it the <strong>kernel</strong>, \(K\). We'll call it the <strong>size</strong> of the signal.</p>
+
+<p>The second gift is subtler. Real networks aren't infinite, but we know how far off the bell curve they are: the error here is exactly \(15/n\). Double the width, halve the error. So we can begin with the simple infinite network and add a small correction in \(1/n\). That's the method of the whole book, and it's how physicists have handled hard problems for a century.</p>
+
+<p>So far the network has one hidden layer. What happens to the size when we stack thirty?</p>
+
+<h2 id="the-knob">The knob that decides everything: criticality</h2>
+
+<p>Let's send something we can see through a deep network: a circle. Its points are the inputs, and each layer moves them. The network has 30 layers of 64 neurons with random weights and no training at all. We'll look at two neurons of each layer, and use their values as x and y.</p>
+
+<p>There's one knob. Weights are rolled with variance \(C_W / n\), so <strong>\(C_W\) says how strong the weights are</strong>. Every layer applies the same strength again, and doing something thirty times is a dangerous game.</p>
+
+<figure class="demo wide" id="crit">
+  <div class="demo-label">Demo 2 · A circle goes into a deep network</div>
+  <div class="grid2">
+    <div><p class="dt-cap" id="crit-cap"></p><canvas class="dt-cv" id="crit-cv" aria-label="The circle as seen by two neurons of the chosen layer."></canvas></div>
+    <div><p class="dt-cap">layer by layer, log scale</p><canvas class="dt-cv dt-drag" id="crit-chart" tabindex="0" aria-label="Size of the signal and gap between neighbouring points at each layer, measured and predicted. Click, drag or use the arrow keys to pick a layer."></canvas>
+      <div class="legend"><span><span class="dt-key r"></span>size</span><span><span class="dt-key t"></span>gap between neighbours</span><span><span class="dt-key dash k"></span>theory</span></div></div>
+  </div>
+  <div class="btns" id="crit-act"><span class="lbl">activation</span><button class="chip on" data-a="tanh">tanh</button><button class="chip" data-a="relu">ReLU</button><button class="chip" data-a="sigmoid">sigmoid</button></div>
+  <div class="controls">
+    <label class="sl dt-sl"><span>strength C<sub>W</sub></span> <input type="range" id="crit-cw" min="0.3" max="4" step="0.01" value="3"><output id="crit-cwv"></output></label>
+    <label class="sl dt-sl">layer <input type="range" id="crit-l" min="1" max="30" step="1" value="14"><output id="crit-lv"></output></label>
+  </div>
+  <div class="btns"><button class="primary" id="crit-play">▶ walk the layers</button><button id="crit-star">set critical</button><button id="crit-torch">PyTorch default</button><button class="chip" id="crit-fit" aria-pressed="false">zoom to fit</button><button id="crit-new">🎲 new weights</button><button id="crit-reset">reset</button></div>
+  <div class="readout small dt-read" id="crit-read"></div>
+  <figcaption>Slide <b>strength</b> down and watch the tangle relax into a clean loop, then shrink to a dot. Slide <b>layer</b>, or press <b>▶ walk the layers</b>, to follow the circle down the network. The two dots start 10° apart: the <span class="teal">teal line</span> tracks that distance, averaged around the circle. Colours mark the two halves of the circle.</figcaption>
+  <details class="panel" data-mat="crit">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="crit">
+    <summary>∑ Math</summary>
+    <p>In a very wide network, the size of one layer depends only on the size of the one before. Thousands of weights collapse into one line (angle brackets mean "average over a bell curve with variance \(K\)"):</p>
+    <div class="texlive" id="crit-tex"></div>
+    <p>A small gap \(D\) between two neighbouring inputs has its own multiplier, the average squared slope of the activation. The network is <strong>critical</strong> when neither quantity grows or shrinks exponentially:</p>
+    <div class="texlive" id="crit-tex2"></div>
+    <p>The dashed lines are these two recursions, computed without a single weight. (For the gap we use the full version, which also holds when \(D\) is large.) Biases are set to zero here.</p>
+  </details>
+  <details class="panel py" data-py="crit">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: act, CW, L (number of layers), n (width)
+import numpy as np
+rng = np.random.default_rng(1)
+sigma = {"tanh": np.tanh, "relu": lambda z: np.maximum(0, z),
+         "sigmoid": lambda z: 1 / (1 + np.exp(-z))}[act]
+
+t = np.linspace(0, 2*np.pi, 36, endpoint=False)           # points 10° apart
+x = np.sqrt(2) * np.stack([np.cos(t), np.sin(t)])
+
+z = np.sqrt(CW/2) * rng.standard_normal((n, 2)) @ x        # layer 1
+g = np.linspace(-8, 8, 2001)                               # theory: a bell curve on a grid
+bell = np.exp(-g**2 / 2); bell /= bell.sum()
+K = CW                                                     # its size at layer 1
+for l in range(1, L + 1):
+    if l in (1, 2, 5, 10, 20, L):
+        gap = ((z - np.roll(z, -1, axis=1))**2).mean()
+        print(f"layer {l:2d}  size {(z**2).mean():9.2e} (theory {K:9.2e})  gap {gap:9.2e}")
+    z = np.sqrt(CW/n) * rng.standard_normal((n, n)) @ sigma(z)
+    K = CW * (bell * sigma(np.sqrt(K) * g)**2).sum()
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Three things can go wrong, and you can find all of them:</p>
+
+<ul>
+  <li><strong>The signal dies.</strong> With tanh and \(C_W = 0.6\), every layer keeps at most 60% of the size. By layer 30 the circle is a dot, and the output knows nothing about the input.</li>
+  <li><strong>The signal explodes.</strong> With ReLU and \(C_W = 2.5\), each layer multiplies the size by 1.25. That sounds mild, but over 29 steps it's a factor of about 650 on average. (The network you see grows less than its dashed line. Hold that thought until Demo 3.)</li>
+  <li><strong>The signal shatters.</strong> With tanh and \(C_W = 3\), the size is fine because tanh can't exceed 1. But neighbours drift apart until two nearly identical photos of a cat look unrelated. This is <strong>chaos</strong>, in the technical sense.</li>
+</ul>
+
+<p>Between them sits a narrow setting where the signal gets through: \(C_W = 1\) for tanh, \(C_W = 2\) for ReLU. Physicists call it a <strong>critical point</strong>, the same word they use for water balanced between liquid and vapour. The dashed lines on the chart go from steep to nearly flat. <strong>A network can only be deep if it sits near this point.</strong></p>
+
+<p>Now try <b>sigmoid</b>, the activation of the early textbooks. No slider position saves it: the size settles, but the gap always collapses, and every input ends up looking the same. The book proves it can't be tuned to criticality with zero-mean random weights. The culprit is that sigmoid(0) = ½ instead of 0, so every layer adds the same offset to every input. Theory explains something people learned the hard way.</p>
+
+<p>And press <b>PyTorch default</b>. <code>nn.Linear</code> rolls weights with variance \(1/(3n)\), so \(C_W = 1/3\). For a deep plain ReLU stack that loses a factor of 6 per layer (only the small random biases keep it from fading to nothing). It's why people reach for <code>kaiming_normal_</code>, which is exactly \(C_W = 2\), and why normalization layers help so much: they reset the size at each step.</p>
+
+<h2 id="luck">Same recipe, different luck: the ratio L/n</h2>
+
+<p>Criticality fixes the <em>average</em> network. But you never train the average network. You train one, with one roll of the dice. Look at Demo 2 again with ReLU at \(C_W = 2\): the dashed theory line is perfectly flat, but the red line wanders off, and by layer 30 it's about 20 times too low. Press <b>🎲 new weights</b> and it ends somewhere else. Each layer adds a little random error, and the next layer builds on it.</p>
+
+<p>So how lucky do you have to be? It depends on two numbers of your design: the <strong>depth</strong> \(L\) and the <strong>width</strong> \(n\). Here's the whole map.</p>
+
+<figure class="demo wide" id="map">
+  <div class="demo-label">Demo 3 · Drag a network across the map</div>
+  <div class="grid2">
+    <div><p class="dt-cap">every point is a design: depth up, width across</p><canvas class="dt-cv dt-drag" id="map-cv" tabindex="0" aria-label="A map of network designs, width across and depth up. Drag the point or use the arrow keys."></canvas></div>
+    <div><p class="dt-cap" id="map-cap"></p><canvas class="dt-cv" id="map-sw" aria-label="The size of the signal through the layers, for many random networks of the chosen design."></canvas>
+      <div class="legend"><span><span class="dt-key k"></span>within 2× of the right size</span><span><span class="dt-key r"></span>too big</span><span><span class="dt-key t"></span>too small</span></div></div>
+  </div>
+  <div class="btns" id="map-pre"><span class="lbl">try depth × width</span><button class="chip" data-l="16" data-n="64">16 × 64</button><button class="chip" data-l="4" data-n="256">4 × 256</button><button class="chip" data-l="8" data-n="64">8 × 64</button><button class="chip" data-l="32" data-n="256">32 × 256</button><button class="chip" data-l="32" data-n="32">32 × 32</button><button class="chip" data-l="64" data-n="8">64 × 8</button></div>
+  <div class="readout small dt-read" id="map-read"></div>
+  <figcaption>Drag the <b>red dot</b>. On the right, 300 random ReLU networks of that design, all perfectly critical, carry the same input. Move along the dotted line, where depth ÷ width stays the same, and the final spread barely changes. Move up and to the left, and luck takes over.</figcaption>
+  <details class="panel" data-math="map">
+    <summary>∑ Math</summary>
+    <p>Call the size at the last layer \(G\), with average 1. One ReLU layer multiplies \(\langle G^2 \rangle\) by exactly \(1 + 5/n\). After \(L - 1\) of them:</p>
+    <div class="texlive" id="map-tex"></div>
+    <p>The book derives the first-order version, \(\nu L/n\), for whole families of activations: \(\nu = 5\) for ReLU, \(\nu = 2\) for linear, and \(\nu = 2/3\) for tanh and its relatives. The number in front changes. The ratio \(L/n\) doesn't.</p>
+    <p>The demo takes one exact shortcut. For ReLU, the next size is a sum of \(k\) squared normals, where \(k\) is the number of neurons that are on, so we draw it directly instead of rolling all \(n^2\) weights. The Python below rolls every weight.</p>
+  </details>
+  <details class="panel py" data-py="map">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: L (depth), n (width). Real weight matrices, no shortcut.
+import numpy as np
+rng = np.random.default_rng(2)
+M = int(max(8, min(400, 4e7 / (L * n * n))))      # fewer networks when they are big
+
+G = []
+for _ in range(M):
+    z = rng.standard_normal(n)                      # layer 1, size 1
+    for l in range(L - 1):
+        h = np.maximum(0, z)
+        size = 2/n * (h @ h)
+        z = np.sqrt(2/n) * rng.standard_normal((n, n)) @ h
+    G.append(size)
+G = np.array(G)
+
+print(f"{M} networks, depth {L}, width {n}: L/n = {L/n:.3f}")
+print(f"average size    {G.mean():.3f}   (theory 1)")
+print(f"typical (median){np.median(G):6.3f}")
+print(f"wobble          {((G - 1)**2).mean():.3f}   theory {(1 + 5/n)**(L-1) - 1:.3f}")
+print(f"within 2x       {((G > .5) & (G < 2)).mean():.0%}")
+if L/n > 0.3: print("(big wobble: a few freak networks dominate, so this estimate is noisy)")
+elif M < 200: print(f"(only {M} networks, to keep this quick, so the wobble is a rough estimate)")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>This is the central result of the book: <strong>what matters is neither depth nor width, but depth divided by width</strong>. A network 8 layers deep and 64 wide has about the same wobble (0.69) as one 32 deep and 256 wide (0.82). The ratio \(r = L/n\) splits the map into three countries:</p>
+
+<ul>
+  <li><strong>\(r\) close to 0: simple.</strong> All networks of the design behave alike. The bell curve is the whole story.</li>
+  <li><strong>\(r\) small but not zero: effectively deep.</strong> A bit of wobble, a small correction, everything still under control.</li>
+  <li><strong>\(r\) near 1 or above: overly deep.</strong> Every network is its own accident. The average is held up by a few freak giants while the typical signal is nearly gone. No recipe works reliably here.</li>
+</ul>
+
+<p>Real models live firmly in the middle country, on the wide side:</p>
+
+<div class="tablewrap"><table>
+  <tr><th>model</th><th>layers L</th><th>width n</th><th>L / n</th></tr>
+  <tr><td>GPT-2 small</td><td>12</td><td>768</td><td>0.016</td></tr>
+  <tr><td>GPT-3</td><td>96</td><td>12,288</td><td>0.008</td></tr>
+  <tr><td>Llama 3.1 8B</td><td>32</td><td>4,096</td><td>0.008</td></tr>
+  <tr><td>Llama 3.1 405B</td><td>126</td><td>16,384</td><td>0.008</td></tr>
+</table></div>
+
+<p>Don't read too much into this. These are transformers with residual connections and normalization, and the book's formulas are for plain stacks of layers. But it's hard not to notice that as models grew more than a thousandfold, <strong>depth and width grew together</strong>.</p>
+
+<p>If wobble is bad, why not make everything enormously wide and set \(r\) to zero? Because then something else dies.</p>
+
+<h2 id="frozen-twin">The frozen twin: why infinite width can't learn features</h2>
+
+<p>So far nothing has been trained. Training nudges the weights, and nudging them for one example also moves the output at every other example. How much? That's the third quantity, a table with one number for each pair of inputs: the <strong>neural tangent kernel</strong>, or NTK. If the entry for two photos is large, learning about one teaches the network about the other.</p>
+
+<p>In 2018 Arthur Jacot and colleagues found something striking. In an infinitely wide network, <strong>this table never changes during training</strong>. So many weights share the work that each one barely moves. The network ends up equivalent to a much simpler machine: a linear model with a fixed notion of which inputs are similar, decided by the dice at the start.</p>
+
+<p>We can build that simpler machine for any network: compute the table once at the start, freeze it, and train with it. Let's race a real network against its frozen twin.</p>
+
+<figure class="demo wide" id="duel">
+  <div class="demo-label">Demo 4 · A network and its frozen twin</div>
+  <canvas class="dt-cv dt-drag" id="duel-cv" tabindex="0" aria-label="Six data points, the trained network's curve and the frozen twin's curve. Drag the points up and down, or pick one with the left and right arrow keys and move it with up and down."></canvas>
+  <div class="legend"><span><span class="dt-key r"></span>the real network</span><span><span class="dt-key dash t"></span>its frozen twin</span><span><span class="dt-key g"></span>both, before training</span></div>
+  <div class="btns" id="duel-n"><span class="lbl">width n</span><button class="chip on" data-n="16">16</button><button class="chip" data-n="64">64</button><button class="chip" data-n="256">256</button></div>
+  <div class="btns"><button class="primary" id="duel-run">▶ train 1600 steps</button><button id="duel-back">⟲ before training</button><button id="duel-new">🎲 new weights</button><button id="duel-reset">reset points</button></div>
+  <div class="readout small dt-read" id="duel-read"></div>
+  <figcaption>Pick a <b>width</b> and press <b>▶ train</b>. Both start from the same curve and see the same six points with the same step size. Drag the <b>points</b> to give them a new task. Compare 16 with 256: where do the two curves part, and how much of the kernel is left unchanged?</figcaption>
+  <details class="panel" data-mat="duel">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="duel">
+    <summary>∑ Math</summary>
+    <p>One step of gradient descent moves the output at any input \(x\) by the errors on the training points, weighted by the kernel \(\Theta\):</p>
+    <div class="texlive" id="duel-tex"></div>
+    <p>The twin uses the first term only, with \(\Theta\) frozen at its starting value. The step size \(\eta\) is kept small enough for the kernel of the moment, and both use the same one. The book computes the next terms: \(\Theta\) itself moves during training, by an average amount proportional to \(L/n\). That movement is called <strong>representation learning</strong>.</p>
+    <div class="texlive" id="duel-tex2"></div>
+  </details>
+  <details class="panel py" data-py="duel">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: xs, ys (the six points), n (width)
+import numpy as np
+rng = np.random.default_rng(3)
+x, y = np.array(xs), np.array(ys)
+CW, CB = 1.5, 0.1
+S0, S, B = np.sqrt(CW), np.sqrt(CW/n), np.sqrt(CB)
+w1, b1, b2, v = rng.standard_normal((4, n))
+W2 = rng.standard_normal((n, n))
+
+def grads():
+    """output and d(output)/d(weights), for each point"""
+    h1 = np.tanh(S0*np.outer(x, w1) + B*b1)
+    h2 = np.tanh(S*h1 @ W2.T + B*b2)
+    d2 = S * v * (1 - h2**2)
+    d1 = S * (d2 @ W2) * (1 - h1**2)
+    return S*h2 @ v, [S0*x[:, None]*d1, B*d1, S*d2[:, :, None]*h1[:, None, :], B*d2, S*h2]
+
+def ntk(g):
+    return sum(a.reshape(len(x), -1) @ a.reshape(len(x), -1).T for a in g)
+
+f, g = grads()
+T0 = ntk(g)
+top = lambda T: np.linalg.eigvalsh(T).max()
+twin = f.copy()
+for step in range(1600):
+    f, g = grads()
+    if step % 10 == 0:                      # small steps, the same for both
+        lr = min(0.25 / top(T0), 1 / top(ntk(g)))
+    e = lr * (f - y)
+    for p, dp in zip((w1, b1, W2, b2, v), g):
+        p -= np.tensordot(e, dp, axes=1)
+    twin -= lr * T0 @ (twin - y)
+
+f, g = grads()
+T = ntk(g)
+print("kernel moved by", f"{np.linalg.norm(T - T0) / np.linalg.norm(T0):.0%}")
+print("network errors ", (f - y).round(3))
+print("twin errors    ", (twin - y).round(3))
+show("kernel before", T0); show("kernel after", T)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+    <div class="pyvals"></div>
+  </details>
+</figure>
+
+<p>At width 256, the twin is an excellent stand-in: the two curves nearly overlap, and the kernel moves by a modest amount. That's a remarkable thing to be able to say. <strong>A wide network, trained with all its nonlinear machinery, is predicted by simple linear algebra.</strong> We solved a neural network.</p>
+
+<p>But look at what we gave up. The twin never changes its mind about what's similar to what. Its hidden layers stay as random as they were at birth. In a real image network the early layers learn edges and the later ones learn eyes and wheels, and in the infinite limit none of that happens. At width 16 the kernel changes by more than its own size: that network is building its own features for these six points.</p>
+
+<p>The book's second big result puts the two halves together. <strong>The wobble that makes networks unreliable and the movement that lets them learn features come from the same place, and both grow like \(L/n\).</strong> Remove one and you lose the other. A useful network needs a little chaos in its budget.</p>
+
+<h2 id="just-deep-enough">Just deep enough: the best ratio</h2>
+
+<p>If too little depth means no features, and too much means all luck, there should be a best value between them. In an appendix, the authors estimate it with information theory. They ask: how much do two halves of the last layer know about each other? In an infinitely wide network the answer is nothing, because its neurons are independent. A bit of depth ties them together. Too much depth and the noise wins.</p>
+
+<figure class="demo" id="info">
+  <div class="demo-label">Demo 5 · Find the peak</div>
+  <canvas class="dt-cv" id="info-cv" aria-label="Shared information as a function of depth over width, rising to a peak and falling."></canvas>
+  <div class="btns" id="info-act"><span class="lbl">activation</span><button class="chip on" data-a="relu">ReLU</button><button class="chip" data-a="linear">linear</button><button class="chip" data-a="tanh">tanh</button></div>
+  <div class="controls"><label class="sl dt-sl">last layer <input type="range" id="info-n" min="2" max="50" step="2" value="10"><output id="info-nv"></output></label></div>
+  <div class="btns"><button id="info-reset">reset</button></div>
+  <div class="readout small dt-read" id="info-read"></div>
+  <figcaption>Switch the <b>activation</b> and slide the size of the <b>last layer</b>. The peak marks the ratio L/n at which the two halves share the most. The other activations stay behind in grey.</figcaption>
+  <details class="panel" data-math="info">
+    <summary>∑ Math</summary>
+    <p>Equation (A.71) in the book, for a last layer of \(n_L\) neurons split into two halves of \(m = n_L/2\). The first term is depth helping, the second is depth hurting:</p>
+    <div class="texlive" id="info-tex"></div>
+    <p>Setting the slope to zero gives the peak:</p>
+    <div class="texlive" id="info-tex2"></div>
+  </details>
+  <details class="panel py" data-py="info">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: nL (neurons in the last layer)
+import numpy as np
+def info(r, nu, m1, m2):
+    a = nu * r
+    return m1*m2/8 * a**2 - m1*m2*(20 + 3*m1 + 3*m2)/48 * a**3
+
+r = np.linspace(0, 1, 200_001)
+for name, nu in [("ReLU", 5), ("linear", 2), ("tanh", 2/3)]:
+    best = r[np.argmax(info(r, nu, nL/2, nL/2))]
+    print(f"{name:7s} best L/n = {best:.4f}   formula {4/(20 + 3*nL)/nu:.4f}   depth for width 512: {best*512:.0f}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>With 10 output neurons, the estimate for ReLU is \(L/n = 0.016\): a plain network 512 wide should have about 8 layers. For tanh it's 0.12, seven and a half times deeper, because tanh networks wobble less. Treat these as estimates of scale, not recipes. The calculation knows nothing about your data, and keeps only the first two terms.</p>
+
+<p>There's a famous way out of the limit. <strong>Residual connections</strong> let each layer add a small change to its input instead of replacing it. In the book's language that shrinks the wobble per layer, and the best ratio moves up. It's one explanation of why ResNets could suddenly go to a hundred layers and beyond.</p>
+
+<h2 id="so-why-does-it-work">So why does it work? Count the right thing</h2>
+
+<p>Back to the puzzle from the start. A model with more knobs than data points should memorise and fail, by the old rule of thumb called Occam's razor: prefer the simplest explanation. In 2016 Chiyuan Zhang and colleagues showed that ordinary image networks <em>can</em> memorise completely random labels. They have the capacity to cheat, and on real data they mostly don't. So where is the simplicity hiding?</p>
+
+<p>The book's answer: <strong>we were counting the wrong thing</strong>. Don't count the weights. Count the numbers you need to describe what a trained network <em>does</em> on your data.</p>
+
+<figure class="demo" id="count">
+  <div class="demo-label">Demo 6 · Two ways to count</div>
+  <div id="count-bars"></div>
+  <div class="controls">
+    <label class="sl dt-sl">width n <input type="range" id="count-n" min="4" max="20" step="1" value="12"><output id="count-nv"></output></label>
+    <label class="sl dt-sl">examples <input type="range" id="count-d" min="1" max="6" step="0.5" value="2"><output id="count-dv"></output></label>
+  </div>
+  <div class="btns"><button id="count-reset">reset</button></div>
+  <div class="readout small dt-read" id="count-read"></div>
+  <figcaption>Slide <b>width</b> up. The weights pile up, and the two descriptions below don't move at all: they depend only on the number of <b>examples</b>. The bars use a log scale. The last one is an order of magnitude, not an exact count.</figcaption>
+  <details class="panel" data-math="count">
+    <summary>∑ Math</summary>
+    <p>For \(N\) examples, \(N_A\) of them with labels (here we count them all), and one output, the infinitely wide description needs the labels and two symmetric tables, \(K\) and \(\Theta\):</p>
+    <div class="texlive" id="count-tex"></div>
+    <p>The first correction in \(1/n\) needs a handful of tables with four examples in each entry, so about \(N^4\) numbers. The weights are \(L \cdot n^2\) with \(L = 8\).</p>
+  </details>
+</figure>
+
+<p>This turns the usual intuition upside down. Making a network wider adds parameters and makes its behaviour <strong>simpler</strong>, because more details average out. An infinitely wide network is the simplest of all, and a bit too simple, as the frozen twin showed. A real one is nearly simple, plus a small correction of size \(L/n\) that lets it learn features.</p>
+
+<p>The authors call this <strong>near-sparsity</strong>, and suggest it may be the most important built-in preference of deep learning. In their picture, deep networks work because they're <strong>wide enough to be simple and deep enough to be interesting</strong>.</p>
+
+<p>Play with <b>examples</b> too, and you'll see the limit of the argument. At 100 examples, the simple description is tiny next to a wide network's weights. At a million examples it has a trillion numbers. "Simple" here means a short <em>kind</em> of description, with a few tables and clear rules, not that you'd want to write it down.</p>
+
+<h2 id="what-it-doesnt-explain">What it doesn't explain</h2>
+
+<p>A good theory comes with its limits attached. Here are the questions worth asking.</p>
+
+<details class="panel"><summary>Does it cover transformers?</summary><p>Not directly. The book works with plain stacks of fully connected layers, called MLPs, plus residual ones in an appendix. The ideas (criticality, wobble growing with depth, kernels that move) carry over, but the exact constants don't.</p></details>
+<details class="panel"><summary>Is it true that infinitely wide networks can't learn features?</summary><p>Only with the scaling used in the book and in most NTK work, where the output layer has the usual size. In 2020 Greg Yang and Edward Hu showed that if you shrink the output layer and adjust the learning rates, features survive at any width. That recipe is called μP, and it lets people tune a small model and reuse the settings on a large one. So the frozen twin comes from a choice of scaling, not from width alone.</p></details>
+<details class="panel"><summary>Does it say why language models can reason?</summary><p>No. It's about networks in general, and says little about any particular task. Where the structure of real data (language, images) meets the structure of the network, we have a lot of experiments and no complete theory.</p></details>
+<details class="panel"><summary>Is it proven?</summary><p>It's physics-style theory: careful calculation, an expansion in a small number, and comparison with experiments, rather than theorems with every error bounded. Some pieces have rigorous proofs elsewhere, such as the bell-curve limit and the frozen kernel. The corrections are trustworthy when \(L/n\) is small, and Demo 3 shows how they stop being small.</p></details>
+<details class="panel"><summary>Is there anything I can use tomorrow?</summary><p>Yes. Match the strength of the initial weights to the activation: 2 for ReLU, 1 for tanh. When you add depth, add width too. Going deep on a narrow budget? Use residual connections. If a deep network won't train, plot the size of the signal layer by layer before touching anything else: that's the chart in Demo 2, and it takes five lines of code.</p></details>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Daniel A. Roberts and Sho Yaida, with Boris Hanin, <a href="https://arxiv.org/abs/2106.10165">The Principles of Deep Learning Theory</a> (2021; Cambridge University Press, 2022). Criticality is in chapters 3 and 5, wobble in §5.4, the frozen kernel in chapter 10, representation learning in chapter 11, counting in the epilogue, and the best ratio in appendix A.</li>
+    <li>Poole et al., <a href="https://arxiv.org/abs/1606.05340">Exponential expressivity in deep neural networks through transient chaos</a> (2016) and Schoenholz et al., <a href="https://arxiv.org/abs/1611.01232">Deep Information Propagation</a> (2016): order, chaos, and curves sent through random networks, the idea behind Demo 2.</li>
+    <li>He et al., <a href="https://arxiv.org/abs/1502.01852">Delving Deep into Rectifiers</a> (2015): \(C_W = 2\) for ReLU.</li>
+    <li>Radford Neal, <em>Bayesian Learning for Neural Networks</em> (1996), Lee et al., <a href="https://arxiv.org/abs/1711.00165">Deep Neural Networks as Gaussian Processes</a> (2017) and Matthews et al., <a href="https://arxiv.org/abs/1804.11271">Gaussian Process Behaviour in Wide Deep Neural Networks</a> (2018): the bell-curve limit.</li>
+    <li>Hanin and Nica, <a href="https://arxiv.org/abs/1812.05994">Products of Many Large Random Matrices and Gradients in Deep Neural Networks</a> (2018): fluctuations controlled by depth over width.</li>
+    <li>Jacot, Gabriel and Hongler, <a href="https://arxiv.org/abs/1806.07572">Neural Tangent Kernel</a> (2018), and Chizat, Oyallon and Bach, <a href="https://arxiv.org/abs/1812.07956">On Lazy Training in Differentiable Programming</a> (2018).</li>
+    <li>Yang and Hu, <a href="https://arxiv.org/abs/2011.14522">Feature Learning in Infinite-Width Neural Networks</a> (2020), and Yang et al., <a href="https://arxiv.org/abs/2203.03466">Tensor Programs V</a> (2022): μP and hyperparameter transfer.</li>
+    <li>Zhang et al., <a href="https://arxiv.org/abs/1611.03530">Understanding deep learning requires rethinking generalization</a> (2016): networks can memorise random labels.</li>
+    <li>Model sizes: <a href="https://arxiv.org/abs/2005.14165">GPT-3</a> and <a href="https://arxiv.org/abs/2407.21783">Llama 3</a> papers.</li>
+  </ul>
+  <p>Computed here, not quoted: every curve, histogram and measurement in the demos. The formulas for wobble and the best ratio are the book's, and the first three demos check the theory against random networks in this page.</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>effective theory</td><td>describe the big picture with a few numbers, and let the details average out</td></tr>
+  <tr><td>ensemble</td><td>all the networks you could get from the same recipe with different dice</td></tr>
+  <tr><td>kernel \(K\)</td><td>size of the signal in a layer: \(K' = C_W \langle \sigma(z)^2 \rangle_K\) (without biases)</td></tr>
+  <tr><td>criticality</td><td>weight strength at which signals neither die, explode nor shatter: \(C_W = 1\) for tanh, 2 for ReLU, none for sigmoid</td></tr>
+  <tr><td>wobble</td><td>spread between networks: about \(\nu L/n\), with \(\nu = 5\) for ReLU, 2 for linear, 2/3 for tanh</td></tr>
+  <tr><td>\(r = L/n\)</td><td>the number that matters: near 0 is too simple, small is just right, near 1 is luck</td></tr>
+  <tr><td>NTK \(\Theta\)</td><td>how much learning on one input moves the output at another; frozen at infinite width</td></tr>
+  <tr><td>representation learning</td><td>\(\Theta\) and the hidden features moving during training, on average by about \(L/n\)</td></tr>
+  <tr><td>best ratio</td><td>\(r^\star = \frac{4}{20 + 3 n_L} \cdot \frac{1}{\nu}\), an estimate for plain networks</td></tr>
+  <tr><td>near-sparsity</td><td>wide networks need few kinds of numbers to describe, however many weights they have</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>One random network is a mess. A crowd of them is a bell curve, and a bell curve is easy. Set the weights to the right strength and a signal can cross any number of layers on average. Keep depth small compared to width, and the network you actually rolled behaves like that average. Keep it above zero, and the network can still change its mind and learn features of its own. That's the book's answer to why deep learning works: <strong>wide enough to be simple, deep enough to learn</strong>, and a narrow, tunable place where both are true.</p>
+
+<p><strong>Go back to Demo 2 and find the edge of chaos with your own hands.</strong> Start with tanh at 1, creep upward with <b>layer</b> at 30, and look for the strength at which the loop first begins to wrinkle.</p>
+
+<p>If you want to go further: chapter 0 of the book is eleven pages, free on arXiv, and light on maths. <a href="../neural.folds/">Folding space</a> shows what trained layers do to shapes like our circle. And look up <em>μP</em> for how this kind of theory is used on large models today. We're still early: thermodynamics took decades to catch up with the steam engine. Enjoy the ride! 🚂🧠✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. All networks are rolled, measured and trained live in your browser. Random seeds are fixed, so you see the networks the text describes until you press 🎲.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/mcp.protocol/"><small>← previous</small>How MCP works: tools for any model</a><a class="next" href="/to.read/w/jepa/"><small>next →</small>How JEPA works: guess the gist, not the pixels</a>      </nav>
+<div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social"><span class="social">
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+</span>
+</div>
+</section>
+<p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+</div>
+    </div>
+  </article>
+  </main>
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#count-the-steam">Don&#39;t follow the molecules</a></li><li><a href="#ask-a-thousand-networks">Ask a thousand networks: the ensemble</a></li><li><a href="#the-knob">The knob that decides everything: criticality</a></li><li><a href="#luck">Same recipe, different luck: the ratio L/n</a></li><li><a href="#frozen-twin">The frozen twin: why infinite width can&#39;t learn features</a></li><li><a href="#just-deep-enough">Just deep enough: the best ratio</a></li><li><a href="#so-why-does-it-work">So why does it work? Count the right thing</a></li><li><a href="#what-it-doesnt-explain">What it doesn&#39;t explain</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Why deep learning works: a steam engine theory</a></div>      <nav class="toc-nav"><ul><li><a href="#count-the-steam">Don&#39;t follow the molecules</a></li><li><a href="#ask-a-thousand-networks">Ask a thousand networks: the ensemble</a></li><li><a href="#the-knob">The knob that decides everything: criticality</a></li><li><a href="#luck">Same recipe, different luck: the ratio L/n</a></li><li><a href="#frozen-twin">The frozen twin: why infinite width can&#39;t learn features</a></li><li><a href="#just-deep-enough">Just deep enough: the best ratio</a></li><li><a href="#so-why-does-it-work">So why does it work? Count the right thing</a></li><li><a href="#what-it-doesnt-explain">What it doesn&#39;t explain</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fdeep.theory%2F&amp;text=Why&#43;deep&#43;learning&#43;works%3A&#43;a&#43;steam&#43;engine&#43;theory" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fdeep.theory%2F&amp;t=Why&#43;deep&#43;learning&#43;works%3A&#43;a&#43;steam&#43;engine&#43;theory" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fdeep.theory%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Why&#43;deep&#43;learning&#43;works%3A&#43;a&#43;steam&#43;engine&#43;theory&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fdeep.theory%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/deep.theory/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+<footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+</div>
+</body>
+</html>

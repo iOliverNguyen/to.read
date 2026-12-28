@@ -1,0 +1,27 @@
+{
+  "background_color": "#f2f0ee",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/to.read/images/app-icon-toread-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/to.read/images/app-icon-toread-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/to.read/",
+  "name": "To read · Oliver Nguyen",
+  "scope": "/to.read/",
+  "short_name": "To read",
+  "start_url": "/to.read/",
+  "theme_color": "#f2f0ee"
+}

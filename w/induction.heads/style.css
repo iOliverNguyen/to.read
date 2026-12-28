@@ -1,0 +1,59 @@
+/* induction.heads: only what is unique to this piece; the rest comes from /lib/ia/ia.css */
+
+/* letter tiles (Demo 1) */
+.ia .seq { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.2rem 0 0.6rem; font-family: var(--mono); }
+.ia .seq .t {
+  width: 24px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+  background: #fff; border: 1px solid var(--line); border-radius: 5px; border-bottom-width: 3px; color: var(--fg);
+}
+.ia .seq .t.copy { border-bottom-color: var(--red); }
+.ia .seq .t.hid { background: #f4f1ee; color: var(--muted); }
+.ia .seq .t.cur { border-color: var(--fg); border-bottom-color: var(--fg); background: #fff; font-weight: 700; }
+.ia .seq .t.right { background: rgba(204, 42, 65, 0.16); }
+.ia .seq .t.wrong { background: rgba(86, 124, 119, 0.14); color: var(--muted); }
+.ia .seq .t.skip { color: var(--muted); }
+.ia .guessbox { font-family: var(--mono); font-size: 14px; display: inline-flex; align-items: center; gap: 0.4rem; }
+.ia .guessbox input, .ia .yourrow input {
+  font-family: var(--mono); font-size: 18px; border: 1.5px solid var(--fg); border-radius: 6px; padding: 2px 6px; background: #fff; color: var(--fg);
+}
+.ia .guessbox input { width: 2.4em; text-align: center; text-transform: uppercase; }
+.ia .guessbox input:focus, .ia .yourrow input:focus { outline: 2px solid var(--teal-soft); }
+
+/* chart bits */
+.ia .legend .dash { display: inline-block; width: 16px; border-top: 1.5px dashed var(--muted); vertical-align: 3px; margin-right: 4px; }
+.ia .dot.ring { background: none; border: 1.6px solid var(--fg); width: 9px; height: 9px; }
+.ia #train-status { margin-top: 0.3rem; min-height: 1.5em; }
+.ia canvas#train-cv, .ia canvas#heads-tl { cursor: crosshair; }
+.ia canvas:focus-visible { outline: 2px solid var(--teal-soft); outline-offset: 2px; }
+
+/* Demo 3: maps and arcs */
+.ia .maps { margin-top: 0.6rem; }
+.ia .maptitle { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+.ia .maps canvas { cursor: pointer; }
+.ia .arcs { overflow-x: auto; margin-top: 0.4rem; }
+.ia .arcs svg { display: block; width: 100%; height: auto; }
+.ia .arcs .pickable { cursor: pointer; }
+.ia .arcs .pickable:hover rect { stroke: var(--fg); }
+
+/* Demo 4 and 5: canvases wider than a phone scroll inside their box */
+.ia .strips, .ia .scrollx { overflow-x: auto; margin: 0.4rem 0; }
+.ia .strips canvas, .ia .scrollx canvas { max-width: none; cursor: pointer; }
+.ia .seq.pick { display: block; }
+
+/* Demo 6 */
+.ia .yourrow input { width: 100%; box-sizing: border-box; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* tables */
+.ia .knobs { max-width: 34rem; font-size: 16px; }
+.ia .knobs td:nth-child(3), .ia .knobs th:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.ia .cheat td { vertical-align: middle; }
+.ia .cheat td:last-child { font-size: 15px; color: var(--muted); }
+.ia .cheat .cf { overflow-x: auto; overflow-y: hidden; padding: 2px 0; white-space: nowrap; line-height: 2; }
+@media (max-width: 600px) {
+  .ia .cheat tr:first-child { display: none; }
+  .ia .cheat tr, .ia .cheat td { display: block; }
+  .ia .cheat td { border: 0; padding: 2px 4px; }
+  .ia .cheat tr { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+  .ia .cheat td:first-child { color: var(--red); }
+}
+.ia .guessbox[hidden] { display: none; }

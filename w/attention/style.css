@@ -1,0 +1,92 @@
+/* Attention, one token at a time: only what is unique to this piece. Shared look: /lib/ia/ia.css. */
+
+/* token strip */
+.ia .strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.4rem 0; }
+.ia .strip .tk {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-width: 2.35rem; padding: 2px 4px 1px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  font-family: var(--mono); line-height: 1.2;
+}
+.ia .strip .tk:hover { border-color: var(--fg); }
+.ia .strip .tk.sel { border: 2px solid var(--red); padding: 1px 3px 0; }
+.ia .strip .tk.fut { opacity: 0.35; }
+.ia .strip .tk.start:not(.sel) { border-style: dashed; border-color: var(--fg); }
+.ia .strip .tk .g { font-size: 16px; font-weight: 600; min-height: 1.3em; }
+.ia .strip .tk.sel .g { color: var(--red); }
+.ia .strip .tk .w { font-size: 11px; color: var(--fg); min-height: 1.2em; }
+.ia .strip .tk .ix { font-size: 10px; color: var(--muted); }
+.ia .strip .tk .mk { font-size: 11px; min-height: 1.1em; color: var(--muted); }
+.ia .strip .tk .mk.ok { color: #2e7d4f; font-weight: 700; }
+.ia .strip .tk .mk.no { color: var(--muted); }
+.ia .strip .wd { font-family: var(--mono); font-size: 15px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+
+/* the 2×2 matrix editor */
+.ia .mated { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.ia .mated .mname { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.ia .mated .mname .small { margin-left: 0.4rem; font-weight: 400; }
+.ia .mated .mbr { display: grid; grid-template-columns: auto auto; gap: 3px 4px; padding: 3px 6px; border-left: 2px solid var(--fg); border-right: 2px solid var(--fg); border-radius: 4px; }
+.ia .mated button.scrub {
+  width: 3.6rem; padding: 2px 4px; text-align: center; border: 1px dashed rgba(34, 39, 42, 0.35); border-radius: 4px;
+  cursor: ew-resize; touch-action: none; font-variant-numeric: tabular-nums; font-size: 14px; user-select: none;
+}
+.ia .mated button.scrub:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.ia .mated input.scrubin { width: 3.6rem; font-family: var(--mono); font-size: 14px; padding: 2px 4px; border: 1.5px solid var(--red); border-radius: 4px; box-sizing: border-box; }
+.ia .mated .mops { display: flex; flex-wrap: wrap; gap: 3px; max-width: 12rem; }
+.ia .mated .mops button { padding: 0 6px; font-size: 13px; }
+.ia .mats3 { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; margin-top: 0.5rem; }
+
+/* Be the head */
+.ia .headgrid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 0.4rem; }
+@media (max-width: 680px) { .ia .headgrid { grid-template-columns: minmax(0, 1fr); } }
+.ia .headgrid canvas.plane { max-width: 380px; }
+.ia .goal { font-size: 16px; min-height: 1.6em; }
+.ia .goal .ok { color: #2e7d4f; font-weight: 700; }
+.ia .goal .prog { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-left: 0.4rem; }
+.ia #hd-puz button.done::after { content: " ✓"; color: #2e7d4f; }
+.ia #hd-puz button.on.done::after { color: #9fd8b3; }
+.ia input.wordin { font-family: var(--mono); font-size: 15px; padding: 3px 8px; border: 1.5px solid var(--fg); border-radius: 6px; width: 8.5rem; background: #fff; }
+.ia .ch-hint { margin-top: 0.4rem; }
+.ia .ch-hint > div { padding: 0.2rem 0 0.6rem; font-size: 16px; }
+
+/* √d bars */
+.ia .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+.ia .bars .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-family: var(--mono); font-size: 12px; }
+.ia .bars .bar i { display: block; width: 100%; background: var(--red); border-radius: 3px 3px 0 0; min-height: 1px; transition: height 0.15s; }
+.ia .bars .bar span { margin-bottom: 2px; }
+@media (prefers-reduced-motion: reduce) { .ia .bars .bar i { transition: none; } }
+
+/* heat grids */
+.ia .heatwrap { overflow-x: auto; }
+.ia table.heat { width: auto; border-collapse: separate; border-spacing: 2px; margin: 0.5rem 0; font-family: var(--mono); font-size: 12px; }
+.ia table.heat caption { caption-side: top; text-align: left; font-family: var(--mono); font-size: 13px; font-weight: 600; padding-bottom: 2px; }
+.ia table.heat th { color: var(--muted); font-family: var(--mono); font-weight: 400; border: 0; padding: 0 3px; text-align: center; font-size: 12px; }
+.ia table.heat td { width: 1.9rem; height: 1.6rem; min-width: 1.9rem; padding: 0; text-align: center; vertical-align: middle; border: 0; border-radius: 3px; font-weight: 400; font-family: var(--mono); font-size: 12px; }
+.ia table.heat td:first-child { font-weight: 400; }
+.ia table.heat td.m { background: #fff; }
+.ia table.heat tr[data-i] { cursor: pointer; }
+.ia table.heat tr.sel th { color: var(--red); font-weight: 700; }
+.ia table.heat tr.sel td:not(.m) { box-shadow: inset 0 0 0 1.5px var(--red); }
+
+/* three heads */
+.ia .mh3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+@media (max-width: 680px) { .ia .mh3 { grid-template-columns: minmax(0, 1fr); } .ia .mh3 canvas.plane { max-width: 300px; } }
+.ia .mhname { font-family: var(--mono); font-size: 13px; font-weight: 600; margin-bottom: 0.2rem; }
+
+/* playground heads */
+.ia .pgheads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0.6rem 0; }
+@media (max-width: 860px) { .ia .pgheads { grid-template-columns: minmax(0, 1fr); } }
+.ia .pghead { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; background: #fff; min-width: 0; }
+.ia .pghead.sel { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+.ia .pghead.off { opacity: 0.5; }
+.ia .pghead .pgtop { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; font-family: var(--mono); font-size: 13px; }
+.ia .pghead .pgtop b { margin-right: 0.3rem; }
+.ia .pghead select { font-family: var(--mono); font-size: 13px; border: 1px solid var(--fg); border-radius: 6px; background: #fff; padding: 1px 4px; max-width: 100%; }
+.ia .pghead table.heat { border-spacing: 1px; }
+.ia .pghead table.heat td { width: 1.3rem; min-width: 1.3rem; height: 1.15rem; }
+.ia .pghead table.heat th { padding: 0 2px; font-size: 11px; }
+.ia .pghead .pgm { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.3rem 0; }
+@media (max-width: 480px) {
+  .ia .strip { gap: 3px; }
+  .ia .strip .tk { min-width: 1.95rem; padding: 2px 2px 1px; }
+  .ia .strip .tk.sel { padding: 1px 1px 0; }
+}

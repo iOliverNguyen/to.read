@@ -1,0 +1,5 @@
+.ia #gm-cv, .ia #amp-cv { box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.ia #amp-cv:focus-visible, .ia #gm-cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .gm-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 0.8rem; }
+.ia #ring-cv { max-width: 360px; }
+@media (max-width: 680px) { .ia .gm-row { grid-template-columns: minmax(0, 1fr); } }

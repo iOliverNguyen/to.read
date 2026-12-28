@@ -1,0 +1,56 @@
+/* attention.residuals: only what is unique to this piece; the rest comes from /lib/ia/ia.css */
+
+/* the name picker: emoji chips, a name, one button per token (as tiny.gpt's) */
+.ia button.chip.emo { font-size: 18px; padding: 0 6px; line-height: 1.5; }
+.ia .tkin { font-family: var(--mono); font-size: 16px; width: 100%; box-sizing: border-box; padding: 0.4rem 0.6rem; border: 1.5px solid var(--fg); border-radius: 6px; background: #fff; color: var(--fg); margin: 0.2rem 0 0.2rem; }
+.ia .tkin:focus { outline: 2px solid var(--teal-soft); }
+.ia .tkmsg { font-size: 14px; min-height: 1.2em; }
+.ia .atrow { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.3rem 0 0.5rem; }
+.ia button.tk { font-family: var(--mono); font-size: 15px; min-width: 1.8rem; padding: 0.05rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--fg); white-space: pre; }
+.ia button.tk:hover { border-color: var(--fg); }
+.ia button.tk.start { border-style: dashed; border-color: var(--fg); }
+.ia button.tk.on { box-shadow: 0 0 0 2px var(--fg); border-color: var(--fg); background: #fff; color: var(--fg); }
+.ia .stale .atrow, .ia .stale + * { opacity: 0.45; }
+
+/* charts */
+.ia canvas:focus-visible { outline: 2px solid var(--teal-soft); outline-offset: 2px; }
+.ia #stack-cv, .ia #dil-size, .ia #dil-ratio, .ia #map-cv, .ia #blk-cv, .ia #train-cv { cursor: crosshair; }
+.ia .legend .sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.ia .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed var(--red); vertical-align: 3px; margin-right: 4px; }
+.ia .legend .dots { display: inline-block; width: 18px; border-top: 3px dotted var(--fg); vertical-align: 3px; margin-right: 4px; }
+.ia .dot.ring { background: none; border: 1.6px solid var(--fg); width: 9px; height: 9px; }
+.ia .mapwrap { overflow-x: auto; }
+.ia .mapwrap canvas { width: auto; max-width: none; }
+
+/* the signature demo: the plane and the strip of layers */
+.ia .lstrip { display: flex; gap: 3px; overflow-x: auto; padding: 4px 2px 6px; margin: 0.3rem 0; }
+.ia .lstrip button.lt {
+  flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 2.15rem; height: 2.9rem; padding: 0; border: 1px solid var(--line); border-radius: 5px; color: var(--fg); line-height: 1.15;
+}
+.ia .lstrip button.lt span { font-size: 13px; font-weight: 600; }
+.ia .lstrip button.lt small { font-size: 10px; min-height: 1.1em; }
+.ia .lstrip button.lt.emb { border-style: dashed; border-color: var(--fg); cursor: default; }
+.ia .lstrip button.lt.rd { box-shadow: 0 0 0 2px var(--red); border-color: var(--red); }
+.ia .lstrip button.lt.rd small { color: var(--red); font-weight: 600; }
+.ia .lstrip button.lt.after { opacity: 0.4; }
+.ia #spot-cv { max-width: 360px; cursor: crosshair; box-shadow: inset 0 0 0 1px var(--line); touch-action: none; }
+
+/* the seeds table under the training chart */
+.ia table.seeds { font-family: var(--mono); font-size: 13px; margin: 0.6rem 0 0; }
+.ia table.seeds th, .ia table.seeds td { padding: 3px 6px; text-align: right; white-space: nowrap; }
+.ia table.seeds th:first-child, .ia table.seeds td:first-child { text-align: left; }
+.ia table.seeds tr.mean td { font-weight: 700; border-top: 1.5px solid var(--fg); }
+.ia .seedwrap { overflow-x: auto; }
+
+/* cheat sheet */
+.ia .cheat td { vertical-align: middle; }
+.ia .cheat td:last-child { font-size: 15px; color: var(--muted); }
+.ia .cheat .cf { overflow-x: auto; overflow-y: hidden; padding: 2px 0; white-space: nowrap; line-height: 2; }
+@media (max-width: 600px) {
+  .ia .cheat tr:first-child { display: none; }
+  .ia .cheat tr, .ia .cheat td { display: block; }
+  .ia .cheat td { border: 0; padding: 2px 4px; }
+  .ia .cheat tr { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+  .ia .cheat td:first-child { color: var(--red); }
+}

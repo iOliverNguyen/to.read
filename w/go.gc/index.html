@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the Go garbage collector works today | Oliver Nguyen</title>
+  <meta name="description" content="Go frees your memory while your program keeps running. An interactive walk through the Go 1.26 garbage collector: tri-color marking, the write barrier that keeps it honest, the pacer behind GOGC and …">
+<link rel="canonical" href="https://olivernguyen.io/to.read/w/go.gc/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="How the Go garbage collector works today">
+  <meta property="og:description" content="Go frees your memory while your program keeps running. An interactive walk through the Go 1.26 garbage collector: tri-color marking, the write barrier that keeps it honest, the pacer behind GOGC and …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/go.gc/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/go.gc.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How the Go garbage collector works today">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-17T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/go.gc.png">
+  <meta name="twitter:title" content="How the Go garbage collector works today">
+  <meta name="twitter:description" content="Go frees your memory while your program keeps running. An interactive walk through the Go 1.26 garbage collector: tri-color marking, the write barrier that keeps it honest, the pacer behind GOGC and …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <link rel="manifest" href="/to.read/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#f2f0ee">
+  <style>
+    @media (display-mode: window-controls-overlay) {
+      body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 1000; height: env(titlebar-area-height, 0px); background: var(--bg); app-region: drag; -webkit-app-region: drag; }
+      body { padding-top: env(titlebar-area-height, 0px); }
+      #header-post { padding-top: calc(3.5rem + env(titlebar-area-height, 0px)); }
+      #header-post #menu-icon { top: calc(0.3rem + env(titlebar-area-height, 0px)); }
+    }
+  </style>
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-17T00:00:00Z","datePublished":"2026-12-17T00:00:00Z","description":"Go frees your memory while your program keeps running. An interactive walk through the Go 1.26 garbage collector: tri-color marking, the write barrier that keeps it honest, the pacer behind GOGC and …","headline":"How the Go garbage collector works today","image":"https://olivernguyen.io/to.read/og/go.gc.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/go.gc/","url":"https://olivernguyen.io/to.read/w/go.gc/"}</script>
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links">
+      <a href="/to.read/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+<div class="draft-banner">DRAFT · only visible locally, not published</div>      <h1 class="posttitle" itemprop="name headline">
+        How the Go garbage collector works today 🍵
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          <time datetime="2026-12-17" itemprop="datePublished">2026-12-17</time>          &nbsp;·&nbsp; ~30 min          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>        </div>
+        <div class="article-tag">
+<a class="tag-link" href="/to.read/tags/go/" rel="tag">go</a>        </div>
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever watched a Go service's memory graph climb, drop, climb, drop, and wondered who's doing that? You never call <code>free</code>. You set <code>GOGC</code> once because a blog post said so, maybe <code>GOMEMLIMIT</code> after an OOM kill, and hope. The garbage collector stays a black box that sometimes eats 20% of your CPU.</p>
+<p class="hook">Let's open the box. Go's collector is surprisingly small in idea: paint objects in three colours, keep the paint honest while your goroutines keep running, decide when to start, and, since Go 1.26, walk memory page by page instead of pointer by pointer. We'll play with each piece until it's obvious.</p>
+
+<p class="small">Every figure is live. Under some demos there are drawers: <strong>∑ Math</strong> shows the formula with the demo's current values, and <strong>🐍 Python</strong> runs a real simulation of the same idea in your browser. The main text makes sense with every drawer closed. Everything here describes Go 1.26.</p>
+
+<hr>
+
+<h2 id="the-loop">A loop that never stops</h2>
+
+<p>Here is one whole garbage collection cycle. Your code allocates. When the heap has grown enough, the collector <strong>marks</strong> everything still reachable, while your code keeps running. A tiny pause finishes the mark. Then it <strong>sweeps</strong>: everything unmarked is free memory again. Then your code allocates some more, and the loop starts over.</p>
+
+<figure class="demo">
+<svg viewBox="0 0 640 184" width="100%" role="img" aria-label="The Go GC cycle as four boxes: your code allocates, then mark runs alongside your code with the write barrier on, then a brief pause finishes the mark, then sweep frees memory lazily. An arrow loops from sweep back to allocate, repeating when the heap reaches its goal.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" text-anchor="middle">
+    <text x="240" y="24" font-size="14" fill="#cc2a41">write barrier on</text>
+    <rect x="15" y="36" width="130" height="60" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="80" y="61" font-size="16" fill="#22272a">allocate</text>
+    <text x="80" y="83" font-size="14" fill="#6b6b6b">your code</text>
+    <rect x="175" y="36" width="130" height="60" rx="6" fill="#fff" stroke="#cc2a41" stroke-width="2"/>
+    <text x="240" y="61" font-size="16" fill="#22272a">mark</text>
+    <text x="240" y="83" font-size="14" fill="#6b6b6b">alongside you</text>
+    <rect x="335" y="36" width="130" height="60" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="400" y="61" font-size="16" fill="#22272a">finish</text>
+    <text x="400" y="83" font-size="14" fill="#6b6b6b">brief pause</text>
+    <rect x="495" y="36" width="130" height="60" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="560" y="61" font-size="16" fill="#22272a">sweep</text>
+    <text x="560" y="83" font-size="14" fill="#6b6b6b">frees lazily</text>
+  </g>
+  <line x1="146" y1="66" x2="168" y2="66" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="306" y1="66" x2="328" y2="66" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="466" y1="66" x2="488" y2="66" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <path d="M560,97 C560,178 80,178 80,112 L80,103" fill="none" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <rect x="170" y="146" width="300" height="22" fill="#f8f7f5"/>
+  <text x="320" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" fill="#22272a">again as the heap nears its goal</text>
+</svg>
+<figcaption>Only the short "finish" step, and an even shorter one before mark, stop your goroutines. Everything else runs beside them.</figcaption>
+</figure>
+
+<p>That's the whole shape. Each section below zooms into one box: how marking decides who's alive, how it stays correct while you keep changing pointers, when the loop starts, and how Go 1.26 made the mark box faster.</p>
+
+<h2 id="tri-color">Who's still alive: tri-color marking</h2>
+
+<p>The collector can't ask your code which objects it still needs. It can only answer a narrower question: <strong>which objects can your code still reach?</strong> Start from the <em>roots</em>, the pointers sitting in goroutine stacks and global variables, and follow every pointer from there. Whatever you can't reach, your code can't use either, so it's garbage.</p>
+
+<p>To keep track while following pointers, Go paints every object one of three colours:</p>
+<ul>
+  <li><strong>white</strong>: not reached yet. At the end, white means garbage.</li>
+  <li><strong>grey</strong>: reached, but its own pointers haven't been followed yet. A to-do list.</li>
+  <li><strong>black</strong>: reached, and all its pointers followed. Done.</li>
+</ul>
+<p>The loop is short: take a grey object, follow its pointers (shading any white object they hit grey), paint it black. Repeat until nothing is grey.</p>
+
+<figure class="demo wide" id="tri">
+  <div class="demo-label">Demo 1 · Mark, then sweep</div>
+  <canvas class="gc-cv" id="tri-cv" role="img" aria-label="An object graph: two roots, stack and globals, pointing to objects a to k. Objects turn grey then black as the collector follows pointers; white objects are freed in the sweep."></canvas>
+  <div class="gc-legend"><span><i class="w"></i>white</span><span><i class="g"></i>grey</span><span><i class="b"></i>black</span></div>
+  <div class="btns"><button type="button" class="primary" id="tri-play">▶ play</button><button type="button" id="tri-step">step</button><button type="button" id="tri-reset">reset</button></div>
+  <div class="readout" id="tri-out" aria-live="polite"></div>
+  <figcaption>Press <strong>▶ play</strong> and watch the grey wave spread from the roots. Which objects stay white? Then click <strong>e</strong> to cut the pointers to it, and play again.</figcaption>
+  <details class="panel py" data-py="tri">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+# injected: roots, pointers, objects  (the demo's graph, with your cuts)
+color = {o: "white" for o in objects}
+grey = []
+for r in roots:
+    if color[r] == "white":
+        color[r] = "grey"
+        grey.append(r)
+
+order = []
+while grey:
+    o = grey.pop()                     # Go also takes the newest grey first
+    for a, b in pointers:
+        if a == o and color[b] == "white":
+            color[b] = "grey"
+            grey.append(b)
+    color[o] = "black"
+    order.append(o)
+
+print("scan order:", " ".join(order))
+print("alive:", sorted(o for o in objects if color[o] == "black"))
+print("freed:", sorted(o for o in objects if color[o] == "white"))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Notice <strong>i</strong> and <strong>j</strong>: they point to each other, so each one is "used", yet both get freed. Reference counting would leak that cycle forever. Tracing doesn't care, because it only asks who's reachable from the roots. And <strong>k</strong> points to a live object, but nobody points to <strong>k</strong>, so it goes too.</p>
+
+<p>Two more facts about Go's version. Go's collector is <strong>non-moving</strong>: an object stays at the same address its whole life, so there's no compaction step and pointers never need fixing up. And it's <strong>non-generational</strong>: there's no special nursery for young objects, every cycle marks the whole live heap. Both choices keep it simple, and much of Go's speed comes from the allocator and escape analysis keeping short-lived values off the heap in the first place.</p>
+
+<p>If your program stopped while all this ran, we'd be done. But Go doesn't stop it. So what happens when your code moves a pointer in the middle of the paint job?</p>
+
+<h2 id="write-barrier">Painting while they move: the write barrier</h2>
+
+<p>Since Go 1.5, marking runs <strong>concurrently</strong>: one in four of your CPU cores marks while the others keep running your goroutines. That's how Go keeps pauses well under a millisecond, but it opens a race. The collector promises never to look at a black object again. If your code hands a black object a pointer to a white one, and removes every other path to it, the collector never finds it.</p>
+
+<figure class="demo" id="bar">
+  <div class="demo-label">Demo 2 · The lost object</div>
+  <canvas class="gc-cv" id="bar-cv" role="img" aria-label="Three objects A, B and C. The collector blackens A; then the program moves the only pointer to C from B to A. Without a write barrier C stays white and is freed while A still points to it."></canvas>
+  <div class="btns"><span class="lbl">mode</span><button type="button" class="chip" data-bar="off">no barrier</button><button type="button" class="chip" data-bar="on">write barrier</button></div>
+  <div class="btns"><button type="button" class="primary" id="bar-next">next ▶</button><button type="button" id="bar-reset">reset</button></div>
+  <div class="readout" id="bar-out" aria-live="polite"></div>
+  <figcaption>Press <strong>next ▶</strong> to the end with <strong>no barrier</strong>. Then switch to <strong>write barrier</strong>, <strong>reset</strong>, and step through again. Which step changes?</figcaption>
+  <details class="panel">
+    <summary>⚙ What Go runs on every pointer store</summary>
+    <p>While marking is on, the compiler's code for <code>*slot = ptr</code> first calls the barrier. Go 1.8 introduced this <em>hybrid</em> barrier: it shades both the pointer being overwritten (so a deleted path can't hide an object) and the new one (so a black object can't take a white one):</p>
+<pre class="hl static go"><code>writePointer(slot, ptr):
+    shade(*slot)   // the old value: Yuasa's deletion barrier
+    shade(ptr)     // the new value: Dijkstra's insertion barrier
+    *slot = ptr</code></pre>
+    <p>Shading the old value is what lets Go skip re-scanning stacks at the end of the mark: stack writes have no barrier at all, and this rule covers them. Before Go 1.8, re-scanning every stack was the biggest stop-the-world pause left. Outside the mark phase the barrier is a single, predictable branch that's not taken.</p>
+  </details>
+</figure>
+
+<p>The fix costs a few instructions per pointer write: the <strong>write barrier</strong>. While marking runs, every pointer store into the heap also tells the collector "this object might be reachable, shade it". C turns grey on the store, gets scanned, survives.</p>
+
+<p>Two more rules finish the picture. Objects allocated during marking are born black, so they always survive the current cycle. And goroutines that allocate fast while marking runs have to pay for it: they're drafted into <strong>mark assists</strong>, a little marking proportional to what they allocate, so the heap can't outrun the collector. That's the hidden cost you sometimes see as latency in an allocation-heavy request.</p>
+
+<p>Now the collector is correct. The next question is when to run it at all.</p>
+
+<h2 id="pacer">When to start: the pacer, GOGC and GOMEMLIMIT</h2>
+
+<p>Collect too often and you burn CPU marking the same live objects again and again. Collect too rarely and the heap balloons. Go's answer is one number, <code>GOGC</code>, default 100, which means <strong>let the heap grow by 100% of what survived before collecting again</strong>. 200 MB live means the next collection aims to finish at about 400 MB.</p>
+
+<p>The <strong>pacer</strong> turns that goal into a start time. Marking takes a while, and your code keeps allocating meanwhile, so the pacer starts the cycle early enough to finish right at the goal. Since Go 1.19 there's a second knob, <code>GOMEMLIMIT</code>: a soft cap on the whole Go runtime's memory. Near the cap, the goal shrinks to fit under it, whatever <code>GOGC</code> says.</p>
+
+<figure class="demo wide" id="pace">
+  <div class="demo-label">Demo 3 · The sawtooth</div>
+  <canvas class="gc-cv" id="pace-cv" role="img" aria-label="Heap in use over ten seconds: a sawtooth that climbs while the program allocates and drops after each GC cycle. Shaded bands mark the mark phases; dashed lines show the live heap and the memory limit."></canvas>
+  <div class="sl"><span>live heap</span><input type="range" id="pace-live" min="20" max="800" step="10" value="200" aria-label="live heap in MB"><output id="pace-live-v">200 MB</output></div>
+  <div class="sl"><span>alloc MB/s</span><input type="range" id="pace-rate" min="50" max="2000" step="50" value="400" aria-label="allocation rate in MB per second"><output id="pace-rate-v">400</output></div>
+  <div class="sl"><span>GOGC</span><input type="range" id="pace-gogc" min="10" max="400" step="5" value="100" aria-label="GOGC"><output id="pace-gogc-v">100</output></div>
+  <div class="sl"><span>GOMEMLIMIT</span><input type="range" id="pace-lim" min="100" max="2000" step="50" value="500" aria-label="GOMEMLIMIT in MB"><output id="pace-lim-v">off</output></div>
+  <div class="btns"><span class="lbl">GOGC</span><button type="button" class="chip" data-gogc="on">on</button><button type="button" class="chip" data-gogc="off">off</button><span class="lbl">limit</span><button type="button" class="chip" data-lim="off">off</button><button type="button" class="chip" data-lim="on">on</button><button type="button" id="pace-reset">reset</button></div>
+  <div class="readout" id="pace-out" aria-live="polite"></div>
+  <figcaption>Drag <strong>GOGC</strong> from 100 to 25, then to 400: what do you trade? Then set <strong>GOGC</strong> <strong>off</strong>, turn the <strong>limit</strong> <strong>on</strong>, and drag <strong>live heap</strong> up toward the limit.</figcaption>
+  <details class="panel" data-math="pace">
+    <summary>∑ Math</summary>
+    <p>The heap goal, from <code>runtime/mgcpacer.go</code> (Go 1.18 added the roots, stacks and globals, to the formula):</p>
+    $$\text{goal} = \text{marked} + (\text{marked} + \text{roots}) \times \frac{\texttt{GOGC}}{100}, \qquad \text{goal} \le \texttt{GOMEMLIMIT}$$
+    <p>Each cycle's cost is roughly proportional to the live heap, and the number of cycles per second to the allocation rate divided by the room, \(\text{goal} - \text{marked}\). So GC CPU \(\approx\) live × rate / room: double <code>GOGC</code> and you roughly halve the GC CPU, at the price of more memory. Right now (marked is the live heap plus what was allocated during the last mark):</p>
+    <div class="texlive" id="pace-tex"></div>
+  </details>
+  <details class="panel py" data-py="pace">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+# injected: live_mb, alloc_mb_s, roots_mb, scan_mb_s
+def simulate(gogc, seconds=10.0, dt=0.002):
+    tm = (live_mb + roots_mb) / scan_mb_s        # mark time at the normal 25% CPU
+    marked = h = peak = live_mb
+    goal = marked + (marked + roots_mb) * gogc / 100
+    t, cycles, gc_cpu, left = 0.0, 0, 0.0, None
+    while t < seconds:
+        if left is None and h >= goal - alloc_mb_s * tm:   # start early enough to end at the goal
+            room = goal - h >= alloc_mb_s * tm * 0.5
+            frac, left, start = (0.25, tm, t) if room else (0.5, tm / 2, t)
+        h += alloc_mb_s * dt
+        t += dt
+        if left is not None:
+            left -= dt
+            if left <= 0:
+                length = t - start
+                gc_cpu += length * frac
+                cycles += 1
+                peak = max(peak, h)
+                marked = h = live_mb + alloc_mb_s * length   # allocated during mark: born black
+                goal = marked + (marked + roots_mb) * gogc / 100
+                left = None
+        peak = max(peak, h)
+    return cycles / seconds, peak, 100 * gc_cpu / seconds
+
+print(" GOGC  cycles/s  peak MB  GC CPU %")
+best = None
+for gogc in [25, 50, 100, 200, 400]:
+    c, p, cpu = simulate(gogc)
+    print(f"{gogc:5d}  {c:8.1f}  {p:7.0f}  {cpu:8.1f}")
+    if best is None and cpu < 3:
+        best = gogc
+
+# the smallest GOGC that keeps GC under 3% of the CPU goes back to the demo
+export = {"gogc": best or 400}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p class="small">The demo is a simplified pacer: it assumes 8 cores whose background mark workers scan a fixed 2 GB/s, gives the collector 25% of the CPU, and doubles that with mark assists when there's no headroom. Objects allocated while marking are born black, so they count as marked too: that's why the sawtooth peaks above twice the live heap at <code>GOGC=100</code>. The real pacer measures these as it goes, but the shape is the same.</p>
+
+<p>The trade is plain: <strong>memory for CPU</strong>. Halve <code>GOGC</code> and the GC runs about twice as often for a smaller heap. With <code>GOGC=off</code> and a <code>GOMEMLIMIT</code>, you get the best of both while memory is plentiful: no collection at all until the heap nears the limit. Push the live heap up to the limit, though, and the collector runs back to back. Go caps it at about half the CPU instead of letting it spiral; past that, the heap goes over the limit rather than grinding your program to a halt. <code>GOMEMLIMIT</code> is a soft limit, not a promise.</p>
+
+<p>So far, every box but one is cheap. The mark box is where the time goes, and that's the box Go 1.26 rebuilt.</p>
+
+<h2 id="spans">Where memory lives: spans and size classes</h2>
+
+<p>To see what changed, we need one more fact: how Go lays objects out. Go's allocator doesn't put objects just anywhere. It rounds each small object up to one of about 68 <strong>size classes</strong> (8, 16, 24, 32, 48 bytes… up to 32 KiB), and keeps objects of one class together in a <strong>span</strong>: a run of 8 KiB pages cut into equal slots. A span of 64-byte objects holds 128 of them, side by side.</p>
+
+<pre class="hl static"><code>span (8 KiB, size class 64 B)
+┌────┬────┬────┬────┬────┬────┬─ … ─┬────┐
+│ 0  │ 1  │ 2  │ 3  │ 4  │ 5  │     │127 │   one object per slot,
+└────┴────┴────┴────┴────┴────┴─ … ─┴────┘   one mark bit per slot</code></pre>
+
+<p>Each processor (each <code>P</code>) keeps a cache of spans to allocate from, so most allocations take no lock: find the next free slot, done. Objects bigger than 32 KiB get a span of their own. Keep that grid of slots in mind: it's the memory map of the next demo.</p>
+
+<h2 id="green-tea">Marking by the page: Green Tea</h2>
+
+<p>Look back at Demo 1. Marking follows pointers: from <strong>a</strong> to <strong>d</strong> to <strong>f</strong>. The Go team calls this a <strong>graph flood</strong>. In memory, each hop is a jump to wherever the next object happens to live, often a different span, sometimes a different corner of a gigabyte heap. Modern CPUs are fast at arithmetic and slow at fetching memory they didn't expect, so a graph flood spends much of its time simply waiting for the next object to arrive from RAM.</p>
+
+<p>Green Tea, the new collector, changes the unit of work. <strong>Its to-do list holds spans, not objects.</strong> When marking reaches an object, Green Tea only sets a "seen" bit for it in its span, and puts the span in a queue if it isn't there already. When a span comes off the queue, Green Tea scans every seen object in it in one go, while that memory is close at hand. Because the queue is first in, first out, a span waits a while, and by the time it's scanned, more of its objects have been seen.</p>
+
+<figure class="demo wide" id="tea">
+  <div class="demo-label">Demo 4 · Graph flood vs Green Tea</div>
+  <div class="gc-two">
+    <div><div class="gc-name">graph flood <span>(Go 1.25 and before)</span></div><canvas class="gc-cv" id="tea-a" role="img" aria-label="A heap of 24 spans, each a 4 by 4 grid of object slots, marked object by object. A red trail shows the collector jumping between spans."></canvas><div class="readout small" id="tea-a-out"></div></div>
+    <div><div class="gc-name">Green Tea <span>(Go 1.26)</span></div><canvas class="gc-cv" id="tea-b" role="img" aria-label="The same heap marked span by span: queued spans have a dashed outline, the span being scanned a red one, and the trail between spans is much shorter."></canvas><div class="readout small" id="tea-b-out"></div></div>
+  </div>
+  <div class="gc-legend"><span><i class="w"></i>not reached</span><span><i class="g"></i>seen</span><span><i class="b"></i>scanned</span><span><i class="q"></i>span in queue</span><span><i class="c"></i>span being scanned</span></div>
+  <div class="sl"><span>same span</span><input type="range" id="tea-loc" min="0" max="90" step="5" value="30" aria-label="share of pointers that stay in their own span"><output id="tea-loc-v">30%</output></div>
+  <div class="btns"><button type="button" class="primary" id="tea-play">▶ mark</button><button type="button" id="tea-step">step</button><button type="button" id="tea-reset">reset</button><button type="button" id="tea-new">new heap</button></div>
+  <div class="readout" id="tea-sum" aria-live="polite"></div>
+  <figcaption>Press <strong>▶ mark</strong> and follow the red trails: each line is a jump to a different span. Both sides scan one object per tick. Which side's trail calms down? Try <strong>new heap</strong> a few times.</figcaption>
+  <details class="panel py" data-py="tea">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+from collections import deque
+
+# injected: locality, seed, n_spans, slots
+def make_heap(rng, locality):
+    span = np.array([s for s in range(n_spans) for k in range(slots) if rng.random() < 0.72])
+    by_span = [np.flatnonzero(span == s) for s in range(n_spans)]
+    ptrs = []
+    for o in range(len(span)):
+        out = []
+        for _ in range(rng.choice(4, p=[0.15, 0.2975, 0.414375, 0.138125])):
+            pool = by_span[span[o]]
+            same = rng.random() < locality and len(pool) > 1
+            out.append(int(rng.choice(pool)) if same else int(rng.integers(len(span))))
+        ptrs.append(out)
+    return span, by_span, ptrs, rng.choice(len(span), 6, replace=False)
+
+def flood(span, ptrs, roots):                     # object by object, newest first
+    seen, stack, cur, jumps = set(map(int, roots)), [int(r) for r in roots], -1, 0
+    while stack:
+        o = stack.pop()
+        if span[o] != cur:
+            jumps, cur = jumps + 1, span[o]
+        for c in ptrs[o]:
+            if c not in seen:
+                seen.add(c)
+                stack.append(c)
+    return jumps
+
+def green_tea(span, by_span, ptrs, roots):        # span by span, first in first out
+    state = np.zeros(len(span), int)              # 0 white, 1 seen, 2 scanned
+    queue, queued, cur, jumps = deque(), set(), -1, 0
+    def see(o):
+        if state[o]:
+            return
+        state[o] = 1
+        if span[o] != cur and span[o] not in queued:
+            queued.add(span[o])
+            queue.append(span[o])
+    for r in roots:
+        see(int(r))
+    while queue:
+        cur = queue.popleft()
+        queued.discard(cur)
+        jumps += 1
+        while (todo := [o for o in by_span[cur] if state[o] == 1]):
+            state[todo[0]] = 2
+            for c in ptrs[todo[0]]:
+                see(c)
+    return jumps
+
+rng = np.random.default_rng(seed)
+print("same span   flood   green tea   fewer jumps")
+for loc in [0.0, 0.3, 0.6, 0.9]:
+    f = g = 0
+    for _ in range(20):
+        span, by_span, ptrs, roots = make_heap(rng, loc)
+        f += flood(span, ptrs, roots)
+        g += green_tea(span, by_span, ptrs, roots)
+    print(f"{loc:9.0%}  {f / 20:6.1f}  {g / 20:10.1f}  {1 - g / f:11.0%}")
+
+export = {"locality": 0.6}   # send a setting back to the demo
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p class="small">The demo is a toy: 24 spans, random pointers, and a "jump" stands in for a cache miss. Real hardware prefetches, caches more than one span, and pays for TLB misses too. The direction holds; the exact numbers don't.</p>
+
+<p>Both sides find exactly the same live objects. Green Tea just visits memory in a friendlier order: <strong>fewer jumps, more objects scanned per trip</strong>. On this toy heap it's around 40% fewer jumps, and the win holds even when pointers land in random spans, because the queue lets objects pile up in their span before it's visited.</p>
+
+<p>Scanning a whole span at once has a second payoff: the work is regular. A span's seen bits, scanned bits and pointer bitmap are small arrays side by side, the kind of data vector instructions eat. On recent x86 CPUs with AVX-512, Go 1.26 scans spans with SIMD.</p>
+
+<p>The Go team reports <strong>10% to 40% less GC CPU</strong> for programs that spend real time in the collector, and around another 10% on CPUs where the vector path kicks in. Green Tea shipped as an experiment in Go 1.25 (<code>GOEXPERIMENT=greenteagc</code>) and is the default in Go 1.26. It handles small objects, up to 512 bytes, which is most of a typical Go heap; larger objects are still marked one by one.</p>
+
+<h2 id="your-program">Watching it in your own program</h2>
+
+<p>You don't need a profiler to see all this. Run with <code>GODEBUG=gctrace=1</code> and the runtime prints one line per cycle to stderr:</p>
+
+<pre class="hl static"><code>gc 7 @1.204s 3%: 0.021+4.1+0.034 ms clock, 0.17+1.2/7.9/15+0.27 ms cpu, 398->412->201 MB, 410 MB goal, 0 MB stacks, 0 MB globals, 8 P</code></pre>
+
+<ul>
+  <li><code>3%</code>: share of CPU spent in GC since the program started.</li>
+  <li><code>0.021+4.1+0.034 ms clock</code>: the short pause before mark, the concurrent mark, the pause to finish. Two tiny numbers around one bigger one: the loop from the first picture.</li>
+  <li><code>1.2/7.9/15</code> in the cpu part: time in mark assists, in background marking, and in idle marking.</li>
+  <li><code>398->412->201 MB</code>: heap when the cycle started, when it ended, and what was marked live. <code>410 MB goal</code> is the pacer's target.</li>
+</ul>
+
+<p>A few practical rules fall out of the demos:</p>
+<ul>
+  <li><strong>Raise <code>GOGC</code> if you have memory to spare.</strong> GC CPU is roughly inversely proportional to the headroom.</li>
+  <li><strong>Set <code>GOMEMLIMIT</code> in containers</strong>, a bit below the container's limit, so the runtime knows about the wall before the OOM killer does. Pair it with <code>GOGC=off</code> only if you're happy for the heap to sit near the limit.</li>
+  <li><strong>Allocate less.</strong> The cheapest object to collect is the one that never escapes to the heap. <code>go build -gcflags=-m</code> tells you what escapes, and fewer pointers per object means less to follow.</li>
+  <li><strong>Upgrade.</strong> Green Tea needs no code changes. If you hit a regression, <code>GOEXPERIMENT=nogreenteagc</code> at build time turns it off for Go 1.26, and the Go team wants to hear about it.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>idea</th><th>in one line</th></tr></thead>
+  <tbody>
+    <tr><td>tri-color mark</td><td>white = unknown, grey = to do, black = done; white at the end is garbage</td></tr>
+    <tr><td>roots</td><td>stacks and globals: where marking starts</td></tr>
+    <tr><td>concurrent mark</td><td>25% of the CPU marks while your goroutines run</td></tr>
+    <tr><td>write barrier</td><td>on every pointer store during mark, shade old and new value</td></tr>
+    <tr><td>mark assist</td><td>goroutines that allocate during mark help mark</td></tr>
+    <tr><td>heap goal</td><td>\(\text{marked} + (\text{marked} + \text{roots}) \cdot \texttt{GOGC}/100\), capped by <code>GOMEMLIMIT</code></td></tr>
+    <tr><td>sweep</td><td>lazy: spans are swept when allocation needs them, plus a background sweeper</td></tr>
+    <tr><td>span</td><td>8 KiB pages holding equal slots of one size class</td></tr>
+    <tr><td>Green Tea</td><td>queue spans, not objects; scan all seen objects in a span at once</td></tr>
+    <tr><td><code>GODEBUG=gctrace=1</code></td><td>one line per cycle: pauses, CPU, heap sizes, goal</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Go's garbage collector does one simple thing over and over: start from the roots, paint everything reachable black, free the white. The write barrier keeps that paint honest while your goroutines keep running, so the only pauses are tiny ones at the edges. The pacer picks the moment to start from a single trade, memory for CPU, which you steer with <code>GOGC</code> and <code>GOMEMLIMIT</code>. And with Green Tea, Go 1.26 marks memory the way the hardware likes to read it: a page at a time, not a pointer at a time.</p>
+
+<p><strong>Turn on <code>GODEBUG=gctrace=1</code> in a service you own, find the <code>MB goal</code>, and see whether you can tell where its sawtooth would sit in Demo 3.</strong></p>
+
+<p>If you want to go further:</p>
+<ul>
+  <li><a href="https://go.dev/doc/gc-guide">A Guide to the Go Garbage Collector</a>, the official guide, with its own interactive GOGC and memory limit plots.</li>
+  <li><a href="https://go.dev/blog/greenteagc">The Green Tea Garbage Collector</a> on the Go blog, by Michael Knyszek and Austin Clements.</li>
+  <li><a href="https://go.dev/blog/ismmkeynote">Getting to Go: The Journey of Go's Garbage Collector</a>, Rick Hudson's keynote on how Go got to sub-millisecond pauses.</li>
+  <li>The source: <code>runtime/mgc.go</code> for the cycle, <code>runtime/mgcpacer.go</code> for the pacer, <code>runtime/mbarrier.go</code> for the write barrier.</li>
+</ul>
+
+<p>Next time the memory graph does its sawtooth, you'll know who's drawing it. 🍵✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. The demos are small models, not the runtime: Demo 1 marks a hand-drawn graph with a LIFO grey stack, Demo 2 replays the lost-object race with Go's hybrid barrier, Demo 3 uses the heap goal formula of <code>runtime/mgcpacer.go</code> with a fixed mark speed, and Demo 4 marks the same random heap object by object and span by span, counting switches between spans. The 🐍 drawers run real Python and NumPy in your browser with Pyodide.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list">
+<li class="post-item">
+  <div class="meta"><time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time></div>
+  <span><a href="/to.read/w/json.shorten/">Shortening a JSON log line without breaking it</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-26" itemprop="datePublished">2024-12-26</time></div>
+  <span><a href="/to.read/w/diff.testing/">The power of diff in testing: SQL queries and mocks</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-20" itemprop="datePublished">2024-12-20</time></div>
+  <span><a href="/to.read/w/conveyz/">ezpkg.io/conveyz: Understanding the Implementation of FConvey</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-12" itemprop="datePublished">2024-12-12</time></div>
+  <span><a href="/to.read/w/iter.json/">iter.json: A Powerful and Efficient Way to Iterate and Manipulate JSON in Go</a></span>
+</li>
+  </ul>
+</section>
+<div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social"><span class="social">
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+</span>
+</div>
+</section>
+<p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+</div>
+    </div>
+  </article>
+  </main>
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#the-loop">A loop that never stops</a></li><li><a href="#tri-color">Who&#39;s still alive: tri-color marking</a></li><li><a href="#write-barrier">Painting while they move: the write barrier</a></li><li><a href="#pacer">When to start: the pacer, GOGC and GOMEMLIMIT</a></li><li><a href="#spans">Where memory lives: spans and size classes</a></li><li><a href="#green-tea">Marking by the page: Green Tea</a></li><li><a href="#your-program">Watching it in your own program</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">How the Go garbage collector works today</a></div>      <nav class="toc-nav"><ul><li><a href="#the-loop">A loop that never stops</a></li><li><a href="#tri-color">Who&#39;s still alive: tri-color marking</a></li><li><a href="#write-barrier">Painting while they move: the write barrier</a></li><li><a href="#pacer">When to start: the pacer, GOGC and GOMEMLIMIT</a></li><li><a href="#spans">Where memory lives: spans and size classes</a></li><li><a href="#green-tea">Marking by the page: Green Tea</a></li><li><a href="#your-program">Watching it in your own program</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.gc%2F&amp;text=How&#43;the&#43;Go&#43;garbage&#43;collector&#43;works&#43;today" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.gc%2F&amp;t=How&#43;the&#43;Go&#43;garbage&#43;collector&#43;works&#43;today" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.gc%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=How&#43;the&#43;Go&#43;garbage&#43;collector&#43;works&#43;today&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fgo.gc%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/go.gc/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+<footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+</div>
+</body>
+</html>

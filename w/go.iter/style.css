@@ -1,0 +1,79 @@
+/* How Go iterators work: only what's unique to this piece. Shared look: /lib/ia/ia.css */
+
+/* code panes: two listings side by side, one line per span */
+.ia .gi-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; margin: 0.6rem 0; }
+@media (max-width: 680px) { .ia .gi-panes { grid-template-columns: minmax(0, 1fr); } }
+.ia .gi-pane { background: #fff; border: 1.5px solid var(--line); border-radius: 8px; min-width: 0; transition: border-color 0.15s; }
+.ia .gi-pane.active { border-color: var(--red); }
+.ia .gi-pane.parked { border-color: var(--teal); border-style: dashed; }
+.ia .gi-ph { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 0; }
+.ia .gi-pane.active .gi-ph { color: var(--red); }
+.ia .gi-pane.active .gi-ph::after { content: " · running"; }
+.ia .gi-pane.parked .gi-ph { color: var(--teal-ink); }
+.ia .gi-pane.parked .gi-ph::after { content: " · parked"; }
+article .content.ia pre.gi-code { margin: 0; padding: 6px 0 8px; background: none; border: 0; border-radius: 0; font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-x: auto; }
+.ia pre.gi-code .ln { display: block; padding: 0 10px; border-left: 3px solid transparent; white-space: pre; min-width: max-content; }
+.ia pre.gi-code .ln.cur { background: var(--red-wash); border-left-color: var(--red); }
+.ia pre.gi-code .ln.wait { background: var(--fg-wash); border-left-color: var(--muted); }
+.ia pre.gi-code .ln.park { background: var(--teal-wash); border-left-color: var(--teal); }
+.ia pre.gi-code .ln.mk { background: var(--red-wash); border-left-color: var(--red); }
+.ia pre.gi-code .ln.chk { background: var(--teal-wash); border-left-color: var(--teal); }
+.ia pre.gi-code .ln.chk, .ia pre.gi-code .ln.chk span { color: var(--teal-ink); }
+
+/* what just happened, in words */
+.ia .gi-note { font-family: var(--sans); font-size: 16px; line-height: 1.5; min-height: 3em; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 0 6px 6px 0; padding: 0.45rem 0.7rem; margin: 0.4rem 0 0.6rem; }
+.ia .gi-note code { font-size: 14px; }
+
+/* call stack and output */
+.ia .gi-under { gap: 0.8rem; margin-bottom: 0.4rem; }
+.ia .gi-h { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+.ia .gi-h small { text-transform: none; letter-spacing: 0; margin-left: 0.4rem; }
+article .content.ia ol.gi-stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+article .content.ia ol.gi-stack li { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.45; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
+.ia ol.gi-stack li code { background: none; padding: 0; font-size: 13px; font-weight: 600; }
+.ia ol.gi-stack li.top { border-color: var(--fg); }
+.ia ol.gi-stack li.body { border-color: var(--red); background: var(--red-wash); }
+.ia ol.gi-stack li.co { border-style: dashed; }
+.ia ol.gi-stack li.co.body { border-color: var(--teal); background: var(--teal-wash); }
+.ia ol.gi-stack li.empty { color: var(--muted); }
+.ia ol.gi-stack .vars { color: var(--fg); }
+.ia ol.gi-stack .fn-note { color: var(--muted); font-size: 12px; margin-left: auto; }
+.ia ol.gi-stack .lab { color: var(--muted); font-size: 12px; min-width: 7.5rem; }
+article .content.ia pre.gi-out { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.5; background: var(--fg); color: #f2f0ee; border: 0; border-radius: 6px; padding: 0.5rem 0.7rem; min-height: 5.5em; white-space: pre-wrap; word-break: break-word; }
+.ia pre.gi-out .panic { color: #ff8a9a; }
+.ia pre.gi-out .muted { color: #9a9a9a; }
+article .content.ia ol.gi-calls { font-family: var(--mono); font-size: 13px; margin: 0.4rem 0; }
+.ia ol.gi-calls li { margin: 0.1rem 0; }
+
+/* Demo 4: the pipeline, one stage per box */
+.ia .gi-pipe { display: flex; align-items: stretch; gap: 0; margin: 0.6rem 0; }
+.ia .gi-pipe .st { flex: 1 1 0; min-width: 0; background: #fff; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: border-color 0.15s, opacity 0.15s; }
+.ia .gi-pipe .st .nm { background: none; padding: 0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ia .gi-pipe .st .v { font-family: var(--mono); font-size: 20px; font-weight: 600; min-height: 1.5em; color: var(--muted); }
+.ia .gi-pipe .st .cnt { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ia .gi-pipe .st.on { border-color: var(--red); background: var(--red-wash); }
+.ia .gi-pipe .st.on .v { color: var(--red); }
+.ia .gi-pipe .st.drop { border-color: var(--teal); background: var(--teal-wash); }
+.ia .gi-pipe .st.drop .v { color: var(--teal-ink); text-decoration: line-through; }
+.ia .gi-pipe .st.stopped { opacity: 0.45; }
+.ia .gi-pipe .arr { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 2.6rem; font-family: var(--mono); font-size: 12px; }
+.ia .gi-pipe .arr i { font-style: normal; }
+.ia .gi-pipe .arr .fw { color: var(--muted); font-size: 16px; }
+.ia .gi-pipe .arr .bk { color: var(--teal-ink); font-weight: 600; visibility: hidden; white-space: nowrap; }
+.ia .gi-pipe .arr.back .bk { visibility: visible; }
+.ia .gi-pipe .arr.back .fw { visibility: hidden; }
+@media (max-width: 680px) {
+  .ia .gi-pipe { flex-direction: column; }
+  .ia .gi-pipe .st { flex-direction: row; justify-content: space-between; padding: 4px 10px; }
+  .ia .gi-pipe .st .v { min-height: 0; font-size: 17px; }
+  .ia .gi-pipe .arr { width: auto; height: 1.4rem; flex-direction: row; gap: 0.5rem; }
+  .ia .gi-pipe .arr .fw { transform: rotate(90deg); }
+  .ia .gi-pipe .arr .bk { font-size: 12px; }
+}
+.ia .gi-pipe .arr .bk::before { content: "← "; }
+@media (max-width: 680px) { .ia .gi-pipe .arr .bk::before { content: "↑ "; } }
+/* syntax colours in the panes (the shared .hl rules are scoped to the editor's pre.hl) */
+.ia pre.gi-code .t-c { color: #8a8f93; font-style: italic; }
+.ia pre.gi-code .t-s { color: #2e7d4f; }
+.ia pre.gi-code .t-n { color: var(--orange); }
+.ia pre.gi-code .t-k { color: var(--red); font-weight: 600; }

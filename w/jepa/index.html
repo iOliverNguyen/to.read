@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How JEPA works: guess the gist, not the pixels | Oliver Nguyen</title>
+  <meta name="description" content="A Joint Embedding Predictive Architecture learns by predicting what happens next, in its own private language instead of in pixels. Train a real one in your browser: watch it cheat, stop the cheating …">
+<link rel="canonical" href="https://olivernguyen.io/to.read/w/jepa/">
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="How JEPA works: guess the gist, not the pixels">
+  <meta property="og:description" content="A Joint Embedding Predictive Architecture learns by predicting what happens next, in its own private language instead of in pixels. Train a real one in your browser: watch it cheat, stop the cheating …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/to.read/w/jepa/">
+  <meta property="og:image" content="https://olivernguyen.io/to.read/og/jepa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How JEPA works: guess the gist, not the pixels">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-26T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/to.read/og/jepa.png">
+  <meta name="twitter:title" content="How JEPA works: guess the gist, not the pixels">
+  <meta name="twitter:description" content="A Joint Embedding Predictive Architecture learns by predicting what happens next, in its own private language instead of in pixels. Train a real one in your browser: watch it cheat, stop the cheating …">
+  <link rel="icon" href="/to.read/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/to.read/images/favicon.png">
+  <link rel="apple-touch-icon" href="/to.read/apple-touch-icon.png">
+  <link rel="manifest" href="/to.read/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#f2f0ee">
+  <style>
+    @media (display-mode: window-controls-overlay) {
+      body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 1000; height: env(titlebar-area-height, 0px); background: var(--bg); app-region: drag; -webkit-app-region: drag; }
+      body { padding-top: env(titlebar-area-height, 0px); }
+      #header-post { padding-top: calc(3.5rem + env(titlebar-area-height, 0px)); }
+      #header-post #menu-icon { top: calc(0.3rem + env(titlebar-area-height, 0px)); }
+    }
+  </style>
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get("toread"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("toread",v?"1":"0")}else v=localStorage.getItem("toread")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-to-read",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/to.read/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/to.read/about/"},"dateModified":"2026-12-26T00:00:00Z","datePublished":"2026-12-26T00:00:00Z","description":"A Joint Embedding Predictive Architecture learns by predicting what happens next, in its own private language instead of in pixels. Train a real one in your browser: watch it cheat, stop the cheating …","headline":"How JEPA works: guess the gist, not the pixels","image":"https://olivernguyen.io/to.read/og/jepa.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/to.read/w/jepa/","url":"https://olivernguyen.io/to.read/w/jepa/"}</script>
+  <link rel="preload" href="/to.read/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/to.read/style.css">
+  <script defer src="/to.read/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/to.read/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="style.css">
+<script defer src="/to.read/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/to.read/lib/ia/py.js"></script>
+
+</head>
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  <nav class="site"><a class="site-name" href="/to.read/">Oliver Nguyen</a><span class="site-links"><a href="/to.read/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      <h1 class="posttitle" itemprop="name headline">
+        How JEPA works: guess the gist, not the pixels 🗺️
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          <time datetime="2026-12-26" itemprop="datePublished">2026-12-26</time>          &nbsp;·&nbsp; ~30 min          &nbsp;·&nbsp; <a class="kind-link" href="/to.read/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>        </div>
+        <div class="article-tag">
+<a class="tag-link" href="/to.read/tags/ai/" rel="tag">ai</a>        </div>
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever been told that JEPA is "Yann LeCun's alternative to LLMs", opened the paper, met an <em>energy-based joint embedding predictive architecture</em>, and quietly closed the tab? The name is the hardest part. The idea is something you do all day: when a ball rolls behind a sofa, you know where it will come out. You don't picture every thread of the carpet.</p>
+<p class="hook">Let's build one. We'll train a real JEPA in your browser, from raw pixels, and watch it find a clever way to cheat. We'll stop the cheating with a bell curve, and see a map of a room unfold inside a network that was never told rooms exist. Then we'll let it use that map to think before it moves.</p>
+
+<p class="small">Every figure is live, and the networks here really train while you watch. Under the figures, the drawers show <strong>▦ Numbers</strong> (what's inside right now), <strong>∑ Math</strong> (the formulas with those numbers in them) and <strong>🐍 Python</strong> (real Python, running in your browser). You don't need them to follow along.</p>
+
+<hr>
+
+<h2 id="two-ways-to-guess">Two ways to guess what happens next</h2>
+
+<figure class="demo bigpic">
+<div class="jp-two jp-stack">
+<div><div class="jp-cap"><b>guess the picture</b></div>
+<svg viewBox="0 0 300 300" role="img" aria-label="Guessing pixels: the current frame goes through an encoder and a decoder to produce a guessed picture, which is compared with the real next frame, pixel by pixel.">
+  <defs><marker id="ov-a" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="14" fill="#22272a">
+    <rect x="48" y="10" width="44" height="44" rx="3" fill="#fff" stroke="#22272a" stroke-width="1.5"/><circle cx="66" cy="28" r="9" fill="#22272a" opacity="0.25"/><circle cx="76" cy="34" r="9" fill="#22272a" opacity="0.25"/>
+    <text x="44" y="37" text-anchor="end" font-size="13">guess</text>
+    <rect x="208" y="10" width="44" height="44" rx="3" fill="#fff" stroke="#22272a" stroke-width="1.5"/><circle cx="238" cy="26" r="7" fill="#22272a"/>
+    <text x="230" y="74" text-anchor="middle">next frame</text>
+    <path d="M98,32 L202,32" stroke="#cc2a41" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="112" y="22" width="76" height="20" fill="#f8f7f5"/><text x="150" y="37" text-anchor="middle" fill="#cc2a41">compare</text>
+    <path d="M70,82 L70,61" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-a)"/>
+    <rect x="22" y="82" width="96" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="70" y="103" text-anchor="middle">decoder</text>
+    <path d="M70,160 L70,121" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-a)"/>
+    <rect x="22" y="160" width="96" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="70" y="181" text-anchor="middle">encoder</text>
+    <path d="M70,226 L70,199" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-a)"/>
+    <rect x="48" y="226" width="44" height="44" rx="3" fill="#fff" stroke="#22272a" stroke-width="1.5"/><circle cx="62" cy="254" r="7" fill="#22272a"/>
+    <text x="70" y="289" text-anchor="middle">this frame</text>
+  </g>
+</svg>
+</div>
+<div><div class="jp-cap"><b>guess the gist: a JEPA</b></div>
+<svg viewBox="0 0 300 300" role="img" aria-label="JEPA: the current frame and the next frame each go through an encoder. A predictor turns the current frame's embedding z, plus the action, into a guess of the next frame's embedding. The comparison happens between embeddings.">
+  <defs><marker id="ov-b" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="14" fill="#22272a">
+    <circle cx="70" cy="26" r="17" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="70" y="31" text-anchor="middle">ẑ′</text>
+    <circle cx="230" cy="26" r="17" fill="#fff" stroke="#cc2a41" stroke-width="2"/><text x="230" y="31" text-anchor="middle">z′</text>
+    <path d="M94,26 L206,26" stroke="#cc2a41" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="112" y="16" width="76" height="20" fill="#f8f7f5"/><text x="150" y="31" text-anchor="middle" fill="#cc2a41">compare</text>
+    <path d="M70,68 L70,50" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/>
+    <rect x="22" y="68" width="96" height="32" rx="6" fill="#22272a"/><text x="70" y="89" text-anchor="middle" fill="#fff">predictor</text>
+    <path d="M146,84 L125,84" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/><text x="151" y="89">action</text>
+    <path d="M70,116 L70,107" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/>
+    <circle cx="70" cy="131" r="15" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="70" y="136" text-anchor="middle">z</text>
+    <path d="M70,166 L70,153" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/>
+    <rect x="22" y="166" width="96" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="70" y="187" text-anchor="middle">encoder</text>
+    <path d="M230,166 L230,50" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/>
+    <rect x="182" y="166" width="96" height="32" rx="6" fill="#fff" stroke="#22272a" stroke-width="1.5"/><text x="230" y="187" text-anchor="middle">encoder</text>
+    <path d="M70,226 L70,205" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/><path d="M230,226 L230,205" stroke="#22272a" stroke-width="1.5" marker-end="url(#ov-b)"/>
+    <rect x="48" y="226" width="44" height="44" rx="3" fill="#fff" stroke="#22272a" stroke-width="1.5"/><circle cx="62" cy="254" r="7" fill="#22272a"/>
+    <rect x="208" y="226" width="44" height="44" rx="3" fill="#fff" stroke="#22272a" stroke-width="1.5"/><circle cx="238" cy="242" r="7" fill="#22272a"/>
+    <text x="70" y="289" text-anchor="middle">this frame</text><text x="230" y="289" text-anchor="middle">next frame</text>
+  </g>
+</svg>
+</div>
+</div>
+<figcaption>First: predict the next <b>picture</b>, and get graded on every pixel. Second, a JEPA: turn both pictures into short lists of numbers first, and predict the next <b>list</b>. The grading happens at the top, far from the pixels.</figcaption>
+</figure>
+
+<p>Now the name reads easily, back to front. An <strong>architecture</strong> that is <strong>predictive</strong> (it guesses one thing from another), in a <strong>joint embedding</strong> (both things are first turned into numbers that live in the same space). An <em>embedding</em> is just that short list of numbers. Think of it as an <strong>address</strong>: the encoder looks at a picture and says where it belongs on some map.</p>
+
+<p>There's no decoder in the second one, and no picture ever comes out. That's the whole bet: <strong>to understand the world, you have to predict it, but you don't have to draw it.</strong> To see why anyone would give up the picture, let's try predicting one.</p>
+
+<h2 id="the-best-guess-is-a-blur">The best guess is a blur: why not pixels?</h2>
+
+<p>A ball drops onto a peg. It can fall left or right, and nothing in the picture tells you which. You must paint the next frame, and you're graded by <em>squared error</em>: for each pixel, how far off were you, squared, then added up. What should you paint?</p>
+
+<figure class="demo" id="blur">
+  <div class="demo-label">Demo 1 · Predict the ball</div>
+  <div class="jp-three">
+    <div><div class="jp-cap" id="blur-lc"></div><canvas id="blur-l" role="img" aria-label="One future: the ball lands on the left"></canvas></div>
+    <div class="guess"><div class="jp-cap"><b>your prediction</b></div><canvas id="blur-g" role="img" aria-label="Your predicted picture, a blend of the two futures"></canvas></div>
+    <div><div class="jp-cap" id="blur-rc"></div><canvas id="blur-r" role="img" aria-label="The other future: the ball lands on the right"></canvas></div>
+  </div>
+  <div class="controls" style="margin-top:0.7rem">
+    <label class="sl">your prediction <input type="range" id="blur-w" min="0" max="100" value="95"><output id="blur-wv"></output></label>
+    <label class="sl">chance of left <input type="range" id="blur-p" min="0" max="100" value="50"><output id="blur-pv"></output></label>
+  </div>
+  <canvas id="blur-curve" role="img" aria-label="Average loss against your prediction: a valley whose lowest point is a blend"></canvas>
+  <div class="readout small" id="blur-read"></div>
+  <div class="btns"><button class="primary" id="blur-best">find the lowest loss</button><button id="blur-reset">↺ reset</button></div>
+  <figcaption>Slide <b>your prediction</b> between "all left" and "all right" to get the lowest loss. Then change the <b>chance of left</b> and look again.</figcaption>
+  <details class="panel" data-math="blur">
+    <summary>∑ Math</summary>
+    <p>\(w\) is how much of the left ball you paint, \(p\) is the chance it really falls left, and \(D\) is the squared difference between the two pictures. The slope is zero exactly when you paint the odds:</p>
+    <div class="texlive" id="blur-tex"></div>
+  </details>
+  <details class="panel py" data-py="blur">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: left, right (the two possible pictures, 144 pixels each), p (chance of falling left)
+import numpy as np
+left, right = np.array(left), np.array(right)
+
+def loss(guess):                      # average squared pixel error over the two futures
+    return p * ((guess - left)**2).sum() + (1 - p) * ((guess - right)**2).sum()
+
+print(f"commit to left:   {loss(left):.3f}")
+print(f"commit to right:  {loss(right):.3f}")
+print(f"blend both:       {loss(p * left + (1 - p) * right):.3f}")
+
+# don't trust the formula: start from noise and just follow the slope
+g = np.random.default_rng(0).random(144)
+for _ in range(200):
+    g -= 0.1 * (p * 2 * (g - left) + (1 - p) * 2 * (g - right))
+print(f"\ngradient descent lands on: {loss(g):.3f}")
+w = ((g - right) @ (left - right)) / ((left - right) @ (left - right))
+print(f"which is {w:.0%} left ball, {1 - w:.0%} right ball")
+
+export = {"w": float(w)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The winning picture is two half-balls. It has the best score you can get, and <strong>it shows something that never happens</strong>. Squared error always pays for the average of the possible futures, and the average of sharp pictures is a blurry one.</p>
+
+<p>A real video has this problem in every pixel: leaves, water, the grain of the camera. Generative models have a good answer. Diffusion models, for example, learn to draw <em>one</em> possible future at random, sharp and complete. But then every leaf must be drawn, and the model spends its effort on leaves. JEPA's answer is different: <strong>let the model choose what to predict</strong>. If the leaves can't be guessed, leave them out of the address.</p>
+
+<p>Moving to addresses doesn't remove the averaging by magic. If the address says "left or right", the best guess is still halfway between. What changes is that the encoder is now free to drop whatever can't be known. That freedom is the source of everything good about JEPA, and of its one big problem.</p>
+
+<h2 id="a-perfect-score-for-knowing-nothing">A perfect score for knowing nothing: collapse</h2>
+
+<p>Here's our world for the rest of the article: a dark dot in a room, seen by a camera with 12 × 12 pixels. Each training example is a tiny movie: a frame, a nudge ("a bit right, a bit down"), and the next frame. That's all the model ever gets. No coordinates, no labels, not even a hint that the picture shows a dot.</p>
+
+<p>We'll have three parts. The <strong>encoder</strong> turns 144 pixels into an address of just two numbers, \(z\), so we can draw it. The <strong>predictor</strong> takes \(z\) and the nudge \(a\), and guesses the next address, \(\hat z'\) ("z-hat", the hat means "a guess"). Then we look at the real next frame, encode it to \(z'\), and the loss is the squared distance between the guess and the truth. Let's train exactly that, and nothing else.</p>
+
+<figure class="demo wide" id="cheat">
+  <div class="demo-label">Demo 2 · Only predict</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">what the camera sees</div><canvas class="jp-room" aria-label="The room: 12 by 12 pixels with a dark dot. Drag the dot, or use the arrow keys."></canvas></div>
+    <div><div class="jp-cap jp-mapcap">inside the model: <b>its map</b></div><canvas class="jp-map" role="img" aria-label="The model's map: where it puts every position of the dot. Rows of the room are red lines, columns are teal lines."></canvas></div>
+  </div>
+  <canvas class="jp-hist" role="img" aria-label="Two charts over training: the prediction loss and the width of the map, both falling"></canvas>
+  <div class="readout small jp-read" id="cheat-read"></div>
+  <div class="btns"><button class="primary" id="cheat-go">▶ train</button><button id="cheat-zoom">🔍 magnify the map</button><button id="cheat-reset">↺ reset</button></div>
+  <figcaption>The net over the room is only for us: 11 rows (red) and 11 columns (teal) of places the dot can be. On the right is the address the model gives each of them. Press <b>▶ train</b>, and keep an eye on the map while the loss falls. Then <b>🔍 magnify</b> what's left.</figcaption>
+  <details class="panel" data-mat="cheat"><summary>▦ Numbers</summary><div class="mats"></div></details>
+  <details class="panel" data-math="cheat">
+    <summary>∑ Math</summary>
+    <p>The loss for the dot where it is now, after a nudge to the right and down:</p>
+    <div class="texlive" id="cheat-tex"></div>
+    <p>If the encoder gives every picture the same address \(c\), and the predictor always answers \(c\), then \(\hat z' = z' = c\) and the loss is exactly 0.</p>
+  </details>
+</figure>
+
+<p>The loss falls by a factor of more than a thousand. It looks like a wonderful training run. And the map shrinks to a point: <strong>every picture gets the same address</strong>. If everything lives at the same place, predicting where it goes next is easy.</p>
+
+<p>This is called <strong>collapse</strong>, and it isn't a bug in our code. We asked for "make the next address easy to guess", and this is the easiest one there is. A pixel predictor can't cheat like this, because the real next frame is fixed: it can't redefine the answer. A JEPA grades itself against its own encoder, so it can move the goalposts. Every JEPA paper is, to a large part, <strong>a paper about how to stop this</strong>.</p>
+
+<h2 id="a-slow-moving-teacher">First fix, a slow-moving teacher: stop-gradient and EMA</h2>
+
+<p>The first family of fixes takes the goalposts away from the student. Use <strong>two</strong> encoders. The student encodes the current frame and learns. The teacher encodes the next frame and doesn't learn directly (<em>stop-gradient</em>). Instead, its weights slowly trail the student's: after each step, keep 99% of the teacher and mix in 1% of the student. That's an <em>exponential moving average</em>, or <strong>EMA</strong>.</p>
+
+<p>I-JEPA, V-JEPA and V-JEPA 2 all work this way, and it works well at scale. The uncomfortable part is <em>why</em>. "Everything at one point" is still a perfect solution; training just tends not to walk there. The falling loss doesn't tell you much either, because the target keeps moving. You'll be able to try it in Demo 4, and on our tiny problem you'll see it's a bit of a gamble.</p>
+
+<p>A second family says out loud what we want: <strong>the addresses must stay spread out</strong>. We need a number that says how badly spread they are, so we can train against it. Which shape should the cloud of addresses have? In late 2025, Randall Balestriero and Yann LeCun gave a clean answer in a paper called <em>LeJEPA</em>: a round bell-shaped cloud, the same in every direction (an <em>isotropic Gaussian</em>). They prove that it's the safest shape when you don't know yet what the addresses will be used for.</p>
+
+<h2 id="a-bell-from-every-side">A bell from every side: SIGReg</h2>
+
+<p>So how do you check that a cloud of points is a round bell? In two dimensions you can look. In 192 or 1,024 dimensions, nobody can. LeJEPA uses an old trick: <strong>look at its shadows</strong>. Pick a direction, project every point onto that line, and you get a plain list of numbers. Is that list a bell curve? If the shadow is a bell from <em>every</em> direction, the cloud must be a round bell. That's a theorem, by Cramér and Wold, from 1936.</p>
+
+<figure class="demo wide" id="bell">
+  <div class="demo-label">Demo 3 · Turn the light around</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">90 addresses, and their shadow</div><canvas id="bell-cloud" style="cursor:grab" aria-label="A cloud of 90 points with a red line through the middle. Drag the red handle, or use the left and right arrow keys, to turn the line."></canvas></div>
+    <div><div class="jp-cap">is it a bell?</div><canvas id="bell-hist" role="img" aria-label="Top: a histogram of the shadow with a bell curve over it. Bottom: the mismatch for every angle."></canvas></div>
+  </div>
+  <div class="readout small jp-read" id="bell-read"></div>
+  <div class="btns" id="bell-shapes"><span class="lbl">start from</span><button class="chip on" data-s="line">a line</button><button class="chip" data-s="clumps">two clumps</button><button class="chip" data-s="ring">a ring</button><button class="chip" data-s="dot">almost a point</button></div>
+  <div class="btns" id="bell-dirs"><span class="lbl">push along</span><button class="chip on" data-d="all">random directions</button><button class="chip" data-d="one">only this direction</button></div>
+  <div class="btns"><button class="primary" id="bell-go">▶ push</button><button id="bell-reset">↺ reset</button></div>
+  <figcaption>Drag the <b>red handle</b> around: the cloud looks different from every angle. Press <b>▶ push</b> to let every point slide wherever the shadows look more like a bell. Then reset, choose <b>only this direction</b>, push again, and turn the handle.</figcaption>
+  <details class="panel" data-mat="bell"><summary>▦ Numbers</summary><div class="mats"></div></details>
+  <details class="panel" data-math="bell">
+    <summary>∑ Math</summary>
+    <p>To compare a shadow with a bell curve, send waves through it. For a wave of frequency \(t\), average \(e^{i t h}\) over all the shadow's numbers \(h\). For a perfect bell the answer is known: \(e^{-t^2/2}\). The mismatch adds up the squared differences over 17 frequencies (the <em>Epps–Pulley</em> test, 1983), and SIGReg averages it over \(M\) random directions:</p>
+    <div class="texlive" id="bell-tex"></div>
+    <p>The paper multiplies \(T\) by \(N\), the number of points. We leave that out, so the number doesn't depend on how many points we draw.</p>
+  </details>
+  <details class="panel py" data-py="bell">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: Z (the 90 points), u (the direction of the red handle)
+import numpy as np
+Z, u = np.array(Z), np.array(u)
+N = len(Z)
+
+t = np.linspace(-5, 5, 17)               # 17 "waves" to compare
+bell = np.exp(-t**2 / 2)                 # what a perfect bell curve gives
+w = bell * (t[1] - t[0]); w[[0, -1]] /= 2
+
+def mismatch(Z, u):                      # one shadow against the bell curve
+    h = Z @ u                            # the shadow: one number per point
+    wave = np.exp(1j * np.outer(h, t)).mean(0)
+    return (np.abs(wave - bell)**2 * w).sum()
+
+def slope(Z, u):                         # which way to push each point
+    h = np.outer(Z @ u, t)
+    re, im = np.cos(h).mean(0) - bell, np.sin(h).mean(0)
+    return np.outer((2 * w * t * (im * np.cos(h) - re * np.sin(h))).sum(1) / N, u)
+
+print(f"this shadow: {mismatch(Z, u):.3f}")
+rng = np.random.default_rng(0)
+for step in range(201):
+    a = rng.uniform(0, np.pi, 12)        # 12 fresh random directions every step
+    U = np.stack([np.cos(a), np.sin(a)], 1)
+    if step % 50 == 0:
+        print(f"step {step:3d}  SIGReg {np.mean([mismatch(Z, d) for d in U]):.4f}")
+    Z = Z - 0.35 * N * np.mean([slope(Z, d) for d in U], axis=0)
+
+show("covariance of the cloud (a round cloud: 1 on the diagonal, 0 elsewhere)", np.cov(Z.T))
+export = {"Z": Z.tolist()}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>That's <strong>SIGReg</strong>, <em>Sketched Isotropic Gaussian Regularization</em>. "Sketched" means it only looks at a few random shadows at a time, never at the whole cloud. Pushing along a single direction fixes that one shadow and leaves the rest wrong. Fresh random directions at every step leave nowhere to hide. And it's smooth: every point always knows which way to move, so it can be trained with ordinary gradient descent.</p>
+
+<p>Look at <b>almost a point</b> once more. That's collapse, and it scores the worst of the four. <strong>The cheat now costs more than being wrong.</strong> So let's add it to our loss: predict well, <em>and</em> keep the cloud a round bell.</p>
+
+<h2 id="the-map-unfolds">The map unfolds</h2>
+
+<p>Same room, same networks, same movies as in Demo 2. One extra term in the loss.</p>
+
+<figure class="demo wide" id="unfold">
+  <div class="demo-label">Demo 4 · Predict, and spread out</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">what the camera sees</div><canvas class="jp-room" aria-label="The room: 12 by 12 pixels with a dark dot. Drag the dot, or use the arrow keys."></canvas></div>
+    <div><div class="jp-cap">inside the model: <b>its map</b></div><canvas class="jp-map" role="img" aria-label="The model's map: where it puts every position of the dot. Rows of the room are red lines, columns are teal lines."></canvas></div>
+  </div>
+  <canvas class="jp-hist" role="img" aria-label="Two charts over training: the prediction loss, and how well the dot's position can be read from the address"></canvas>
+  <div class="readout small jp-read" id="unfold-read"></div>
+  <div class="btns" id="unfold-guard"><span class="lbl">against collapse</span><button class="chip on" data-g="sigreg">SIGReg</button><button class="chip" data-g="ema">stop-gradient + EMA</button><button class="chip" data-g="none">nothing</button></div>
+  <div class="btns"><button class="primary" id="unfold-go">▶ train</button><button id="unfold-seed">🎲 new random start</button><button id="unfold-reset">↺ reset</button></div>
+  <figcaption>Press <b>▶ train</b> and watch the crumpled net open up. Then drag the dot around the room and follow it on the map. Try <b>🎲 new random start</b> a few times: the map comes out turned or mirrored, but it's always the room.</figcaption>
+  <details class="panel" data-mat="unfold"><summary>▦ Numbers</summary><div class="mats"></div></details>
+  <details class="panel" data-math="unfold">
+    <summary>∑ Math</summary>
+    <p>Two terms, one knob \(\lambda\) (here 1). The predictor outputs a <em>change</em>, added to \(z\):</p>
+    <div class="texlive" id="unfold-tex"></div>
+    <p>\(R^2\) grades a straight-line readout from \(z\) to the dot's true position: 1 is perfect, 0 is no better than always guessing the middle of the room. It's fitted afterwards, only so we can check. The network never sees it.</p>
+  </details>
+  <details class="panel py" data-py="unfold">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# a complete JEPA in NumPy: pixels in, a map out
+import numpy as np
+rng = np.random.default_rng(0)
+SIDE, STEP, B = 12, 0.16, 128
+grid = (np.arange(SIDE) + 0.5) / SIDE
+
+def frame(p):                                  # (B, 2) positions -&gt; (B, 144) pixels
+    c = 0.1 + 0.8 * p
+    gx = np.exp(-(grid - c[:, :1])**2 / (2 * 0.085**2))
+    gy = np.exp(-(grid - c[:, 1:])**2 / (2 * 0.085**2))
+    return (gy[:, :, None] * gx[:, None, :]).reshape(len(p), -1)
+
+def mlp(sizes, last=1.0):                      # list of [W, b]
+    s = [1.0] * (len(sizes) - 2) + [last]
+    return [[rng.normal(size=(n, m)) * k / n**0.5, np.zeros(m)]
+            for n, m, k in zip(sizes, sizes[1:], s)]
+
+def fwd(net, x):
+    acts = [x]
+    for i, (W, b) in enumerate(net):
+        x = x @ W + b
+        if i &lt; len(net) - 1: x = np.tanh(x)
+        acts.append(x)
+    return acts
+
+def bwd(net, acts, g):                         # backprop: grads per layer, grad of the input
+    out = []
+    for i in reversed(range(len(net))):
+        if i &lt; len(net) - 1: g = g * (1 - acts[i + 1]**2)
+        out.append([acts[i].T @ g, g.sum(0)])
+        g = g @ net[i][0].T
+    return out[::-1], g
+
+t = np.linspace(-5, 5, 17); bell = np.exp(-t**2 / 2)
+w = bell * 0.625; w[[0, -1]] /= 2              # trapezoid rule times the bell-shaped weight
+
+def sigreg(z, M=12):                           # value and gradient
+    a = rng.uniform(0, np.pi, M); U = np.stack([np.cos(a), np.sin(a)])
+    h = (z @ U)[:, :, None] * t                # shadows times knots: (B, M, 17)
+    re, im = np.cos(h).mean(0) - bell, np.sin(h).mean(0)
+    val = ((re**2 + im**2) * w).sum(1).mean()
+    dh = (2 * w * t * (im * np.cos(h) - re * np.sin(h))).sum(2) / len(z) / M
+    return val, dh @ U.T
+
+enc, pred = mlp([144, 48, 48, 2]), mlp([4, 32, 2], 0.1)
+params = [p for net in (enc, pred) for layer in net for p in layer]
+m1 = [0 * p for p in params]; m2 = [0 * p for p in params]
+lam = 1.0
+
+for step in range(1, 301):
+    p = rng.random((B, 2)); a = rng.uniform(-1, 1, (B, 2))
+    q = np.clip(p + STEP * a, 0, 1)            # what really happens
+    X, Y = fwd(enc, frame(p)), fwd(enc, frame(q))
+    zx, zy = X[-1], Y[-1]
+    P = fwd(pred, np.hstack([zx, a]))
+    err = zx + P[-1] - zy                      # predicted next z, minus the real one
+    s1, g1 = sigreg(zx); s2, g2 = sigreg(zy)
+    d = 2 * err / B
+    gp, gin = bwd(pred, P, d)
+    gx, _ = bwd(enc, X, d + gin[:, :2] + lam / 2 * g1)
+    gy, _ = bwd(enc, Y, -d + lam / 2 * g2)     # no stop-gradient: both sides learn
+    grads = [u + v for lx, ly in zip(gx, gy) for u, v in zip(lx, ly)] + [g for l in gp for g in l]
+    for i, g in enumerate(grads):              # Adam
+        m1[i] = 0.9 * m1[i] + 0.1 * g; m2[i] = 0.999 * m2[i] + 0.001 * g * g
+        params[i] -= 2e-3 * (m1[i] / (1 - 0.9**step)) / (np.sqrt(m2[i] / (1 - 0.999**step)) + 1e-8)
+    if step in (1, 10, 50, 100, 200, 300):
+        print(f"step {step:3d}  prediction {(err**2).sum(1).mean():.4f}  sigreg {(s1 + s2) / 2:.4f}")
+
+# did it learn where the dot is? fit a straight-line readout z -&gt; (x, y)
+p = rng.random((500, 2)); Z = np.hstack([fwd(enc, frame(p))[-1], np.ones((500, 1))])
+C = np.linalg.lstsq(Z, p, rcond=None)[0]
+r2 = 1 - ((Z @ C - p)**2).sum() / ((p - p.mean(0))**2).sum()
+print(f"\nstraight-line readout of the dot's position: R² = {r2:.3f}")
+
+export = {"enc": [[W.tolist(), b.tolist()] for W, b in enc],
+          "pred": [[W.tolist(), b.tolist()] for W, b in pred], "steps": 300}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>There it is. In a few hundred steps, the net opens into a map of the room, and a straight-line readout finds the dot almost perfectly (\(R^2\) above 0.99). <strong>Nobody told the network that there is a dot, that it has a position, or that positions have two dimensions.</strong> It found all of that because it was the best way to do its job: to guess the effect of a nudge, you need to know where you are.</p>
+
+<p>Look at the shape, too. The room is a square, but the map has rounder sides and squeezed corners. That's the two terms negotiating: prediction wants an even grid, where a nudge always means the same thing, and SIGReg wants a round bell.</p>
+
+<p>Now switch to <b>stop-gradient + EMA</b>. The map doesn't shrink to a point, so the slow teacher does its job. But it takes far longer to open, and depending on the random start it may stay folded: over 8 starts I tried, \(R^2\) ended anywhere from 0.47 to 0.99, while SIGReg got above 0.99 every time. Big EMA models avoid this with careful schedules and a lot of tuning. This is a toy, and I didn't tune it for EMA, so don't read it as a race. It does show why people wanted a term that says what it means.</p>
+
+<h2 id="what-it-keeps">What it keeps, and what it drops</h2>
+
+<p>We said the encoder is free to drop what can't be predicted. Let's test that. We'll cover the picture in random speckles, like the snow on an old TV. In one world the speckles <strong>flicker</strong>: new ones in every frame. In the other they're <strong>frozen</strong>: each little movie has its own speckles, the same in both frames, like a room with its own wallpaper.</p>
+
+<figure class="demo wide" id="noise">
+  <div class="demo-label">Demo 5 · Snow and wallpaper</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">what the camera sees</div><canvas class="jp-room" aria-label="The room with speckles in the background. Drag the dot, or use the arrow keys."></canvas></div>
+    <div><div class="jp-cap">inside the model: <b>its map</b></div><canvas class="jp-map" role="img" aria-label="The model's map of the speckled room"></canvas></div>
+  </div>
+  <canvas class="jp-hist" role="img" aria-label="Two charts over training: the prediction loss, and how well the dot's position can be read from the address"></canvas>
+  <div class="readout small jp-read" id="noise-read"></div>
+  <div class="btns" id="noise-world"><span class="lbl">speckles</span><button class="chip" data-w="clean">none</button><button class="chip on" data-w="flicker">flickering</button><button class="chip" data-w="frozen">frozen</button></div>
+  <div class="btns"><button class="primary" id="noise-go">▶ train</button><button id="noise-bg">🖼 new background</button><button id="noise-reset">↺ reset</button></div>
+  <figcaption>Let <b>flickering</b> finish: the map opens in spite of the snow. Then press <b>frozen</b> and wait. When it's done, drag the dot, and press <b>🖼 new background</b>.</figcaption>
+  <details class="panel" data-math="noise">
+    <summary>∑ Math</summary>
+    <p>Why the frozen speckles win. The model has two numbers to spend, and both of these are allowed:</p>
+    <div class="texlive" id="noise-tex"></div>
+    <p>The dot is only <em>almost</em> perfectly predictable. The wallpaper is perfectly predictable, and a random mix of many speckles is already bell-shaped, so SIGReg is happy too.</p>
+  </details>
+</figure>
+
+<p>With flickering snow, the map is a little grainy, but it's the room. The speckles in the next frame can't be known, so any address that contains them gets punished. <strong>The model learned to look through the noise, and nobody told it what noise is.</strong> This is JEPA at its best.</p>
+
+<p>With frozen speckles, the loss is <em>lower</em>, and the model is useless to us. The map is full of small crumpled nets, one per background. It gives each wallpaper an address and all but ignores the dot. From the model's side this is excellent work: wallpaper never changes, so it's the most predictable thing in the picture.</p>
+
+<p>That isn't just our toy. Vlad Sobal and colleagues, LeCun among them, reported the same thing in 2022, also with a moving dot: JEPAs handled noise that changed at every step and failed when it was fixed. <strong>"Predictable" isn't the same as "important".</strong> A JEPA keeps what's easy to foresee, and somebody still has to choose the data so that what's easy to foresee is also what matters. More room in the address helps (ours has two numbers, real ones have hundreds), but the pull toward slow, boring features is real.</p>
+
+<h2 id="thinking-before-moving">Thinking before moving: planning on the map</h2>
+
+<p>So we have an encoder that says where we are and a predictor that says where a nudge would take us. Put them together and you can <strong>ask "what if?" without moving</strong>. That's a <em>world model</em>.</p>
+
+<p>To go somewhere, show the model a picture of the goal, and encode it. Then imagine: try 192 random plans of six nudges each, and let the predictor run every one of them forward, address by address. Keep the 24 plans that get close to the goal soonest and end near it, make new random plans around those, and repeat five times. Take only the <em>first</em> nudge of the best plan. Then look again and plan again.</p>
+
+<p>To make it interesting, there's now a thick wall with a door. <strong>The wall isn't in the picture.</strong> The camera sees a dot on an empty background, as before. The model can only know about the wall because, in the training movies, dots that were pushed into it didn't go through.</p>
+
+<figure class="demo wide" id="plan">
+  <div class="demo-label">Demo 6 · Imagine, then step</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">the room (the hatched wall is drawn <b>only for you</b>)</div><canvas class="jp-room" aria-label="The room with a wall and a door, the dot and a red star for the goal. Drag either; arrow keys move the dot."></canvas></div>
+    <div><div class="jp-cap">inside the model: <b>imagined paths</b></div><canvas class="jp-map" role="img" aria-label="The model's map with the imagined paths from the dot's address to the goal's address"></canvas></div>
+  </div>
+  <div class="jp-bar"><div></div></div>
+  <div class="readout small jp-read" id="plan-read"></div>
+  <div class="btns" id="plan-room"><span class="lbl">room</span><button class="chip on" data-r="wall">wall with a door</button><button class="chip" data-r="open">open</button></div>
+  <div class="btns"><button class="primary" id="plan-go">▶ go there</button><button id="plan-reset">↺ reset</button></div>
+  <figcaption>It first trains a model of this room (2,000 steps, usually 10 to 20 seconds). Then drag the <b>dot</b> or the <b>star</b>, and look at the plans: teal for the first random guesses, red for the ones it settles on. Press <b>▶ go there</b> to let it walk.</figcaption>
+  <details class="panel" data-mat="plan"><summary>▦ Numbers</summary><div class="mats"></div></details>
+  <details class="panel" data-math="plan">
+    <summary>∑ Math</summary>
+    <p>Imagine by feeding the predictor its own guesses, then choose the nudges that end closest to the goal's address, and stay close on the way so it doesn't dawdle:</p>
+    <div class="texlive" id="plan-tex"></div>
+    <p>The search is the <em>cross-entropy method</em>, and "take one step, then plan again" is called <em>model predictive control</em>. The paths over the room are drawn by translating addresses back with the straight-line readout from Demo 4. The planner never uses it.</p>
+  </details>
+  <details class="panel py" data-py="plan">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+# injected: enc, pred (the trained weights), now, goal (two pictures, 144 pixels each)
+import numpy as np
+rng = np.random.default_rng(0)
+
+def run(net, x):
+    for i, (W, b) in enumerate(net):
+        x = x @ np.array(W) + np.array(b)
+        if i &lt; len(net) - 1: x = np.tanh(x)
+    return x
+
+z0, zg = run(enc, np.array([now])), run(enc, np.array([goal]))
+H, N, KEEP = 6, 192, 24                  # look 6 moves ahead, 192 plans, keep the best 24
+mean, spread = np.zeros((H, 2)), np.full((H, 2), 0.8)
+
+for round in range(5):
+    plans = np.clip(mean + spread * rng.normal(size=(N, H, 2)), -1, 1)
+    z = np.repeat(z0, N, axis=0); idle = 0
+    for h in range(H):                   # imagine: no pictures, only addresses
+        z = z + run(pred, np.hstack([z, plans[:, h]]))
+        idle = idle + ((z - zg)**2).sum(1) / H
+    end = ((z - zg)**2).sum(1)
+    best = np.argsort(end + idle)[:KEEP]   # end near the goal, and get there soon
+    mean, spread = plans[best].mean(0), plans[best].std(0) + 0.05
+    print(f"round {round + 1}: best plan ends {end[best[0]]**0.5:.3f} from the goal")
+
+show("the plan it would start with", plans[best[0]], rows=[f"move {i+1}" for i in range(H)], cols=["→", "↓"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>The red plan bends toward the door, on the map and in the room. <strong>It avoids a wall it has never seen</strong>, and all of its thinking happened in addresses of two numbers. No picture was drawn along the way. That's why it's fast: 960 imagined futures take a few milliseconds.</p>
+
+<p>It isn't perfect. The predictor's idea of the wall has soft edges, so the red plan often clips a corner of the hatching (the real dot can't, it slides along). And small errors add up when it feeds on its own guesses, so it sometimes scrapes along the wall, and now and then it gets stuck. While building this demo I first tried a thin wall, and it was much worse: some imagined paths leaked straight through, and looking further ahead gave the planner more chances to fool itself. The real papers have the same worry, which is why they plan only a few steps ahead and look again often.</p>
+
+<h2 id="that-shouldnt-happen">"That shouldn't happen": surprise</h2>
+
+<p>A model that expects something can also be surprised. We get this for free: the prediction loss, measured while the world runs, <em>is</em> the surprise. It's how psychologists test babies, too: show them a toy that vanishes behind a screen, and see if they stare longer.</p>
+
+<figure class="demo wide" id="surprise">
+  <div class="demo-label">Demo 7 · Break the rules</div>
+  <div class="jp-two">
+    <div><div class="jp-cap">the room, live</div><canvas id="sur-room" role="img" aria-label="A dot wandering around the room"></canvas></div>
+    <div><div class="jp-cap">guess vs. reality, at every step</div><canvas id="sur-chart" role="img" aria-label="Bars showing the surprise at each step, with broken rules in red"></canvas></div>
+  </div>
+  <div class="readout small jp-read" id="sur-read"></div>
+  <div class="btns"><button class="primary" id="sur-tele">✨ teleport the dot</button><button id="sur-ign">🧱 push it, but it doesn't move</button><button id="sur-go">❚❚ pause</button><button id="sur-reset">↺ reset</button></div>
+  <figcaption>The dot wanders, and the model from Demo 6 guesses each next address. Press <b>✨ teleport</b> or <b>🧱 push it, but it doesn't move</b>, and look for the red bar.</figcaption>
+</figure>
+
+<p>Ordinary steps barely register, apart from small bumps near the wall, where the model's idea of the room is fuzzy. A teleport towers over them. The LeWorldModel authors ran this test on real simulated robots: teleporting an object made surprise jump clearly, while merely changing its color didn't make a significant difference.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>Everything above is a small version of <strong>LeWorldModel</strong> (2026): encoder, predictor, squared error, SIGReg, and planning with the cross-entropy method. Theirs has about 15 million parameters instead of our ten thousand, addresses of 192 numbers, and transformers in place of our tiny networks. It trains on one GPU in a few hours, and plans up to 48 times faster than a world model built on a large pretrained vision model. But JEPA started with still images, where there's no "next frame" to predict.</p>
+
+<h3>I-JEPA: hide a piece, guess its meaning</h3>
+
+<p>With a single image, you make your own puzzle: hide some blocks, show the rest, and predict the <em>addresses</em> of what's hidden. The nudge \(a\) becomes "which block am I asking about". And what you hide turns out to matter enormously.</p>
+
+<figure class="demo" id="mask">
+  <div class="demo-label">Demo 8 · What should we hide?</div>
+  <div class="jp-mask"><canvas id="mask-cv" role="img" aria-label="A drawing of a cat on a wall, cut into 14 by 14 patches. Some patches are hidden, and red boxes mark what must be predicted."></canvas></div>
+  <div class="readout small" id="mask-read"></div>
+  <div class="btns" id="mask-kind"><span class="lbl">hide</span><button class="chip on" data-k="multi">4 blocks (I-JEPA)</button><button class="chip" data-k="block">one big block</button><button class="chip" data-k="random">random patches</button><button class="chip" data-k="quad">3 quarters</button></div>
+  <div class="btns"><button class="primary" id="mask-new">🎲 another mask</button></div>
+  <figcaption>Press <b>🎲 another mask</b> a few times, then try the other ways of hiding. The red boxes must be predicted from what's still visible. Ask yourself: could you do it by copying the patch next door?</figcaption>
+</figure>
+
+<p>Scattered patches are too easy: each one can be guessed from its neighbors' colors and edges. A big block forces a real question, "there's an ear here, so what's below it?" The masks above follow the paper's recipe, and the scores are from its Table 6 (the cat is mine).</p>
+
+<p>The paper also ran the experiment this article started with. Same method, but predict <em>pixels</em> instead of addresses: the score on ImageNet, with 1% of the labels, drops <strong>from 66.9% to 40.7%</strong>.</p>
+
+<h3>V-JEPA 2: from a million hours of video to a robot arm</h3>
+
+<p>V-JEPA does the same with video, hiding blocks that run through time. <strong>V-JEPA 2</strong> (2025) trained on more than a million hours of it. Then Meta froze the encoder and trained a new predictor that takes robot actions, on less than 62 hours of robot recordings. That's our Demo 6, with a real arm: given a picture of the goal (and, for longer jobs, pictures of the halfway points), it plans in address space, takes a step, and looks again. In two labs it had never seen, it picked up a cup and put it in place 8 times out of 10, though grasping a box worked only 1 time in 4. Planning one action took 16 seconds. With a video-generating world model on the same GPU, it took 4 minutes.</p>
+
+<div class="tablewrap"><table>
+  <tr><th>model</th><th>predicts</th><th>against collapse</th></tr>
+  <tr><td>I-JEPA (2023)</td><td>hidden blocks of an image</td><td>stop-gradient + EMA</td></tr>
+  <tr><td>V-JEPA (2024), V-JEPA 2 (2025)</td><td>hidden blocks of a video</td><td>stop-gradient + EMA</td></tr>
+  <tr><td>V-JEPA 2-AC (2025)</td><td>the next frame, given a robot's action</td><td>the encoder is frozen, so it can't cheat</td></tr>
+  <tr><td>LeJEPA (2025)</td><td>one view of an image from others</td><td>SIGReg</td></tr>
+  <tr><td>LeWorldModel (2026)</td><td>the next frame, given an action</td><td>SIGReg</td></tr>
+</table></div>
+
+<h3>So, is it the future?</h3>
+
+<p>LeCun thinks so. He proposed JEPA in 2022 as one part of a larger design for machines that plan, left Meta in late 2025, and in March 2026 his new company, AMI Labs, raised about a billion dollars to build world models. It's fair to say the case isn't closed:</p>
+
+<ul>
+  <li><strong>What's shown:</strong> predicting addresses learns good image and video features for less compute, and planning on them is much faster than drawing every imagined frame.</li>
+  <li><strong>What isn't:</strong> that this scales to general reasoning, or that it replaces language models. Text is already made of tokens that matter; there are few leaves to ignore.</li>
+  <li><strong>What's hard:</strong> planning far ahead, futures that really can go two ways, and the wallpaper problem from Demo 5.</li>
+</ul>
+
+<details class="panel" id="sources">
+  <summary>📚 Sources</summary>
+  <ul>
+    <li>Yann LeCun, <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a> (2022): where JEPA comes from. A gentler version: Dawid and LeCun, <a href="https://arxiv.org/abs/2306.02572">Introduction to Latent Variable Energy-Based Models</a> (2023).</li>
+    <li>Assran et al., <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> (2023): the masks and scores in Demo 8 (Table 6), and pixels vs. addresses (Table 7).</li>
+    <li>Bardes et al., <a href="https://arxiv.org/abs/2404.08471">V-JEPA</a> (2024), and Assran et al., <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (2025): video, the robot arm and the planning times (Table 3).</li>
+    <li>Sobal et al., <a href="https://arxiv.org/abs/2211.10831">Joint Embedding Predictive Architectures Focus on Slow Features</a> (2022): the frozen-noise failure.</li>
+    <li>Balestriero and LeCun, <a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> (2025): why a bell, and SIGReg.</li>
+    <li>Maes, Le Lidec et al., <a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a> (2026): the recipe our toy follows, and the surprise test. <a href="https://github.com/lucas-maes/le-wm">Code on GitHub</a>.</li>
+    <li>AMI Labs' funding: <a href="https://www.hpcwire.com/aiwire/2026/03/11/yann-lecuns-ami-secures-1b-seed-to-develop-ai-world-models/">AIwire, March 2026</a>.</li>
+  </ul>
+  <p>Computed here, not quoted: everything about the dot and the room. The papers' results are the authors' own reports. I haven't reproduced them.</p>
+</details>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>encoder</td><td>\(z = \text{enc}(x)\): picture in, short address out</td></tr>
+  <tr><td>predictor</td><td>\(\hat z' = \text{pred}(z, a)\): from an address and an action (or a position), guess another address</td></tr>
+  <tr><td>prediction loss</td><td>\(\lVert \hat z' - z' \rVert^2\): how far the guess is from the real one, measured between addresses</td></tr>
+  <tr><td>collapse</td><td>every picture gets the same address, and the loss is 0</td></tr>
+  <tr><td>stop-gradient + EMA</td><td>the target comes from a slow copy: \(\bar\theta \leftarrow 0.99\,\bar\theta + 0.01\,\theta\)</td></tr>
+  <tr><td>SIGReg</td><td>every random shadow of the cloud should be a bell curve</td></tr>
+  <tr><td>the whole loss</td><td>\(\lVert \hat z' - z' \rVert^2 + \lambda \, \text{SIGReg}(Z)\)</td></tr>
+  <tr><td>world model</td><td>encoder + action-aware predictor: "what if I did this?"</td></tr>
+  <tr><td>planning</td><td>imagine many action sequences, keep those that end near \(\text{enc}(\text{goal})\), take one step, repeat</td></tr>
+  <tr><td>surprise</td><td>the prediction loss, measured while the world runs</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A JEPA looks at the world, gives it an address, and guesses the next address. It never draws a thing. Left alone, it cheats by giving everything the same address, so you hold the addresses apart, with a slow teacher or with a bell curve seen from every side. Then something lovely happens: the easiest way to predict the world is to have a map of it, so <strong>a map is what it builds</strong>. With the map, it can plan and be surprised. And it's only as wise as its data, because it keeps what's predictable, which isn't always what matters.</p>
+
+<p><strong>Want to break it yourself?</strong> Open the 🐍 drawer under Demo 4. It's a complete JEPA in about 70 lines of NumPy, backprop included. Set <code>lam = 0.0</code> and run it, and the collapsed map appears in the figure above.</p>
+
+<p>If you want to go further: read the LeWorldModel paper next, since you've now met nearly every part of it. Look up <em>VICReg</em> and <em>BYOL</em>, the ancestors of the two fixes. If backprop is still a black box, <a href="../micrograd/">we built it from scratch in the micrograd article</a>, and <a href="../neural.folds/">Folding space</a> shows how a network bends one space into another, which is what our map was doing all along. Happy map-making! 🗺️🧠✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. The networks are small: an encoder of 144 → 48 → 48 → 2 and a predictor of 4 → 32 → 2 (64 with the wall), trained on batches of 128 fresh random movies with Adam. Everything trains live in your browser, in a background worker.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/to.read/w/deep.theory/"><small>← previous</small>Why deep learning works: a steam engine theory</a>      </nav>
+<div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/to.read/about/" tabindex="-1" aria-hidden="true"><img src="/to.read/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/to.read/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social"><span class="social">
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+</span>
+</div>
+</section>
+<p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+</div>
+    </div>
+  </article>
+  </main>
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#two-ways-to-guess">Two ways to guess what happens next</a></li><li><a href="#the-best-guess-is-a-blur">The best guess is a blur: why not pixels?</a></li><li><a href="#a-perfect-score-for-knowing-nothing">A perfect score for knowing nothing: collapse</a></li><li><a href="#a-slow-moving-teacher">First fix, a slow-moving teacher: stop-gradient and EMA</a></li><li><a href="#a-bell-from-every-side">A bell from every side: SIGReg</a></li><li><a href="#the-map-unfolds">The map unfolds</a></li><li><a href="#what-it-keeps">What it keeps, and what it drops</a></li><li><a href="#thinking-before-moving">Thinking before moving: planning on the map</a></li><li><a href="#that-shouldnt-happen">&#34;That shouldn&#39;t happen&#34;: surprise</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">How JEPA works: guess the gist, not the pixels</a></div>      <nav class="toc-nav"><ul><li><a href="#two-ways-to-guess">Two ways to guess what happens next</a></li><li><a href="#the-best-guess-is-a-blur">The best guess is a blur: why not pixels?</a></li><li><a href="#a-perfect-score-for-knowing-nothing">A perfect score for knowing nothing: collapse</a></li><li><a href="#a-slow-moving-teacher">First fix, a slow-moving teacher: stop-gradient and EMA</a></li><li><a href="#a-bell-from-every-side">A bell from every side: SIGReg</a></li><li><a href="#the-map-unfolds">The map unfolds</a></li><li><a href="#what-it-keeps">What it keeps, and what it drops</a></li><li><a href="#thinking-before-moving">Thinking before moving: planning on the map</a></li><li><a href="#that-shouldnt-happen">&#34;That shouldn&#39;t happen&#34;: surprise</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fjepa%2F&amp;text=How&#43;JEPA&#43;works%3A&#43;guess&#43;the&#43;gist%2C&#43;not&#43;the&#43;pixels" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fjepa%2F&amp;t=How&#43;JEPA&#43;works%3A&#43;guess&#43;the&#43;gist%2C&#43;not&#43;the&#43;pixels" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fjepa%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=How&#43;JEPA&#43;works%3A&#43;guess&#43;the&#43;gist%2C&#43;not&#43;the&#43;pixels&amp;body=https%3A%2F%2Folivernguyen.io%2Fto.read%2Fw%2Fjepa%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/to.read/w/jepa/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/to.read/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+<footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+</div>
+</body>
+</html>
